@@ -10,8 +10,8 @@ import subprocess
 import tempfile
 
 
-BASELINE_REVISION = "96cc3f6695e4bdd6b2c097000bc864559655f25d"
-BASELINE_HEADER = "crates/openiec61850-ffi/include/openiec61850.h"
+# Pin the complete 0.0.1 header by content across independent Git histories.
+BASELINE_BLOB = "2815c50412c443b2102fd5d9cb9bbcb49e1842b6"
 ROOT = Path(__file__).resolve().parents[1]
 SDK_MANIFEST = ROOT / "tests/abi/hosted-gnu-x64.txt"
 
@@ -357,7 +357,7 @@ def main():
     removed = set()
     if args.check_baseline:
         baseline_header = subprocess.check_output(
-            ["git", "show", f"{BASELINE_REVISION}:{BASELINE_HEADER}"], cwd=ROOT,
+            ["git", "cat-file", "blob", BASELINE_BLOB], cwd=ROOT,
         )
         with tempfile.TemporaryDirectory() as directory:
             baseline = Path(directory) / "openiec61850.h"
@@ -365,7 +365,7 @@ def main():
             baseline_source = preprocess(args.cc, baseline)
         previous = declarations(baseline_source)
         removed = previous - declared
-        print(f"Hosted ABI baseline {BASELINE_REVISION[:12]}: {len(previous)} declarations")
+        print(f"Hosted ABI baseline {BASELINE_BLOB[:12]}: {len(previous)} declarations")
 
     library = ctypes.CDLL(str(args.library.resolve()))
     missing = {name for name in declared if not hasattr(library, name)}

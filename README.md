@@ -8,8 +8,8 @@
 
 [![CI](https://github.com/SergeiLitvinov/openiec61850/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/SergeiLitvinov/openiec61850/actions/workflows/ci.yml)
 [![Documentation](https://github.com/SergeiLitvinov/openiec61850/actions/workflows/docs.yml/badge.svg?branch=main)](https://github.com/SergeiLitvinov/openiec61850/actions/workflows/docs.yml)
-[![C ABI 1](https://img.shields.io/badge/C_ABI-1-087e80)](crates/openiec61850-ffi/README.md)
-[![License](https://img.shields.io/badge/license-MIT_OR_Apache--2.0-345786)](#license-and-contributions)
+[![C ABI 1](https://raw.githubusercontent.com/SergeiLitvinov/openiec61850/main/docs/theme/abi.svg)](crates/openiec61850-ffi/README.md)
+[![License](https://raw.githubusercontent.com/SergeiLitvinov/openiec61850/main/docs/theme/license.svg)](#license-and-contributions)
 
 [User guide](docs/USER_GUIDE.md) · [API reference](docs/API.md) · [Examples](examples/README.md) · [Roadmap](ROADMAP.md)
 
@@ -26,7 +26,7 @@
 
 ## Scope of 0.0.1
 
-**Early development version for evaluation.** The binary SDK targets Linux GNU x64.
+**Public prerelease for evaluation.** The tag is unsigned. See the [version notes](release-notes/v0.0.1.md) for provenance and checksum verification. The binary SDK targets Linux GNU x64.
 Rust applications build from the matching source archive. C applications can link
 the shared or static FFI library. The portable C driver is static.
 Windows GNU x64 and macOS ARM64 are CI validation platforms.
