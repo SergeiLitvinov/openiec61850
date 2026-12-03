@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic project-authored metadata fixture, IEC 61850-6:2009 Ed.2.0.
+     PROVISIONAL: exercises the supported model subset, not a normative LLN0/CDC. -->
+<SCL xmlns="http://www.iec.ch/61850/2003/SCL" version="2007" revision="A">
+  <Header id="type-metadata"/>
+  <IED name="TypesIED"><AccessPoint name="AP1"><Server>
+    <LDevice inst="LD0"><LN0 lnClass="LLN0" inst="" lnType="N"/></LDevice>
+  </Server></AccessPoint></IED>
+  <DataTypeTemplates>
+    <LNodeType id="N" lnClass="LLN0"><DO name="Cfg" type="D"/></LNodeType>
+    <DOType id="D" cdc="VSD">
+      <DA name="number" bType="INT16" fc="CF"><Val>3</Val></DA>
+      <DA name="text" bType="VisString64" fc="CF"><Val>x</Val></DA>
+      <DA name="mode" bType="Enum" type="E" fc="CF"><Val>low</Val></DA>
+      <DA name="samples" bType="Struct" type="A" count="2" fc="CF"/>
+    </DOType>
+    <DAType id="A">
+      <BDA name="level" bType="INT16"><Val>2</Val></BDA>
+      <BDA name="flags" bType="INT8U" count="3"><Val>1</Val></BDA>
+      <BDA name="label" bType="VisString64"><Val>sample</Val></BDA>
+    </DAType>
+    <EnumType id="E"><EnumVal ord="1">low</EnumVal><EnumVal ord="200">high</EnumVal></EnumType>
+  </DataTypeTemplates>
+</SCL>

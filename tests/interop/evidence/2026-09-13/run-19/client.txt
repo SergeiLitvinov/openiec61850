@@ -1,0 +1,5 @@
+DEFINED LLN0$temporary
+ATTRIBUTES VERIFIED: members and AlternateAccess preserved
+DELETED LLN0$temporary
+READ LLN0$temporary member 1 = Boolean(false)
+DATA SET COMPLETE: Define, attributes, Read, Delete, ACSE release, TCP EOF

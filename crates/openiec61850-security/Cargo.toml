@@ -1,0 +1,39 @@
+[package]
+name = "openiec61850-security"
+version = "0.0.1"
+description = "Optional provider-neutral security boundaries for open-libiec61850"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[features]
+default = []
+rustls-ring = ["dep:rustls", "dep:sha2"]
+stream = ["dep:openiec61850-platform"]
+journal-evidence = ["stream", "rustls-ring", "dep:openiec61850-mms", "openiec61850-server/journal-epochs", "dep:subtle"]
+
+[dependencies]
+openiec61850-server = { path = "../openiec61850-server", version = "=0.0.1", optional = true }
+openiec61850-mms = { path = "../openiec61850-mms", version = "=0.0.1", optional = true }
+subtle = { version = "=2.6.1", optional = true }
+openiec61850-platform = { path = "../openiec61850-platform", version = "=0.0.1", optional = true }
+rustls = { version = "=0.23.47", default-features = false, features = ["ring", "std", "tls12"], optional = true }
+sha2 = { version = "=0.10.9", optional = true }
+
+[dev-dependencies]
+openiec61850-scl = { path = "../openiec61850-scl", version = "=0.0.1" }
+openiec61850-mms = { path = "../openiec61850-mms", version = "=0.0.1" }
+openiec61850-server = { path = "../openiec61850-server", version = "=0.0.1" }
+openiec61850-acse = { path = "../openiec61850-acse", version = "=0.0.1" }
+openiec61850-ber = { path = "../openiec61850-ber", version = "=0.0.1" }
+openiec61850-presentation = { path = "../openiec61850-presentation", version = "=0.0.1" }
+rcgen = "=0.14.8"
+
+[[example]]
+name = "tls_mms"
+required-features = ["rustls-ring", "stream"]
+
+[lints]
+workspace = true

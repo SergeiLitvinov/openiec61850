@@ -1,0 +1,41 @@
+[package]
+name = "openiec61850-ethernet"
+version = "0.0.1"
+description = "Ethernet framing and GOOSE/SV state for open-libiec61850"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+openiec61850-platform = { path = "../openiec61850-platform", version = "=0.0.1", default-features = false }
+openiec61850-ber = { path = "../openiec61850-ber", version = "=0.0.1", default-features = false }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+openiec61850-mms = { path = "../openiec61850-mms", version = "=0.0.1", default-features = false, features = ["alloc"] }
+
+[features]
+default = ["std"]
+std = ["alloc", "openiec61850-platform/std", "openiec61850-ber/std"]
+alloc = []
+pcap-backend = ["std", "openiec61850-platform/pcap-backend"]
+
+[[example]]
+name = "goose_receive"
+required-features = ["pcap-backend"]
+
+[[example]]
+name = "stm32_multicast_peer"
+required-features = ["pcap-backend"]
+
+[[example]]
+name = "multicast_replay"
+required-features = ["std"]
+
+[[example]]
+name = "multicast_budget"
+required-features = ["std"]

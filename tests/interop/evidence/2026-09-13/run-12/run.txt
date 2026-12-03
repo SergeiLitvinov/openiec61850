@@ -1,0 +1,3 @@
+Client: mms_read simpleIOGenericIO GGIO1$ST$SPCSO1$stVal
+Exit: 0
+ElapsedMs: 120

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project-authored interoperability fixture. -->
+<SCL xmlns="http://www.iec.ch/61850/2003/SCL" version="2007" revision="A">
+  <Header id="timestamps"/>
+  <IED name="TestIED"><AccessPoint name="AP1"><Server><Authentication/><LDevice inst="LD0">
+    <LN0 lnClass="LLN0" inst="" lnType="ln0"/>
+  </LDevice></Server></AccessPoint></IED>
+  <DataTypeTemplates>
+    <LNodeType id="ln0" lnClass="LLN0"><DO name="Probe" type="probe"/></LNodeType>
+    <DOType id="probe" cdc="DPS">
+      <DA name="utc" fc="ST" bType="Timestamp"><Val>1970-01-01T23:30:00.500Z</Val></DA>
+      <DA name="offset" fc="ST" bType="Timestamp"><Val>1970-01-02T00:30:00.500+01:00</Val></DA>
+      <DA name="short" fc="ST" bType="Timestamp"><Val>1970-01-01T23:30:00.5Z</Val></DA>
+      <DA name="fine" fc="ST" bType="Timestamp"><Val>1970-01-01T23:30:00.000125Z</Val></DA>
+    </DOType>
+  </DataTypeTemplates>
+</SCL>

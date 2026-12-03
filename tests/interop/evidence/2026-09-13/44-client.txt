@@ -1,0 +1,5 @@
+TYPE simpleIOGenericIO / GGIO1$ST$SPCSO1$stVal: VariableAttributes {
+    deletable: false,
+    description: Boolean,
+}
+TYPE QUERY COMPLETE: release, TCP EOF

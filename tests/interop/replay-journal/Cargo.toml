@@ -1,0 +1,15 @@
+[package]
+name = "replay-journal-host-test"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+heapless = "=0.9.4"
+openiec61850-r-session = { path = "../../../crates/openiec61850-r-session", features = ["rustcrypto-hmac"] }
+
+[[test]]
+name = "journal"
+path = "journal.rs"

@@ -1,0 +1,25 @@
+target/
+# Local installed artifacts and downloaded toolchains; never release as source.
+/lib/
+/toolchains/
+/.standards/
+# External research input; rights and official artifacts are verified separately.
+/IEC61850_developer_pack_2026-09-20.zip
+/fuzz/artifacts/
+/fuzz/corpus/
+*.pdb
+*.profraw
+*.profdata
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+**/__pycache__/
+
+/bindings/dotnet/**/bin/
+/bindings/dotnet/**/obj/
+
+/bindings/python/build/
+
+/bindings/python/*.egg-info/

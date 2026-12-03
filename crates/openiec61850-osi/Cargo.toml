@@ -1,0 +1,20 @@
+[package]
+name = "openiec61850-osi"
+version = "0.0.1"
+description = "OSI transport framing for open-libiec61850"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+openiec61850-platform = { path = "../openiec61850-platform", version = "=0.0.1", default-features = false }
+
+[features]
+default = ["std"]
+std = ["alloc", "openiec61850-platform/std"]
+alloc = []
+
+[lints]
+workspace = true

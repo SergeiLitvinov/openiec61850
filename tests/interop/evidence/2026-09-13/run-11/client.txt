@@ -1,0 +1,2 @@
+DOMAIN simpleIOGenericIO
+BROWSE COMPLETE: 1 names, no writes, release, TCP EOF

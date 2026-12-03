@@ -1,0 +1,25 @@
+[package]
+name = "openiec61850-acse"
+version = "0.0.1"
+description = "OSI Association Control Service Element for open-libiec61850"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+openiec61850-ber = { path = "../openiec61850-ber", version = "=0.0.1", default-features = false }
+openiec61850-osi = { path = "../openiec61850-osi", version = "=0.0.1", default-features = false }
+openiec61850-presentation = { path = "../openiec61850-presentation", version = "=0.0.1", default-features = false }
+
+[dev-dependencies]
+openiec61850-platform = { path = "../openiec61850-platform", version = "=0.0.1", default-features = false }
+
+[features]
+default = ["std"]
+std = ["alloc", "openiec61850-ber/std", "openiec61850-osi/std", "openiec61850-presentation/std"]
+alloc = ["openiec61850-ber/alloc", "openiec61850-osi/alloc", "openiec61850-presentation/alloc"]
+
+[lints]
+workspace = true

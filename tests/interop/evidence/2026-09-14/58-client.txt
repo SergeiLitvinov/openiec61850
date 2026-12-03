@@ -1,0 +1,231 @@
+COTP: send TPDU size: 8192
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 18)
+TPKT: message complete (size = 18)
+COTP: option: c2 len: 02
+COTP: option: c0 len: 01
+COTP: requested TPDU size: 512
+COTP: nextBufferPart: len:180 partLen:24
+COTP: nextBufferPart: len:156 partLen:69
+COTP: nextBufferPart: len:87 partLen:47
+COTP: nextBufferPart: len:40 partLen:40
+COTP: Send COTP fragment 1 bufpos: 180
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 131)
+TPKT: message complete (size = 131)
+COTP: add to payload buffer (cur size: 0, len: 124)
+SESSION: PGI - Connection/Accept Item
+SESSION: Param - Protocol Options: 00
+SESSION: Param - Version number 2
+SESSION: Parameter - Session User Req
+SESSION: Parameter - Calling Session Selector
+SESSION: PGI - user data
+PRES: user-data
+PRES: presentation-context-identifier
+PRES: fully-encoded-data
+ACSE: parse AARE PDU
+ACSE: parseUserInformation 27 66
+CONNECT error=0
+COTP: nextBufferPart: len:55 partLen:4
+COTP: nextBufferPart: len:51 partLen:9
+COTP: nextBufferPart: len:42 partLen:42
+COTP: Send COTP fragment 1 bufpos: 55
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 35)
+TPKT: message complete (size = 35)
+COTP: add to payload buffer (cur size: 0, len: 28)
+TYPE LLN0$CF$Cfg$blob error=0 size=-64 expected=-64 ok=1
+COTP: nextBufferPart: len:56 partLen:4
+COTP: nextBufferPart: len:52 partLen:9
+COTP: nextBufferPart: len:43 partLen:43
+COTP: Send COTP fragment 1 bufpos: 56
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 35)
+TPKT: message complete (size = 35)
+COTP: add to payload buffer (cur size: 0, len: 28)
+TYPE LLN0$CF$Cfg$empty error=0 size=-64 expected=-64 ok=1
+COTP: nextBufferPart: len:61 partLen:4
+COTP: nextBufferPart: len:57 partLen:9
+COTP: nextBufferPart: len:48 partLen:48
+COTP: Send COTP fragment 1 bufpos: 61
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 35)
+TPKT: message complete (size = 35)
+COTP: add to payload buffer (cur size: 0, len: 28)
+OCTET READ LLN0$CF$Cfg$blob size=4 error=0 ok=1
+COTP: nextBufferPart: len:62 partLen:4
+COTP: nextBufferPart: len:58 partLen:9
+COTP: nextBufferPart: len:49 partLen:49
+COTP: Send COTP fragment 1 bufpos: 62
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 31)
+TPKT: message complete (size = 31)
+COTP: add to payload buffer (cur size: 0, len: 24)
+OCTET READ LLN0$CF$Cfg$empty size=0 error=0 ok=1
+COTP: nextBufferPart: len:70 partLen:4
+COTP: nextBufferPart: len:66 partLen:9
+COTP: nextBufferPart: len:57 partLen:57
+COTP: Send COTP fragment 1 bufpos: 70
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 31)
+TPKT: message complete (size = 31)
+COTP: add to payload buffer (cur size: 0, len: 24)
+OCTET READ LLN0$CF$Cfg$explicitEmpty size=0 error=0 ok=1
+COTP: nextBufferPart: len:62 partLen:4
+COTP: nextBufferPart: len:58 partLen:9
+COTP: nextBufferPart: len:49 partLen:49
+COTP: Send COTP fragment 1 bufpos: 62
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 95)
+TPKT: message complete (size = 95)
+COTP: add to payload buffer (cur size: 0, len: 88)
+OCTET READ LLN0$CF$Cfg$limit size=64 error=0 ok=1
+COTP: nextBufferPart: len:64 partLen:4
+COTP: nextBufferPart: len:60 partLen:9
+COTP: nextBufferPart: len:51 partLen:51
+COTP: Send COTP fragment 1 bufpos: 64
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 47)
+TPKT: message complete (size = 47)
+COTP: add to payload buffer (cur size: 0, len: 40)
+OCTET ARRAY secondSize=1 error=0 preserved siblings ok=1
+COTP: nextBufferPart: len:58 partLen:4
+COTP: nextBufferPart: len:54 partLen:9
+COTP: nextBufferPart: len:45 partLen:45
+COTP: Send COTP fragment 1 bufpos: 58
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 74)
+TPKT: message complete (size = 74)
+COTP: add to payload buffer (cur size: 0, len: 67)
+OCTET ARRAY TYPE error=0 ok=1
+COTP: nextBufferPart: len:63 partLen:4
+COTP: nextBufferPart: len:59 partLen:9
+COTP: nextBufferPart: len:50 partLen:50
+COTP: Send COTP fragment 1 bufpos: 63
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 29)
+TPKT: message complete (size = 29)
+COTP: add to payload buffer (cur size: 0, len: 22)
+OCTET WRITE selected=0 size=0 accepted=1 error=0 access=-1 ok=1
+COTP: nextBufferPart: len:61 partLen:4
+COTP: nextBufferPart: len:57 partLen:9
+COTP: nextBufferPart: len:48 partLen:48
+COTP: Send COTP fragment 1 bufpos: 61
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 31)
+TPKT: message complete (size = 31)
+COTP: add to payload buffer (cur size: 0, len: 24)
+OCTET READ LLN0$CF$Cfg$blob size=0 error=0 ok=1
+COTP: nextBufferPart: len:127 partLen:4
+COTP: nextBufferPart: len:123 partLen:9
+COTP: nextBufferPart: len:114 partLen:114
+COTP: Send COTP fragment 1 bufpos: 127
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 29)
+TPKT: message complete (size = 29)
+COTP: add to payload buffer (cur size: 0, len: 22)
+OCTET WRITE selected=0 size=64 accepted=1 error=0 access=-1 ok=1
+COTP: nextBufferPart: len:128 partLen:4
+COTP: nextBufferPart: len:124 partLen:9
+COTP: nextBufferPart: len:115 partLen:115
+COTP: Send COTP fragment 1 bufpos: 128
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 30)
+TPKT: message complete (size = 30)
+COTP: add to payload buffer (cur size: 0, len: 23)
+OCTET WRITE selected=0 size=65 accepted=0 error=33 access=7 ok=1
+COTP: nextBufferPart: len:61 partLen:4
+COTP: nextBufferPart: len:57 partLen:9
+COTP: nextBufferPart: len:48 partLen:48
+COTP: Send COTP fragment 1 bufpos: 61
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 95)
+TPKT: message complete (size = 95)
+COTP: add to payload buffer (cur size: 0, len: 88)
+OCTET READ LLN0$CF$Cfg$blob size=64 error=0 ok=1
+COTP: nextBufferPart: len:153 partLen:4
+COTP: nextBufferPart: len:149 partLen:12
+COTP: nextBufferPart: len:137 partLen:137
+COTP: Send COTP fragment 1 bufpos: 153
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 29)
+TPKT: message complete (size = 29)
+COTP: add to payload buffer (cur size: 0, len: 22)
+OCTET WRITE selected=1 size=64 accepted=1 error=0 access=-1 ok=1
+COTP: nextBufferPart: len:154 partLen:4
+COTP: nextBufferPart: len:150 partLen:12
+COTP: nextBufferPart: len:138 partLen:138
+COTP: Send COTP fragment 1 bufpos: 154
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 30)
+TPKT: message complete (size = 30)
+COTP: add to payload buffer (cur size: 0, len: 23)
+OCTET WRITE selected=1 size=65 accepted=0 error=33 access=7 ok=1
+COTP: nextBufferPart: len:64 partLen:4
+COTP: nextBufferPart: len:60 partLen:9
+COTP: nextBufferPart: len:51 partLen:51
+COTP: Send COTP fragment 1 bufpos: 64
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 110)
+TPKT: message complete (size = 110)
+COTP: add to payload buffer (cur size: 0, len: 103)
+OCTET ARRAY secondSize=64 error=0 preserved siblings ok=1
+COTP: nextBufferPart: len:82 partLen:4
+COTP: nextBufferPart: len:78 partLen:9
+COTP: nextBufferPart: len:69 partLen:69
+COTP: Send COTP fragment 1 bufpos: 82
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 95)
+TPKT: message complete (size = 95)
+COTP: add to payload buffer (cur size: 0, len: 88)
+OCTET SELECTED READ error=0 ok=1
+COTP: nextBufferPart: len:55 partLen:4
+COTP: nextBufferPart: len:51 partLen:9
+COTP: nextBufferPart: len:42 partLen:42
+COTP: Send COTP fragment 1 bufpos: 55
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 35)
+TPKT: message complete (size = 35)
+COTP: add to payload buffer (cur size: 0, len: 28)
+TYPE LLN0$CF$Cfg$blob error=0 size=-64 expected=-64 ok=1
+COTP: nextBufferPart: len:15 partLen:4
+COTP: nextBufferPart: len:11 partLen:9
+COTP: nextBufferPart: len:2 partLen:2
+COTP: Send COTP fragment 1 bufpos: 15
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 22)
+TPKT: message complete (size = 22)
+COTP: add to payload buffer (cur size: 0, len: 15)
+COTP: nextBufferPart: len:18 partLen:4
+COTP: nextBufferPart: len:14 partLen:9
+COTP: nextBufferPart: len:5 partLen:5
+COTP: Send COTP fragment 1 bufpos: 18
+CONCLUDE error=0
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 22)
+TPKT: message complete (size = 22)
+COTP: add to payload buffer (cur size: 0, len: 15)
+SESSION: recvd DISCONNECT SPDU
+SESSION: PGI - user data
+UPSTREAM CLIENT COMPLETE: conclude and connection closed

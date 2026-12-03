@@ -1,0 +1,3 @@
+COTP: send TPDU size: 8192
+TPKT: socket closed or socket error
+CONNECT error=1

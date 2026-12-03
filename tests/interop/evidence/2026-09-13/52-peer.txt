@@ -1,0 +1,109 @@
+ISO_SERVER: new iso server (threadless) started
+LISTENING 127.0.0.1:53662
+ISO_SERVER: IsoConnection: Start to handle connection for client 127.0.0.1:53665
+ISO_SERVER: increase connection counter to 1!
+ISO_SERVER: added connection (00000218C2565630) index:0
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 14)
+TPKT: message complete (size = 14)
+COTP: option: c0 len: 01
+COTP: requested TPDU size: 256
+ISO_SERVER: COTP connection indication
+COTP: send TPDU size: 256
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 137)
+TPKT: message complete (size = 137)
+COTP: add to payload buffer (cur size: 0, len: 130)
+ISO_SERVER: COTP data indication (payload size = 130)
+SESSION: PGI - Connection/Accept Item
+SESSION: Param - Protocol Options: 00
+SESSION: Param - Version number 2
+SESSION: Parameter - Session User Req
+SESSION: PGI - user data
+ISO_SERVER: iso_connection: session connect indication
+PRES: CPType with len 112
+PRES: modesel 1i
+PRES: pcd list
+PRES: parse pcd entry
+PRES: abstract-syntax-name with len 4
+PRES: ignore transfer-syntax-name
+PRES: ACSE context id is 1
+PRES: parse pcd entry
+PRES: abstract-syntax-name with len 5
+PRES: ignore transfer-syntax-name
+PRES: MMS context id is 3
+PRES: user-data
+PRES: presentation-context-identifier
+PRES: fully-encoded-data
+ISO_SERVER: iso_connection: presentation ok
+ACSE: parse AARQ PDU
+ACSE: parseUserInformation 15 59
+ISO_SERVER: cotp_server: acse associate
+ISO_SERVER: iso_connection: application payload size: 40
+COTP: nextBufferPart: len:136 partLen:20
+COTP: nextBufferPart: len:116 partLen:44
+COTP: nextBufferPart: len:72 partLen:32
+COTP: nextBufferPart: len:40 partLen:40
+COTP: Send COTP fragment 1 bufpos: 136
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 36)
+TPKT: message complete (size = 36)
+COTP: add to payload buffer (cur size: 0, len: 29)
+ISO_SERVER: COTP data indication (payload size = 29)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:44 partLen:4
+COTP: nextBufferPart: len:40 partLen:9
+COTP: nextBufferPart: len:31 partLen:31
+COTP: Send COTP fragment 1 bufpos: 44
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 53)
+TPKT: message complete (size = 53)
+COTP: add to payload buffer (cur size: 0, len: 46)
+ISO_SERVER: COTP data indication (payload size = 46)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:7642 partLen:4
+COTP: nextBufferPart: len:7638 partLen:15
+COTP: nextBufferPart: len:7623 partLen:7623
+COTP: Send COTP fragment 31 bufpos: 253
+COTP: Send COTP fragment 30 bufpos: 506
+COTP: Send COTP fragment 29 bufpos: 759
+COTP: Send COTP fragment 28 bufpos: 1012
+COTP: Send COTP fragment 27 bufpos: 1265
+COTP: Send COTP fragment 26 bufpos: 1518
+COTP: Send COTP fragment 25 bufpos: 1771
+COTP: Send COTP fragment 24 bufpos: 2024
+COTP: Send COTP fragment 23 bufpos: 2277
+COTP: Send COTP fragment 22 bufpos: 2530
+COTP: Send COTP fragment 21 bufpos: 2783
+COTP: Send COTP fragment 20 bufpos: 3036
+COTP: Send COTP fragment 19 bufpos: 3289
+COTP: Send COTP fragment 18 bufpos: 3542
+COTP: Send COTP fragment 17 bufpos: 3795
+COTP: Send COTP fragment 16 bufpos: 4048
+COTP: Send COTP fragment 15 bufpos: 4301
+COTP: Send COTP fragment 14 bufpos: 4554
+COTP: Send COTP fragment 13 bufpos: 4807
+COTP: Send COTP fragment 12 bufpos: 5060
+COTP: Send COTP fragment 11 bufpos: 5313
+COTP: Send COTP fragment 10 bufpos: 5566
+COTP: Send COTP fragment 9 bufpos: 5819
+COTP: Send COTP fragment 8 bufpos: 6072
+COTP: Send COTP fragment 7 bufpos: 6325
+COTP: Send COTP fragment 6 bufpos: 6578
+COTP: Send COTP fragment 5 bufpos: 6831
+COTP: Send COTP fragment 4 bufpos: 7084
+COTP: Send COTP fragment 3 bufpos: 7337
+COTP: Send COTP fragment 2 bufpos: 7590
+COTP: Send COTP fragment 1 bufpos: 7642
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: socket closed or socket error
+ISO_SERVER: finalizeIsoConnection (00000218C2565630)--> close transport connection
+ISO_SERVER: connection 00000218C2565630 closed
+IsoServer: decrease connection counter to 0!
+ISO_SERVER: removed connection (00000218C2565630) index:0
+ISO_SERVER: IsoServer_stopListeningThreadless finished!
+PEER STOPPED

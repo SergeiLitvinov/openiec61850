@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(SmokePackageVersion)' == ''">
+    <ProjectReference Include="../OpenIec61850/OpenIec61850.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(SmokePackageVersion)' != ''">
+    <PackageReference Include="OpenIec61850" Version="[$(SmokePackageVersion)]" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,5 @@
+Role: upstream client -> project scl_server; built-in demo.icd
+ClientExit: 1
+ServerExit: 1
+HarnessExit: 1
+ElapsedMs: 158

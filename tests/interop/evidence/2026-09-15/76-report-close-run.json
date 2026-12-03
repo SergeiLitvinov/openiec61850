@@ -1,0 +1,12 @@
+{
+  "result": "PASS",
+  "mode": "unmodified bytes; Conclude delayed until report",
+  "upstream": "664aa00b447292afdf86330745df1b25328aa98f",
+  "client_exit": 0,
+  "peer_exit": 0,
+  "gate_opened": true,
+  "report_frames": [
+    9
+  ],
+  "elapsed_ms": 203
+}

@@ -1,0 +1,19 @@
+ISO_SERVER: new iso server (threadless) started
+LISTENING 127.0.0.1:60987
+ISO_SERVER: IsoConnection: Start to handle connection for client 127.0.0.1:60990
+ISO_SERVER: increase connection counter to 1!
+ISO_SERVER: added connection ([address]) index:0
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 14)
+TPKT: message complete (size = 14)
+COTP: option: c0 len: 01
+COTP: requested TPDU size: 256
+ISO_SERVER: COTP connection indication
+COTP: send TPDU size: 256
+TPKT: socket closed or socket error
+ISO_SERVER: finalizeIsoConnection ([address])--> close transport connection
+ISO_SERVER: connection [address] closed
+IsoServer: decrease connection counter to 0!
+ISO_SERVER: removed connection ([address]) index:0
+ISO_SERVER: IsoServer_stopListeningThreadless finished!
+PEER STOPPED

@@ -1,0 +1,60 @@
+[package]
+name = "openiec61850-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+openiec61850-acse = { path = "../crates/openiec61850-acse" }
+openiec61850-ber = { path = "../crates/openiec61850-ber" }
+openiec61850-ethernet = { path = "../crates/openiec61850-ethernet" }
+openiec61850-mms = { path = "../crates/openiec61850-mms" }
+openiec61850-osi = { path = "../crates/openiec61850-osi" }
+openiec61850-presentation = { path = "../crates/openiec61850-presentation" }
+openiec61850-scl = { path = "../crates/openiec61850-scl" }
+
+[[bin]]
+name = "ber_tlv"
+path = "fuzz_targets/ber_tlv.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ber_primitives"
+path = "fuzz_targets/ber_primitives.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "osi_transport"
+path = "fuzz_targets/osi_transport.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "application_protocols"
+path = "fuzz_targets/application_protocols.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ethernet_protocols"
+path = "fuzz_targets/ethernet_protocols.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "scl_xml"
+path = "fuzz_targets/scl_xml.rs"
+test = false
+doc = false
+bench = false

@@ -1,0 +1,76 @@
+/* Original handbook theme for open-libiec61850. No application assets are shared. */
+:root {
+  --content-max-width: 1040px;
+  --library-accent: #087f83;
+  --library-accent-alt: #4659bd;
+  --library-surface: #f5f8fb;
+  --library-border: #e0e7ef;
+  --library-muted: #576778;
+  --library-soft: #e8f5f4;
+  --links: #087f83;
+}
+.light, .rust { --bg: #ffffff; --sidebar-bg: #f7f9fc; --sidebar-active: #087f83; }
+.navy, .coal, .ayu {
+  --library-accent: #68d5cc;
+  --library-accent-alt: #a6b4ff;
+  --library-surface: #202938;
+  --library-border: #354153;
+  --library-muted: #afbdd0;
+  --library-soft: #173b40;
+  --links: #68d5cc;
+  --sidebar-active: #68d5cc;
+}
+html { scroll-behavior: smooth; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.content { padding: 0 32px 72px; }
+.content main { line-height: 1.75; font-size: 1.6rem; }
+.content h1 { font-size: 3.4rem; letter-spacing: -.04em; line-height: 1.2; }
+.content h2 { letter-spacing: -.025em; padding-top: 12px; }
+.content p, .content li { max-width: 85ch; }
+.content table { display: block; overflow-x: auto; border-radius: 10px; }
+.content th { text-align: left; background: var(--library-surface); }
+.content td, .content th { padding: 12px 16px; }
+.content pre { border: 1px solid var(--library-border); border-radius: 12px; padding: 18px; }
+.content :not(pre) > code { border-radius: 4px; padding: 2px 5px; }
+.content blockquote { border-color: var(--library-accent); border-radius: 0 10px 10px 0; }
+.sidebar { border-right: 1px solid var(--library-border); }
+.sidebar .sidebar-scrollbox { padding: 24px 18px; }
+.sidebar .chapter li.chapter-item { line-height: 1.55; margin-top: 7px; }
+.sidebar .chapter a { border-radius: 7px; padding: 5px 8px; }
+.sidebar .chapter a.active { background: var(--library-soft); font-weight: 600; }
+.sidebar .chapter li.part-title { color: var(--library-muted); font-size: 1.25rem; letter-spacing: .06em; text-transform: uppercase; padding: 22px 8px 6px; }
+.menu-bar { border-bottom: 1px solid var(--library-border); margin-bottom: 35px; }
+.menu-title { font-size: 1.5rem; font-weight: 600; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--library-accent); outline-offset: 4px; }
+.doc-hero { position: relative; padding: 42px 0 34px; margin-bottom: 24px; }
+.doc-logo { display: block; margin-bottom: 24px; width: 96px; height: 96px; }
+.menu-title::before { content: ""; display: inline-block; width: 24px; height: 24px; margin-right: 10px; vertical-align: middle; background: url("docs/theme/favicon.svg") center / contain no-repeat; }
+.doc-hero h1 { font-size: clamp(3.4rem, 5vw, 5.8rem); background: linear-gradient(115deg, var(--library-accent), var(--library-accent-alt)); background-clip: text; color: transparent; margin: 14px 0; overflow-wrap: anywhere; }
+.doc-hero .doc-lead { font-size: clamp(2rem, 3vw, 2.9rem); font-weight: 650; line-height: 1.3; letter-spacing: -.025em; max-width: 28ch; margin: 20px 0; }
+.doc-eyebrow { color: var(--library-accent); font-size: 1.2rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; }
+.doc-hero .doc-description { color: var(--library-muted); max-width: 62ch; }
+.doc-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 10px; }
+.doc-actions p { margin: 0; }
+.doc-actions a { display: inline-block; border: 1px solid var(--library-border); border-radius: 24px; padding: 10px 22px; text-decoration: none; font-weight: 600; color: var(--fg); background: var(--library-surface); }
+.doc-actions p:first-child a { background: var(--library-accent); border-color: var(--library-accent); color: #fff; }
+.navy .doc-actions p:first-child a, .coal .doc-actions p:first-child a, .ayu .doc-actions p:first-child a { color: #112629; }
+.doc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 28px 0 40px; }
+.doc-grid > div { background: var(--library-surface); border: 1px solid var(--library-border); border-radius: 16px; padding: 22px 24px; }
+.doc-grid h2 { font-size: 1.9rem; line-height: 1.35; margin: 6px 0 14px; padding: 0; }
+.doc-grid p { color: var(--library-muted); font-size: 1.45rem; }
+.doc-grid a { font-weight: 600; }
+.doc-note { border: 1px solid var(--library-border); border-left: 4px solid var(--library-accent); border-radius: 10px; padding: 14px 20px; color: var(--library-muted); font-size: 1.4rem; }
+@media (max-width: 850px) { .doc-grid { grid-template-columns: 1fr; } .doc-hero { padding-top: 20px; } }
+@media (max-width: 500px) { .content { padding: 0 18px 48px; } .doc-actions { flex-direction: column; align-items: flex-start; } .menu-title { max-width: 45vw; overflow: hidden; text-overflow: ellipsis; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print { .doc-hero h1 { color: #000; background: none; } .doc-grid { display: block; } .doc-grid > div { break-inside: avoid; margin-bottom: 12px; } }
+
+/* Long chapters expose generated section navigation without duplicating source TOCs. */
+.doc-contents { margin: 24px 0 32px; border: 1px solid var(--library-border); border-radius: 12px; background: var(--library-surface); }
+.doc-contents summary { padding: 14px 20px; cursor: pointer; font-weight: 600; color: var(--library-accent); }
+.doc-contents nav { padding: 0 20px 18px; }
+.doc-contents ul { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 24px; }
+.doc-contents li { break-inside: avoid; margin: 7px 0; font-size: 1.4rem; line-height: 1.5; }
+.content h2[id], .content h3[id] { scroll-margin-top: 24px; }
+@media (max-width: 650px) { .doc-contents ul { columns: 1; } }
+@media print { .doc-contents { display: none; } }

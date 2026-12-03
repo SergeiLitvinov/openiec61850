@@ -1,0 +1,7 @@
+LISTENING 127.0.0.1:52030
+ACCEPTED ServerConnectionId(1)
+DRAINING: all expected clients admitted
+ASSOCIATED ServerConnectionId(1) unsecured
+MMS CONCLUDED
+CLOSED ServerConnectionId(1): released and drained
+SERVER COMPLETE: SCL model served, ACSE released, TCP closed

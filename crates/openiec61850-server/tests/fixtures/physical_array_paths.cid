@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Original structural fixture; MIT OR Apache-2.0. No CDC/edition conformance claim. -->
+<SCL xmlns="http://www.iec.ch/61850/2003/SCL" version="2007" revision="B" release="4">
+  <Header id="physical-array-paths-исходный"/>
+  <Communication><SubNetwork name="local" type="8-MMS"><ConnectedAP iedName="TestIED" apName="AP1">
+    <GSE ldInst="LD0" cbName="report"><Address><P type="MAC-Address">01-0C-CD-01-00-01</P><P type="APPID">1000</P><P type="VLAN-ID">0000</P><P type="VLAN-PRIORITY">4</P></Address></GSE>
+    <SMV ldInst="LD0" cbName="sample"><Address><P type="MAC-Address">01-0C-CD-04-00-01</P><P type="APPID">4000</P><P type="VLAN-ID">0000</P><P type="VLAN-PRIORITY">4</P></Address></SMV>
+  </ConnectedAP></SubNetwork></Communication>
+  <IED name="TestIED"><AccessPoint name="AP1"><Server><Authentication/><LDevice inst="LD0">
+    <LN0 lnClass="LLN0" inst="" lnType="ln0">
+      <Inputs><ExtRef iedName="TestIED" ldInst="LD0" lnClass="LLN0" doName="Mod.bank" daName="settings.values.flag" serviceType="GOOSE" srcCBName="report"/><ExtRef iedName="TestIED" ldInst="LD0" lnClass="LLN0" doName="Mod.bank" daName="settings.values.q" serviceType="GOOSE" srcCBName="report"/><ExtRef iedName="TestIED" ldInst="LD0" lnClass="LLN0" doName="Mod.bank" daName="settings.values.t" serviceType="GOOSE" srcCBName="report"/></Inputs>
+      <DataSet name="events"><FCDA ldInst="LD0" lnClass="LLN0" doName="Mod" fc="ST"/></DataSet>
+      <GSEControl name="report" type="GOOSE" appID="array-goose" datSet="events" confRev="1"/>
+      <SampledValueControl name="sample" smvID="array-sv" datSet="events" confRev="2" nofASDU="1" smpRate="4000" smpMod="SmpPerPeriod" multicast="true"/>
+    </LN0>
+  </LDevice></Server></AccessPoint></IED>
+  <DataTypeTemplates>
+    <LNodeType id="ln0" lnClass="LLN0"><DO name="Mod" type="root"/></LNodeType>
+    <DOType id="root" cdc="SPS"><SDO name="bank" type="bank" count="2"/></DOType>
+    <DOType id="bank" cdc="SPS"><DA name="settings" bType="Struct" type="settings" fc="ST" count="3"/></DOType>
+    <DAType id="settings"><BDA name="values" bType="Struct" type="value" count="4"/></DAType>
+    <DAType id="value"><BDA name="flag" bType="INT32"/><BDA name="q" bType="Quality"/><BDA name="t" bType="Timestamp"/><BDA name="spare" bType="INT32"/></DAType>
+  </DataTypeTemplates>
+</SCL>

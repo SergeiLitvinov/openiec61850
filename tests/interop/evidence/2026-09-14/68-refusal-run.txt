@@ -1,0 +1,5 @@
+Role: upstream client -> project scl_conclude_compat_server; Types=False; Floats=False; Octets=False; ConcludeRefusal=True; AsyncConclude=True; PrimitiveConcludeError=True
+ClientExit: 0
+ServerExit: 0
+HarnessExit: 0
+ElapsedMs: 411

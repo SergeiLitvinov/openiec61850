@@ -1,0 +1,8 @@
+LISTENING 127.0.0.1:63822
+ACCEPTED ServerConnectionId(1)
+DRAINING: all expected clients admitted
+ASSOCIATED ServerConnectionId(1) unsecured
+MMS CONCLUDE REFUSED: continue communication
+MMS CONCLUDED
+CLOSED ServerConnectionId(1): released and drained
+SERVER COMPLETE: primitive-tag refusal, continued MMS service, release and EOF

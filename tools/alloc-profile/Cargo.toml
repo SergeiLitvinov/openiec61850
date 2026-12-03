@@ -1,0 +1,10 @@
+[package]
+name = "openiec61850-alloc-profile"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "Test-only thread-local System allocator measurements"
+
+[workspace]

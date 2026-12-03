@@ -1,0 +1,12 @@
+{
+  "profile": "loopback mutual TLS, generation 1, revocation BestEffort, resumption disabled",
+  "projectHead": "354a0488913a8a6aefd7de85efc232ec06b96033",
+  "executableSha256": "544B61CDD9DB29159BBFB8C2B5979B95A69110012D9C77FAC762CD78E5282FFD",
+  "clientExit": 0,
+  "serverExit": 0,
+  "commands": [
+    "tls_mms init credentials",
+    "tls_mms server 127.0.0.1:0 credentials",
+    "tls_mms client <server-address> credentials"
+  ]
+}

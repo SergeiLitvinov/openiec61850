@@ -1,0 +1,34 @@
+@PACKAGE_INIT@
+# Select before find_package: set(OPENIEC61850_STATIC ON).
+if(NOT TARGET OpenIEC61850::OpenIEC61850)
+  set_and_check(_openiec_include "@PACKAGE_CMAKE_INSTALL_INCLUDEDIR@")
+  set_and_check(_openiec_libdir "@PACKAGE_CMAKE_INSTALL_LIBDIR@")
+  if(OPENIEC61850_STATIC)
+    set_and_check(_openiec_library "${_openiec_libdir}/libopeniec61850_ffi.a")
+    add_library(OpenIEC61850::OpenIEC61850 STATIC IMPORTED)
+    set_target_properties(OpenIEC61850::OpenIEC61850 PROPERTIES
+      INTERFACE_LINK_LIBRARIES "@_openiec_native@")
+  else()
+    if(WIN32)
+      set_and_check(_openiec_library "@PACKAGE_CMAKE_INSTALL_BINDIR@/openiec61850_ffi.dll")
+      set_and_check(_openiec_import "${_openiec_libdir}/libopeniec61850_ffi.dll.a")
+    elseif(APPLE)
+      set_and_check(_openiec_library "${_openiec_libdir}/libopeniec61850_ffi.dylib")
+    else()
+      set_and_check(_openiec_library "${_openiec_libdir}/libopeniec61850_ffi.so")
+    endif()
+    add_library(OpenIEC61850::OpenIEC61850 SHARED IMPORTED)
+    if(WIN32)
+      set_target_properties(OpenIEC61850::OpenIEC61850 PROPERTIES IMPORTED_IMPLIB "${_openiec_import}")
+    elseif(APPLE)
+      set_target_properties(OpenIEC61850::OpenIEC61850 PROPERTIES IMPORTED_SONAME "@rpath/libopeniec61850_ffi.dylib")
+    elseif(NOT APPLE)
+      # Rust's ELF cdylib has no SONAME. Link by name so DT_NEEDED stays relative.
+      set_target_properties(OpenIEC61850::OpenIEC61850 PROPERTIES IMPORTED_NO_SONAME TRUE)
+    endif()
+  endif()
+  set_target_properties(OpenIEC61850::OpenIEC61850 PROPERTIES
+    IMPORTED_LOCATION "${_openiec_library}"
+    INTERFACE_INCLUDE_DIRECTORIES "${_openiec_include}")
+endif()
+check_required_components(OpenIEC61850)

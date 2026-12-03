@@ -1,0 +1,9 @@
+LISTENING 127.0.0.1:60292
+ACCEPTED ServerConnectionId(1)
+ASSOCIATED ServerConnectionId(1) unsecured
+ACCEPTED ServerConnectionId(2)
+DRAINING: all expected clients admitted
+ASSOCIATED ServerConnectionId(2) unsecured
+CLOSED ServerConnectionId(1): released and drained
+CLOSED ServerConnectionId(2): released and drained
+MULTI SERVER COMPLETE: two clients, shared SCL model, zero retained quotas

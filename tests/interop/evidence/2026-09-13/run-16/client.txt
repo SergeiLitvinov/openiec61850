@@ -1,0 +1,3 @@
+DEFINED temporary
+DELETED temporary
+Error: "inspect: MMS variable-access error: invalid variable-access BOOLEAN"

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic project-authored Octet64 fixture, IEC 61850-6:2009 Ed.2.0.
+     PROVISIONAL: mapping tests, not a complete normative LLN0/CDC model. -->
+<SCL xmlns="http://www.iec.ch/61850/2003/SCL" version="2007" revision="A">
+  <Header id="octet-values"/>
+  <IED name="TypesIED"><AccessPoint name="AP1"><Server>
+    <LDevice inst="LD0"><LN0 lnClass="LLN0" inst="" lnType="N">
+      <DOI name="Cfg"><DAI name="blob"><Val>AAH/gA==</Val></DAI></DOI>
+    </LN0></LDevice>
+  </Server></AccessPoint></IED>
+  <DataTypeTemplates>
+    <LNodeType id="N" lnClass="LLN0"><DO name="Cfg" type="D"/></LNodeType>
+    <DOType id="D" cdc="VSD">
+      <DA name="blob" bType="Octet64" fc="CF"><Val>AQ==</Val></DA>
+      <DA name="empty" bType="Octet64" fc="CF"/>
+      <DA name="explicitEmpty" bType="Octet64" fc="CF"><Val></Val></DA>
+      <DA name="limit" bType="Octet64" fc="CF"><Val>AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+Pw==</Val></DA>
+      <DA name="samples" bType="Struct" type="A" count="2" fc="CF"/>
+    </DOType>
+    <DAType id="A">
+      <BDA name="payload" bType="Octet64"><Val>AA==</Val></BDA>
+      <BDA name="marker" bType="INT8"><Val>7</Val></BDA>
+    </DAType>
+  </DataTypeTemplates>
+</SCL>

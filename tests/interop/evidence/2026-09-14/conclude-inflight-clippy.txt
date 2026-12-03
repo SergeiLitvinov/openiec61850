@@ -1,0 +1,4 @@
+    Checking openiec61850-mms v0.0.1 (C:\project\open-libiec61850\crates\openiec61850-mms)
+    Checking openiec61850-security v0.0.1 (C:\project\open-libiec61850\crates\openiec61850-security)
+    Checking openiec61850-server v0.0.1 (C:\project\open-libiec61850\crates\openiec61850-server)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.17s

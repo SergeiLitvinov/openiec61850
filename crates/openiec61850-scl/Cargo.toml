@@ -1,0 +1,37 @@
+[package]
+name = "openiec61850-scl"
+version = "0.0.1"
+description = "Resource-bounded IEC 61850 SCL parsing for open-libiec61850"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+time = { version = "=0.3.47", default-features = false, features = ["parsing"] }
+base64 = { version = "0.22.1", default-features = false }
+sha2 = { version = "0.10.9", default-features = false, optional = true }
+
+[lints]
+workspace = true
+
+[features]
+default = ["std"]
+std = ["nsd"]
+nsd = ["dep:sha2"]
+
+[[bin]]
+name = "scl-tool"
+path = "src/bin/scl-tool.rs"
+required-features = ["std"]
+
+[[example]]
+name = "inspect_source_links"
+path = "examples/inspect_source_links.rs"
+required-features = ["std"]
+
+[[example]]
+name = "inspect_instances"
+path = "examples/inspect_instances.rs"
+required-features = ["std"]

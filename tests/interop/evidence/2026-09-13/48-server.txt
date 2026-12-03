@@ -1,0 +1,6 @@
+LISTENING 127.0.0.1:60663
+ACCEPTED ServerConnectionId(1)
+DRAINING: all expected clients admitted
+ASSOCIATED ServerConnectionId(1) unsecured
+FAILED ServerConnectionId(1): Connection(Failed(Dispatch(Dispatch(Server(Confirmed(UnexpectedTag { expected: Tag { class: ContextSpecific, constructed: true, number: 1 }, actual: Tag { class: ContextSpecific, constructed: true, number: 2 } }))))))
+Error: "expected 1 clean releases, completed 0"

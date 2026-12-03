@@ -1,0 +1,26 @@
+[package]
+name = "openiec61850-platform"
+version = "0.0.1"
+description = "Runtime-independent platform boundaries for open-libiec61850"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+socket2 = { version = "0.6", optional = true }
+smoltcp = { version = "=0.12.0", default-features = false, features = ["medium-ethernet", "proto-ipv4", "socket-tcp", "socket-udp", "multicast"], optional = true }
+
+[features]
+default = ["std"]
+std = ["alloc", "dep:socket2"]
+alloc = []
+embedded-ip = ["dep:smoltcp"]
+pcap-backend = ["std", "dep:pcap"]
+
+[target.'cfg(any(target_os = "linux", target_os = "windows"))'.dependencies]
+pcap = { version = "2.4.0", optional = true }
+
+[lints]
+workspace = true

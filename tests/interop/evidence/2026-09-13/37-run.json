@@ -1,0 +1,22 @@
+{
+  "harnessExit": 0,
+  "scenario": "observer plus writer",
+  "processes": [
+    {
+      "exit": 0,
+      "sha256": "C57AB5E4BD148B30F61399E06818F3405BE8BCB21112EC6D8063AC691558EC18",
+      "name": "scl_multi_server"
+    },
+    {
+      "exit": 0,
+      "sha256": "CB24C565CB263B6E972A2D0A40BEEB2E5A6CE2D0FF4F2F24B38EDE0ACA50F10E",
+      "name": "scl_observer"
+    },
+    {
+      "exit": 0,
+      "sha256": "BB37F35AC7D6E64E3A6E3DCF8E100AFE2E4BDD8D0080A562CA91ECF0DA05AF6B",
+      "name": "scl_client"
+    }
+  ],
+  "capture": "process logs, no wire capture"
+}

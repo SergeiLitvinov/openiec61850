@@ -1,0 +1,816 @@
+{
+  "schema": 1,
+  "status": "DEVELOPMENT_SNAPSHOT; final runs 53-54 only; not complete P0/P1 or conformance acceptance",
+  "date": "2026-09-13",
+  "projectHead": "354a0488913a8a6aefd7de85efc232ec06b96033",
+  "workingTreeChangesRequired": true,
+  "upstreamHead": "664aa00b447292afdf86330745df1b25328aa98f",
+  "buildProfile": "dev; default server features; locked; offline; Windows GNU; rustc 1.97.1",
+  "sourceTreeAlgorithm": "SHA256 of sorted path + space + uppercase file SHA256 + LF; UTF-8 without BOM; sourceFiles includes SCL/XML fixtures",
+  "sourceTreeSha256": "5BAA318468DA8667BD32D2A7D46A2A2FA7467725D0373A3F36B0732EBA17A0D2",
+  "sourceFiles": [
+    {
+      "path": "Cargo.lock",
+      "sha256": "FB10D4A6586A56A67753161AD3727A383DC09434278A454FC366FF448A9CE172"
+    },
+    {
+      "path": "Cargo.toml",
+      "sha256": "E4DE5042CC5E2CF3E87CFE64BA29BD1ED77D423829B12D06008A8E0055E87162"
+    },
+    {
+      "path": "crates/openiec61850-acse/Cargo.toml",
+      "sha256": "5AF26C4DD0E79DF8B67D4226D65893E81C4A6F1BC5499FE392F644C85940CD52"
+    },
+    {
+      "path": "crates/openiec61850-acse/src/connection.rs",
+      "sha256": "AE68F99316C0E4CBCAEB947FC1B7371D8F396E5F0D556FF5AB172DDA718CCEE0"
+    },
+    {
+      "path": "crates/openiec61850-acse/src/directory.rs",
+      "sha256": "1D200473151E18F82EB839AB71E135C0B7C9ABB5B9B3B7343B7859F498AE109D"
+    },
+    {
+      "path": "crates/openiec61850-acse/src/lib.rs",
+      "sha256": "656C1074D7079BE3AA6088693CB349A4EEEFD1C58AADA0EBFD905C1E5055E6EE"
+    },
+    {
+      "path": "crates/openiec61850-acse/src/runner.rs",
+      "sha256": "9BBB33F48067A91D8BBC378D487D87007FA7A0D0046B9D975F9C88015C3AB56C"
+    },
+    {
+      "path": "crates/openiec61850-ber/Cargo.toml",
+      "sha256": "8B79FE70847E233F7E3B977D0623FEB2C6D305D4D9457B6B3D19DF3F68DCF135"
+    },
+    {
+      "path": "crates/openiec61850-ber/src/lib.rs",
+      "sha256": "7CE7CEE7B4498BF7B839EAF3BB6A97E2488DC373F961146EFB0BAFC4E5609566"
+    },
+    {
+      "path": "crates/openiec61850-ber/tests/properties.rs",
+      "sha256": "03269991D010E10FC9E3BAB69B7E0CEEDDB0C51D4AC2BAD12D606DB2071AB9F8"
+    },
+    {
+      "path": "crates/openiec61850-ethernet/Cargo.toml",
+      "sha256": "8911173561DA4008B98C48D691DD96CB0C4C8770A4BCB32BFC85D188267417FB"
+    },
+    {
+      "path": "crates/openiec61850-ethernet/src/apdu.rs",
+      "sha256": "C255CCE210923612FEBC933757BF146B316AF901FE59DB20CFB2704762271537"
+    },
+    {
+      "path": "crates/openiec61850-ethernet/src/goose.rs",
+      "sha256": "78EB4B78A14DEF1327499C51B0AD17ADE6527A33CF15896798FE709268ACDB9F"
+    },
+    {
+      "path": "crates/openiec61850-ethernet/src/lib.rs",
+      "sha256": "B46CCF664EEBC27FC248EED923E0BDC8D57EAE17C01F6C27DDDB78B0AB2DEAC5"
+    },
+    {
+      "path": "crates/openiec61850-ethernet/src/sampled_values.rs",
+      "sha256": "25A30268C6324E22E613AAFCB6F1EED7CDE2F8110E338085DC5EED3E8A6A081F"
+    },
+    {
+      "path": "crates/openiec61850-ffi/Cargo.toml",
+      "sha256": "A50E1124F408A16F55932C01265CC41719D08790492D1347DB7BADE25E6718E5"
+    },
+    {
+      "path": "crates/openiec61850-ffi/cbindgen.toml",
+      "sha256": "EACB26D2119D922DC8E6E1CEC3E7D830E1D4ACBD1836C87D6544E99B05D01885"
+    },
+    {
+      "path": "crates/openiec61850-ffi/include/openiec61850.h",
+      "sha256": "BD5E07809B43DB0FEF0AA9C2EAF2025CED14D8DF7F396F6846F740FBAF5FA216"
+    },
+    {
+      "path": "crates/openiec61850-ffi/src/ethernet.rs",
+      "sha256": "BF5149927E3C46D6B88DF10B447C9329B0F7491CBA4EB54422B0CCA0FC8D0DB7"
+    },
+    {
+      "path": "crates/openiec61850-ffi/src/lib.rs",
+      "sha256": "84CD7C2353AFFFC88A06D6343261E0303156CACF67FAE1A7471254B2AECC3401"
+    },
+    {
+      "path": "crates/openiec61850-ffi/src/mms.rs",
+      "sha256": "F9ADA6FEF043BE4AD8F985408892074131083CE28828EDD1A003D0A6750E408B"
+    },
+    {
+      "path": "crates/openiec61850-ffi/src/scl.rs",
+      "sha256": "B13DC548AD1E13D0638D3BCA2458A5A44005D28066C12A31761AC1CC7A4BE334"
+    },
+    {
+      "path": "crates/openiec61850-ffi/src/server.rs",
+      "sha256": "CBBB25BC1C7621BB95F9A11798875C2E1E077CF6DA486BE7CED21ADFDECC8B55"
+    },
+    {
+      "path": "crates/openiec61850-ffi/tests/ffi_smoke.c",
+      "sha256": "79D8896FE72D974D6B6C7EBD85C41D1536D7CC617DE746E8CE2EC1813069E1F7"
+    },
+    {
+      "path": "crates/openiec61850-mms/Cargo.toml",
+      "sha256": "B69F7B28AB40A9C0A9D22D41929D5D928861B4D8B17DDEBBB1E921F82A871212"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/association.rs",
+      "sha256": "9E997CA629D761A804DBEA065732387288015879D7B3E0983FE7A8D11AC65B22"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/client_services.rs",
+      "sha256": "3E94032D2CD4D7916A4107B2B05AB24D8FE2FE79CCDCB2B23A8B79C37D366CBB"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/client.rs",
+      "sha256": "BE51DA635F3B94D15DD54BC683A4C84D3148B29E7DB5AB97622E10C13D11E2CD"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/client/abort.rs",
+      "sha256": "9C9B603B53F37EF9047AB4564ABDF030458806B0CACB164B20CAB53B710AA453"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/client/discovery.rs",
+      "sha256": "C74117D9E83211E411DBD462A5C4FF17C5B137AB1FFA0482BDDDE27EF989D4D2"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/client/services.rs",
+      "sha256": "71D0C81316E5ABE738EE76DDE235CC9E3865FCD7AC8F2B8D88E8C7BBCF3F850F"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/confirmed.rs",
+      "sha256": "CC71F0D42D010E63EF8090215065FE75F1E3EE048E4BFAF41E055A9B010D778A"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/connection.rs",
+      "sha256": "C10297112741392D437289FDBA548EF4A6F3F2E82A08673F24F489ACCFBC05C6"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/connection/close.rs",
+      "sha256": "48FAC9D98F4FF03E1FDC91C5AD824913D6A7AA70A335D57968A1186E8A25C14D"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/connection/connect.rs",
+      "sha256": "28019484E4A14E5990221B6EDEF23876B6A07D831549CBD4A04F11617A0827B3"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/connection/tests/client.rs",
+      "sha256": "10C77A3E275B96C1944D30C94DF3FACF208F8A95CB5FB58CB45817C18C5D7B78"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/connection/tests/client/abort.rs",
+      "sha256": "A04FA242C4DE8839AF9D4C85F1163EE6D68AB6C2F3C258D151914D8F2689C4C9"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/connection/tests/client/discovery.rs",
+      "sha256": "798EA09D03C72F37E47DA434C7900A229299B150AB0E43CC80B5C2C46C705D58"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/connection/tests/client/negative.rs",
+      "sha256": "E411A04078073FBACEC7A4B90A5C93200D36BD9C254166E7168D0BB4D8812B0E"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/connection/tests/client/reports.rs",
+      "sha256": "448A04855553379889AA44AFED20680358C263339552BAB1597F2B255C5CC90E"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/connection/tests/client/services.rs",
+      "sha256": "66ADFF5FA1C784D8D48D9AE57877FFC18DC035495155E9F25438C1E57AE78C0C"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/connection/tests/close.rs",
+      "sha256": "7D9DF163444E2753C50FBCB702A1B821D692B8B41C519AC60C129DD6EEAD3440"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/data_reference.rs",
+      "sha256": "972DCD8CD9B2E53FF1D3FC38777CC01CC120CCD77158E15A6E139C70184C3CBC"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/data.rs",
+      "sha256": "B74929BBED7B48684BDB9D175B29F3052F7D562DC139C3096F361D8FDBA9FB3D"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/error_pdu.rs",
+      "sha256": "57ADCF98A80B4C35312C209EBEC89E5B2880686C712798068DC69E24F8295A43"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/file_service.rs",
+      "sha256": "D7107297BFE7F9F4F6BDD668EBBB285880AB150CD58E8E61CD165BBA26F92ADA"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/lib.rs",
+      "sha256": "4BE6EE65B4E0C3DB502548D104D2D9D0DE19F1A5AA7588B66FC991AAF05D38FF"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/replay.rs",
+      "sha256": "2FA9DD81C7BE56CDB8DC16E8BD88E7D59343E8595600FB6D7EA5E084D9BD6132"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/runner.rs",
+      "sha256": "2B9035ECEF20725BCDA2749004B8BA7EDD9B110DDEE57B0B8547F173EB65D174"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/runner/conclude.rs",
+      "sha256": "74630811FAF6C62B7BF087B3BAD9ED650828C96EED60380D6D4FD3D137FB8BAD"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/runner/files.rs",
+      "sha256": "5A738FAA0B9234C93B52EE5B677CC93FDD9119E53F4CAFBDEB88FA8FF60826EA"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/runner/negative.rs",
+      "sha256": "C9750BDC26E1E7D64969D81FC1082A266F7EC9B84A58316F0933DFF0B229B223"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/runner/tests/conclude.rs",
+      "sha256": "0C5CD4DF81ADD1B3D8A424B77F28981F8A087FF39C71A3A10DD21598DF3726DA"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/runner/tests/files.rs",
+      "sha256": "D184E84A2AEFB51A0C06F9F9FE24755E624C884D2616D4E02813A375DFD44942"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/server.rs",
+      "sha256": "0C39CF38B039C42021A0150A6ACA9735281B57C45244955D4CD16AEB802A7324"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/services.rs",
+      "sha256": "BC275475E239294824614D00B8BE452EDA5BC4E359E6C3C63C63F3DBBCDF11F2"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/stack.rs",
+      "sha256": "227201D547BB7C2D980AAA035783D57FB73155709FD3515C8CE59ABCF2FE6E54"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/variable_access.rs",
+      "sha256": "C6234AA9CC3D2533CA5B590EC0254A667C38B87DEA27E22E34633CF8ED7855D1"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/variable_access/information_report.rs",
+      "sha256": "DBE401236D95C261FC9DA4F7DFF8A8B690D0A0C4D972929BA27C7334CA0072A2"
+    },
+    {
+      "path": "crates/openiec61850-mms/src/variable_access/type_description.rs",
+      "sha256": "EA62A688BC6466C75FF2F8EBF39A9264B5CB15E034261C24D5A8CC7A013B7382"
+    },
+    {
+      "path": "crates/openiec61850-osi/Cargo.toml",
+      "sha256": "10757D19EECC14F48995CE853D5FE016C4EE8E52C864E9885E7078ED3A156E05"
+    },
+    {
+      "path": "crates/openiec61850-osi/src/cotp.rs",
+      "sha256": "B98B9F52B480B105D471AAFB246E47AB90525C564C3EF8D77EEE9C6562200511"
+    },
+    {
+      "path": "crates/openiec61850-osi/src/handshake.rs",
+      "sha256": "F69DB7BB399327962521081298072C406DDE4680CC0361365BBB150B610E5C3F"
+    },
+    {
+      "path": "crates/openiec61850-osi/src/lib.rs",
+      "sha256": "6986C15AADB36A7B1875FB9D161C8FF71CB9C34DA3E7222A3953818443FF6AB5"
+    },
+    {
+      "path": "crates/openiec61850-osi/src/session_connection.rs",
+      "sha256": "82ABDECE7E378B54CCF53439B9A554294673C134A5D60088FD5F3A2C526B9C3C"
+    },
+    {
+      "path": "crates/openiec61850-osi/src/session_data.rs",
+      "sha256": "81789BD4D03673D5D7215942E418F807C6E68AAE65DDCB10AB81DABEBAAB4D09"
+    },
+    {
+      "path": "crates/openiec61850-osi/src/session_handshake.rs",
+      "sha256": "DB667F5CAEACEBB750450993EA7C15F07DDC4F899C21E1A42FB412DC37409E21"
+    },
+    {
+      "path": "crates/openiec61850-osi/src/session_runner.rs",
+      "sha256": "829E57A6BD780CD3A936FB3232C7BDFD3786E1A8A47BAE970851CF2F45E03909"
+    },
+    {
+      "path": "crates/openiec61850-osi/src/session_runner/abort.rs",
+      "sha256": "F04E0F041F2314F6F23AD51432DEB999381F182D4600F07A365EEBE3D3DD0493"
+    },
+    {
+      "path": "crates/openiec61850-osi/src/session_runner/release.rs",
+      "sha256": "F1191EC80D71DBA9571614A26789E4C36F210A355480B13E8B58BB12CFC72468"
+    },
+    {
+      "path": "crates/openiec61850-osi/src/session.rs",
+      "sha256": "184E7FF327F2B6CA635DFA808E88FD0D77C48DDEBCCAB8156371A15B2BA72331"
+    },
+    {
+      "path": "crates/openiec61850-osi/src/stream.rs",
+      "sha256": "C305F667442C8DB4E234598A62C9C40FF466590284063F62727F6F776184E9B3"
+    },
+    {
+      "path": "crates/openiec61850-platform/Cargo.toml",
+      "sha256": "9E5AF1196D1D2B13A08C5379BC0FCE66A279166EF3F6F0C2B8E4F35A465302DB"
+    },
+    {
+      "path": "crates/openiec61850-platform/src/admission.rs",
+      "sha256": "0840671C37AF877C2858AB266293F5E00DA1A22235FBDF2DBFEE9B74511EC948"
+    },
+    {
+      "path": "crates/openiec61850-platform/src/lib.rs",
+      "sha256": "FC02E8051BCE517A8BEB8375171A9DC728FE288F417ED776448DC09A920C0189"
+    },
+    {
+      "path": "crates/openiec61850-platform/src/pcap_backend.rs",
+      "sha256": "427570CE9EE25D154C46684F27E12A1A52062AC81E2DC0B80F507992740D9F44"
+    },
+    {
+      "path": "crates/openiec61850-platform/src/stream.rs",
+      "sha256": "625652FB75DFB0441951FF21236BE3006C2E69A88A50C027D61E9E1DC0E3952D"
+    },
+    {
+      "path": "crates/openiec61850-platform/src/tcp.rs",
+      "sha256": "5F899DCE9AC74CD79605197ACE0DAC0C0C4B052CEEE621230A7AD9CAF69269A0"
+    },
+    {
+      "path": "crates/openiec61850-presentation/Cargo.toml",
+      "sha256": "0804276AF441707D9E9D8F5FA08B860956CD20A2078D8036112E6EC6E7EC02E3"
+    },
+    {
+      "path": "crates/openiec61850-presentation/src/connection.rs",
+      "sha256": "349033908C1CC77A884690DE7BDFAA848C2EB6E40D757BCE2CAC20788174BCA4"
+    },
+    {
+      "path": "crates/openiec61850-presentation/src/lib.rs",
+      "sha256": "A6DC7F1D45C945096D94F18E451FB33F1C9EEB80333971DDC413A8BD49A1213A"
+    },
+    {
+      "path": "crates/openiec61850-presentation/src/runner.rs",
+      "sha256": "D0FDF5275414F8EBD5033B5FCEFFACFB063F0C0A3EFA1E22C5D23FE674C85AB8"
+    },
+    {
+      "path": "crates/openiec61850-presentation/src/runner/abort.rs",
+      "sha256": "E59DC65682F08264623BF5A8CDD802D6E6BF3AC34816DCBDC914C38D0994B4D0"
+    },
+    {
+      "path": "crates/openiec61850-scl/Cargo.toml",
+      "sha256": "E58B4BAB66DB8CAFD75490FB237F145171A4119AE16CC33538FB32464DF0CD98"
+    },
+    {
+      "path": "crates/openiec61850-scl/src/generator.rs",
+      "sha256": "3D0643411A0DB3C3584D87D76861C8ED3841B691A4EC2A9E323260ED5A30E46B"
+    },
+    {
+      "path": "crates/openiec61850-scl/src/information_model.rs",
+      "sha256": "08CEC00524F30CC6B97F246B9AEAF1F927918A8449412437A921FEC66E29DA7D"
+    },
+    {
+      "path": "crates/openiec61850-scl/src/instance_model.rs",
+      "sha256": "D5A2B4E9EE4FB964A790E190CE261E8A4ADAD118D89E2E3ED1D2B552E6A0E3ED"
+    },
+    {
+      "path": "crates/openiec61850-scl/src/lib.rs",
+      "sha256": "E7DF21A5914D9BD69C65404C46B60C34D07218D0E47F5AD131B82A12B5698FD9"
+    },
+    {
+      "path": "crates/openiec61850-scl/src/model.rs",
+      "sha256": "C9366306D79A8B7050A015C90F54731278A07D676E5E984C094408159FAC5BD7"
+    },
+    {
+      "path": "crates/openiec61850-scl/src/namespace.rs",
+      "sha256": "3EC8E60764615994E2AC829AF5386DA4FA6E6779D32865EEA1973F5E9C1F1045"
+    },
+    {
+      "path": "crates/openiec61850-scl/src/runtime.rs",
+      "sha256": "FF4E5D3C06FCE47DF054BA85E72B5CBF40F9EB786D5A8FAB394A4FA1FA1408C8"
+    },
+    {
+      "path": "crates/openiec61850-scl/src/type_model.rs",
+      "sha256": "96464F02C99D3AF912F3BC13C1045F6363EBAA63A1A7CF72716AAC634D018BE8"
+    },
+    {
+      "path": "crates/openiec61850-scl/src/validation.rs",
+      "sha256": "5FFDC5BB00B9E5E1AEA7722084B2086EA211FDA62C13C9CF66B7876ADC7EA7B9"
+    },
+    {
+      "path": "crates/openiec61850-scl/src/version.rs",
+      "sha256": "BA4701B2F1DAB499BDA19C7FDF9BCBB90A799B32911582F6A4085A4333AFBCCD"
+    },
+    {
+      "path": "crates/openiec61850-scl/src/xsd.rs",
+      "sha256": "5FBF7983058CE86B38A3F6BD72645381E01582C03B8A5E95745FF6BE8DFD6E34"
+    },
+    {
+      "path": "crates/openiec61850-security/Cargo.toml",
+      "sha256": "C1D08E9BD306695B9B9F17BA9B819C930DEA77060CA7A5D72AF47F671C1D865B"
+    },
+    {
+      "path": "crates/openiec61850-security/examples/tls_mms.rs",
+      "sha256": "0C7D4DF886390DE9DA39C27C2CF2A9237F1CD87E516EEC6DD001FBCD0672F627"
+    },
+    {
+      "path": "crates/openiec61850-security/src/certificate.rs",
+      "sha256": "E385B59F90C6C677FAB8F3792A8C04C44AF631F9D0C15AB2DB1697031EB5F129"
+    },
+    {
+      "path": "crates/openiec61850-security/src/event.rs",
+      "sha256": "01F71B3F14ADDE22537A22A0D12B66BEBED8C9DB4DB7CBCAF489AD26630D25CD"
+    },
+    {
+      "path": "crates/openiec61850-security/src/lib.rs",
+      "sha256": "BFF0EE39A9D71CE571CC619DD7FB80532CBE844F8D0FDA7D52B01B62499AD730"
+    },
+    {
+      "path": "crates/openiec61850-security/src/rustls.rs",
+      "sha256": "0AD015825C39AECAF625C1992F7ED14A672B3D28A8F58E3040DFD7AF05EB5254"
+    },
+    {
+      "path": "crates/openiec61850-security/src/rustls/resumption.rs",
+      "sha256": "8C95664D44F0195C3A1882C527FAD880AF01BEED1F1C3B3DC01162B55185316B"
+    },
+    {
+      "path": "crates/openiec61850-security/src/rustls/tests/negative.rs",
+      "sha256": "977179970CE5404792EAE49D86E8D51C53433187FE799AF7C48A9F4889AFED43"
+    },
+    {
+      "path": "crates/openiec61850-security/src/rustls/tests/pki.rs",
+      "sha256": "4ECCE954CF805A4EA75980F2D91990386C1FF250C114DB61950F2EE833E08267"
+    },
+    {
+      "path": "crates/openiec61850-security/src/rustls/tests/rotation.rs",
+      "sha256": "D8C2C5FB148503084CA3D43211FA296E8266A7C56C4D580D0E8D4DA35D8AE77A"
+    },
+    {
+      "path": "crates/openiec61850-security/src/rustls/tests/stream.rs",
+      "sha256": "D6600E8C3B34BC2BCEBBCEF5B66BBD27931E44D2D1B24BE0E8F42188EF8A9B02"
+    },
+    {
+      "path": "crates/openiec61850-security/src/rustls/tests/stream/mms.rs",
+      "sha256": "400154E9BF34961E4012EDA23E31CAF2A2CBF14C2B9878C8A35195229DE6A697"
+    },
+    {
+      "path": "crates/openiec61850-security/src/stream.rs",
+      "sha256": "EC720D0668056E28EFD950C12BC5879EAD75AAC0FA50CD4A6607A6E787DEF487"
+    },
+    {
+      "path": "crates/openiec61850-security/src/tls.rs",
+      "sha256": "95867D7D965D203F5545F50D5EE2A955C94E887AD33F4D89B2D316A9DEE9B642"
+    },
+    {
+      "path": "crates/openiec61850-server/Cargo.toml",
+      "sha256": "320AA2698EE8B555CB8EC75AE62D460A2630367D17E46C564FDE24EC04CE40DA"
+    },
+    {
+      "path": "crates/openiec61850-server/examples/common/mod.rs",
+      "sha256": "63AE7C9644DC4AE16C9EFC8D326E6B4B46BB85EE4C52DAEA1E571848E708AD06"
+    },
+    {
+      "path": "crates/openiec61850-server/examples/common/model.rs",
+      "sha256": "959B4CEB7DA4D1DE90E0A03F62071BD7A6D4EB130C725685439C83E44E14D869"
+    },
+    {
+      "path": "crates/openiec61850-server/examples/common/owned_server.rs",
+      "sha256": "B0E5B5E9C2C6FAEE7BA565F6D596B597934FAD219FD2C1C869F07D4311FF2D83"
+    },
+    {
+      "path": "crates/openiec61850-server/examples/common/server_options.rs",
+      "sha256": "F204B69322097B1AD7EE0673400A5BBFCCC7E6A2386A8E345A38E01F2B547FEE"
+    },
+    {
+      "path": "crates/openiec61850-server/examples/common/values.rs",
+      "sha256": "6D70B06407C06E6C13499AB29427EA9340A1F68E953E45C31A6B1341590FDC0E"
+    },
+    {
+      "path": "crates/openiec61850-server/examples/fixtures/data_set_values.icd",
+      "sha256": "E2A559F6090E4CE622674DDE41F3B87B5EB8E585CAF7A59EFBCBBFA09472F166"
+    },
+    {
+      "path": "crates/openiec61850-server/examples/fixtures/demo.icd",
+      "sha256": "D1634973D131ED72C8B8A67130AA9907240C54BF2D5124209FFEEFBDB46CAA48"
+    },
+    {
+      "path": "crates/openiec61850-server/examples/fixtures/read_values.icd",
+      "sha256": "AC90D94616D2F851DF5D64CEFD948B0BD6C941FEC71D215E002CD55C05C02E3F"
+    },
+    {
+      "path": "crates/openiec61850-server/examples/fixtures/type_metadata.icd",
+      "sha256": "175120EC316332A3E5FFB0F57FEC6EB8CE8136394F78847C486D7568A6DEE42B"
+    },
+    {
+      "path": "crates/openiec61850-server/examples/mms_abort.rs",
+      "sha256": "F64D6190F12DE7BD23BF1CF5467539AF5DE339F074F35AB33BD0299375849903"
+    },
+    {
+      "path": "crates/openiec61850-server/examples/mms_browse.rs",
+      "sha256": "CBAE0D6F6CD76FC63A4E57F35FF40D0CA33A619D7518A3EF696BAFCD22DAEBC9"
+    },
+    {
+      "path": "crates/openiec61850-server/examples/mms_dataset.rs",
+      "sha256": "47B79C122C4674F3605F19A831433A79F79CDDA4CC6738A5C6EC5EED711FC387"
+    },
+    {
+      "path": "crates/openiec61850-server/examples/mms_discover.rs",
+      "sha256": "8BFD935EFD5E74276461468BC10DADF56B083D366ED56E5DBFBB7C88E4D551B1"
+    },
+    {
+      "path": "crates/openiec61850-server/examples/mms_read.rs",
+      "sha256": "E794C9E463A4720B1EA9EF8C2F2A521B2872F3F4C526A3BADA7E3A83B0661536"
+    },
+    {
+      "path": "crates/openiec61850-server/examples/mms_types.rs",
+      "sha256": "E11CEF4D1499FA5DC42F0DCA693173662425D6AE5EAC0AD4417E6122C57F8D36"
+    },
+    {
+      "path": "crates/openiec61850-server/examples/scl_client.rs",
+      "sha256": "CDE19B555023655400B8BDD95196BCC08C5CF78DC9F10C8D84F881C16B31DB79"
+    },
+    {
+      "path": "crates/openiec61850-server/examples/scl_multi_server.rs",
+      "sha256": "D0A0F9D03DC20CF3EEF84D4B8DFFD154A7D386189462A0A1DC6ABE407576EA5C"
+    },
+    {
+      "path": "crates/openiec61850-server/examples/scl_observer.rs",
+      "sha256": "CA1AF74DD480C61C9A8DD820967177037323579BA755363AA8FEFF20CE840FAC"
+    },
+    {
+      "path": "crates/openiec61850-server/examples/scl_server.rs",
+      "sha256": "4DE6E9BBC3B5CE01BEB000BD7A0683F744E000B3FC33A5720AA0E3A55C7540F6"
+    },
+    {
+      "path": "crates/openiec61850-server/src/authorization.rs",
+      "sha256": "D0F825DDCFE351B4D0005F465F73B969CEBA37DC2150452E31305A050FF5267A"
+    },
+    {
+      "path": "crates/openiec61850-server/src/connection_set.rs",
+      "sha256": "D9C186AD8CCC065AD1AA02F419859A777E68A5D8A5A7B6959E19BE7497845457"
+    },
+    {
+      "path": "crates/openiec61850-server/src/connection_set/tests.rs",
+      "sha256": "296C5672013913A86D6D7F07344C08027C1428DAD61D78784A2FD0B0B7C03436"
+    },
+    {
+      "path": "crates/openiec61850-server/src/connection_set/tests/cleanup.rs",
+      "sha256": "B69BFC0A31B22DEE4C75ACB8696357125614D8E0A4C97BC49C3EBF3204266E3A"
+    },
+    {
+      "path": "crates/openiec61850-server/src/connection_set/tests/live.rs",
+      "sha256": "C657E2C335B6AA252D545C99470DE5F1EF787724BAABE19ECCFA94CF6450DEC4"
+    },
+    {
+      "path": "crates/openiec61850-server/src/connection_set/tests/live/data_sets.rs",
+      "sha256": "023D2E446E2866FA0104191EB55DB296623DECF2616610BA48C38B587BB912DF"
+    },
+    {
+      "path": "crates/openiec61850-server/src/connection_set/tests/shutdown.rs",
+      "sha256": "8D175562D9B5C1609CDAEA7362F19178686A5D0D6971952312E635DB765A7655"
+    },
+    {
+      "path": "crates/openiec61850-server/src/control.rs",
+      "sha256": "B4F1059DFB0E23A87907B726984738A94FBE5E43C1A211971ACA0FC56D2D2218"
+    },
+    {
+      "path": "crates/openiec61850-server/src/data_set.rs",
+      "sha256": "1FB3BA5C753775E102350D7C85FAF0430970A187A362545DAEA9C39A07E2E797"
+    },
+    {
+      "path": "crates/openiec61850-server/src/data_set/member.rs",
+      "sha256": "464BFFC6C5BDB6311D31ED6F94677B227B96C14BD1B5D74F6FF4060BB4D1D210"
+    },
+    {
+      "path": "crates/openiec61850-server/src/fixed_connection.rs",
+      "sha256": "D3EAA946F58DE4E33BF7F1929649052B81BA89F4929324D8E27F2DA07CF200EC"
+    },
+    {
+      "path": "crates/openiec61850-server/src/fixed_connection/shared_tests.rs",
+      "sha256": "6239B84F98C474FF8599EF17D80152BA2BE7787D6F5E34F6128D0767C051E828"
+    },
+    {
+      "path": "crates/openiec61850-server/src/fixed_model.rs",
+      "sha256": "6349A90C27F98B14EABCDDE63AB6D7D7176FE7004816AF9B43B9B62D02477F97"
+    },
+    {
+      "path": "crates/openiec61850-server/src/fixed_model/branch_access.rs",
+      "sha256": "4AD48D89DD9C7A87310391D4CA0C1ADCF327466F4F9E83269EE62A54F93FDDC6"
+    },
+    {
+      "path": "crates/openiec61850-server/src/fixed_model/tests/data_set_tests.rs",
+      "sha256": "7FDF8F013CF61E9F49B0B0BA19F2A38BF1645794C36E7592AD7A10A401FD81CB"
+    },
+    {
+      "path": "crates/openiec61850-server/src/fixed_model/type_attributes.rs",
+      "sha256": "7EF042E78852906A25FD2F844449505FC9A7D2763DC520E9F3811FAC7CE77C14"
+    },
+    {
+      "path": "crates/openiec61850-server/src/fixed_server.rs",
+      "sha256": "5C0E49D18C1B5F176727B88720B1F1506B71FF7BFD0FF94470423F8137E7F4F1"
+    },
+    {
+      "path": "crates/openiec61850-server/src/fixed_server/lifecycle.rs",
+      "sha256": "5E0DA532F7393A432A8310527182A92629B7737FCBAD2BC3B367F8A99EC32D09"
+    },
+    {
+      "path": "crates/openiec61850-server/src/fixed_server/tcp.rs",
+      "sha256": "9A7FEC683B4F97B84D3788A800FACB79289D4C528AB236A26AFF0D00D4284F08"
+    },
+    {
+      "path": "crates/openiec61850-server/src/fixed_server/tests.rs",
+      "sha256": "DFF13A3377EBFB48F3A68D1E6F7B41674523B3A3FBE2564C368A05ADCC5D6410"
+    },
+    {
+      "path": "crates/openiec61850-server/src/fixed_server/tests/live.rs",
+      "sha256": "433E0075FC584F96A9EA88EE02E0CCB112DE3C3576FF2C2B971CB591DBC52295"
+    },
+    {
+      "path": "crates/openiec61850-server/src/lib.rs",
+      "sha256": "B80138632EA7E5EAB5AADCEC639302123C673E864B013D9823D3B6289567499D"
+    },
+    {
+      "path": "crates/openiec61850-server/src/logging.rs",
+      "sha256": "EFAA210D23F11138495CCE70F7BA85DBB9FEAD06DCF7566214F8AC6BFD549D6B"
+    },
+    {
+      "path": "crates/openiec61850-server/src/report_control.rs",
+      "sha256": "D984D20A195BD960456097A7B3D0FA9FC25655B1AD8F19ADD0C204B2F6C3F907"
+    },
+    {
+      "path": "crates/openiec61850-server/src/reporting.rs",
+      "sha256": "AC369F3744D3D5FC9E14C4589DDCAFD22F2E068535FF8D65E857F6C703A4C191"
+    },
+    {
+      "path": "crates/openiec61850-server/src/reporting/persistence.rs",
+      "sha256": "F3A34992AF4E039AFF5E43764B04F4B8306E71C50E29CAE54A3E4BFE9C36A25E"
+    },
+    {
+      "path": "crates/openiec61850-server/src/scl_model.rs",
+      "sha256": "47DBB4F2B1A9829201EEC059AF55E48FC6B2E088D53A99FD359A25DA0E378439"
+    },
+    {
+      "path": "crates/openiec61850-server/src/scl_model/type_metadata.rs",
+      "sha256": "6A0A0D44288735EDF020E5998A58E8D89F548D8F371817FD5492F484D59D3FA1"
+    },
+    {
+      "path": "crates/openiec61850-server/src/scl_model/type_metadata/tests.rs",
+      "sha256": "C356E549E9FEBF63911905D77C59B3F029B0FF0353A72451B69DC9136731FE75"
+    },
+    {
+      "path": "crates/openiec61850-server/src/service_tracking.rs",
+      "sha256": "BA46BEF2DE85DB570696010BC9D1585DD5531419D2804B21CB4A3FBF45F0D447"
+    },
+    {
+      "path": "crates/openiec61850-server/src/setting_group.rs",
+      "sha256": "7C9743DFAE9045BB9639641C89BEE2EE1C40E1CFBD2F10BB57888F36F0B29638"
+    },
+    {
+      "path": "tools/interop/build-upstream-peer.ps1",
+      "sha256": "0E506CFD50EE6D9194A2F62F2C6D405F03773576871A83FD3AD800390D330A36"
+    },
+    {
+      "path": "tools/interop/run-owned-server-test.ps1",
+      "sha256": "38D0F85AB3E9A998B1988B39D31743089B2D05D582DC8BF8E068394DA9F18A76"
+    },
+    {
+      "path": "tools/interop/run-peer-test.ps1",
+      "sha256": "599F11779327D428A5429B922E57B4671951A693A46289D201801F9E6CFD91A5"
+    },
+    {
+      "path": "tools/interop/run-reverse-peer-test.ps1",
+      "sha256": "4EB9EF4D1703AB205F04010607FE9267F75DBF6BD36E451E9F454C2BC4470293"
+    },
+    {
+      "path": "tools/interop/run-tls-test.ps1",
+      "sha256": "81FB61105F26B84504D696425816B6293C5917B42ABC8CB825A0A4A9C6406D9E"
+    },
+    {
+      "path": "tools/interop/upstream_client.c",
+      "sha256": "0BCA8A96CAB0AE3C519A9067CCE1BBE8E60A4DAB172F23565F05FE54CEE40A73"
+    },
+    {
+      "path": "tools/interop/upstream_server.c",
+      "sha256": "E0ED25B1DB4166228A3C59B1887D6657A0B69DC3581CD7C3F9BD22C1FF51CBFD"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "target/debug/examples/mms_discover.exe",
+      "sha256": "80CF98B56957421D85D66EAAA59A862F950FBE3EB4528807D63664DE4734ADA3"
+    },
+    {
+      "path": "target/upstream-peer-build/upstream_server.exe",
+      "sha256": "6CD523EF21899CFA926955FF722A2CDB8A99973304961188B19D184D9075FD77"
+    },
+    {
+      "path": "target/upstream-peer-build/src/libiec61850.a",
+      "sha256": "7BC74EBDFB0E61899A58E9000D3C1D39EC29C754F7B5656694888A3205B4CB01"
+    },
+    {
+      "path": "target/upstream-peer-build/hal/libhal.a",
+      "sha256": "2D795055A1226F1729D0019E8B35034041AACAAAE2964AEC3619C5B6F25B894D"
+    }
+  ],
+  "cases": [
+    {
+      "number": 53,
+      "status": "PASS",
+      "source": "cf6434bb8df34498a6904e708cd7699a"
+    },
+    {
+      "number": 54,
+      "status": "EXPECTED_ABSENT_FC",
+      "source": "e1a7234a8d944a4a84fe910b592b8091"
+    }
+  ],
+  "historicalRunsExcluded": [
+    51,
+    52
+  ],
+  "evidenceFiles": [
+    {
+      "path": "docs/interop/2026-09-13/51-client-to-peer.hex",
+      "sha256": "2C8252F6BEDE619103006BBC892EB532D76CE70BBE6FE1F1D593AE35D53FD020"
+    },
+    {
+      "path": "docs/interop/2026-09-13/51-client.txt",
+      "sha256": "CCF2396F696A4935A4A730A9E20179C100360F1D20D58D5BACD15BDF87C1DD34"
+    },
+    {
+      "path": "docs/interop/2026-09-13/51-peer-to-client.hex",
+      "sha256": "93305565BE6F639FD7AB44DD2A24A3788433174379DF9AEF3E0B2D364D9C524B"
+    },
+    {
+      "path": "docs/interop/2026-09-13/51-peer.txt",
+      "sha256": "70B048277A54153D841F533AD37370BB7EE5FD1491CA5F701CB70E7C83977856"
+    },
+    {
+      "path": "docs/interop/2026-09-13/51-run.txt",
+      "sha256": "F58506BEF92A9DCB0CDD7F838FCEB5502D8A2C679129354042E28E4DAD98751A"
+    },
+    {
+      "path": "docs/interop/2026-09-13/52-client-to-peer.hex",
+      "sha256": "49806E4F639076CEED89F4D4708296E25A2587F8FEDB0C3AD61FA142ACBBBF48"
+    },
+    {
+      "path": "docs/interop/2026-09-13/52-client.txt",
+      "sha256": "D0A506A424E63C89A44B009014373102FD22D171A1D82723A580F9B365266713"
+    },
+    {
+      "path": "docs/interop/2026-09-13/52-peer-to-client.hex",
+      "sha256": "699F9A73F737F408A0271109231F5823E8CD8074E7486A87C0C1F0D72A83365C"
+    },
+    {
+      "path": "docs/interop/2026-09-13/52-peer.txt",
+      "sha256": "FD2CC24354F89EF1E128CB81D7D055AC216E591DC228FB29F1C6CAB560ED213E"
+    },
+    {
+      "path": "docs/interop/2026-09-13/52-run.txt",
+      "sha256": "94693895F09432D3F9E8C410C9F522E015A1E7BD275A425B74CD3F6BDD176D7B"
+    },
+    {
+      "path": "docs/interop/2026-09-13/53-client-to-peer.hex",
+      "sha256": "33C9ED2AAEFE2F853027605D3D5DCAF7E6D32D7B5FBB8695DB2881994D6979BA"
+    },
+    {
+      "path": "docs/interop/2026-09-13/53-client.txt",
+      "sha256": "E12F61574F2E7855112B0C7C99AAB847B1F7E3E0864979D3FD1EBD70A827CE55"
+    },
+    {
+      "path": "docs/interop/2026-09-13/53-peer-to-client.hex",
+      "sha256": "5C43F6885FB0DB432B96300E7930FEF347D20E60E01059F075E2E7A519040543"
+    },
+    {
+      "path": "docs/interop/2026-09-13/53-peer.txt",
+      "sha256": "07228A5A71262322998071C80EBEFDA6A76F9644F08ADAE9E8A6154A18E3B3F2"
+    },
+    {
+      "path": "docs/interop/2026-09-13/53-run.txt",
+      "sha256": "2107AEBA2478ED37FC5BC568F57A01F4F2132529C255C68C029F58BCC4F5BF31"
+    },
+    {
+      "path": "docs/interop/2026-09-13/54-client-to-peer.hex",
+      "sha256": "33C9ED2AAEFE2F853027605D3D5DCAF7E6D32D7B5FBB8695DB2881994D6979BA"
+    },
+    {
+      "path": "docs/interop/2026-09-13/54-client.txt",
+      "sha256": "2F2BA68D29A82E0072C7E3744237A2CD1E88DBFF0CDC60A98ECB6B8D934ED2FE"
+    },
+    {
+      "path": "docs/interop/2026-09-13/54-peer-to-client.hex",
+      "sha256": "5C43F6885FB0DB432B96300E7930FEF347D20E60E01059F075E2E7A519040543"
+    },
+    {
+      "path": "docs/interop/2026-09-13/54-peer.txt",
+      "sha256": "E260AF3C7DDAA002207C05A5568E3AE451CC32C24877CFDFFA27B257649A438D"
+    },
+    {
+      "path": "docs/interop/2026-09-13/54-run.txt",
+      "sha256": "82BBE0920A2A003E077DCBD3B4639103D991C109A048AD55A694C2BE920D349D"
+    }
+  ],
+  "limits": {
+    "deadlineMs": 30000,
+    "mmsPduBytes": 65000,
+    "transportTsduBytes": 65536,
+    "namesPerPage": 1024,
+    "pages": 256,
+    "domains": 256,
+    "variables": 4096,
+    "totalTypeNodes": 65536,
+    "totalIdentifierBytes": 1048576,
+    "perTypeNodes": 1024,
+    "perTypeDepth": 32
+  },
+  "validation": {
+    "workspaceAllTargetsAllFeaturesTests": 469,
+    "clippyWarningsDenied": "PASS",
+    "rustdocWarningsDenied": "PASS",
+    "fmt": "PASS"
+  }
+}

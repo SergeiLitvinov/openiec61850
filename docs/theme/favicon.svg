@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">open-libiec61850</title>
+  <desc id="desc">Connected IED nodes and a sampled signal inside an open network contour.</desc>
+  <defs>
+    <linearGradient id="surface" x2="1" y2="1">
+      <stop stop-color="#102d42"/>
+      <stop offset="1" stop-color="#202b58"/>
+    </linearGradient>
+    <linearGradient id="signal" x2="1" y2="0">
+      <stop stop-color="#62ded0"/>
+      <stop offset="1" stop-color="#a8b7ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#surface)"/>
+  <path d="M94 30 64 14 25 36v56l39 22 30-17" fill="none" stroke="#62ded0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M27 65h20l10-20 14 39 11-19h20" fill="none" stroke="url(#signal)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#a8b7ff">
+    <circle cx="96" cy="30" r="7"/>
+    <circle cx="104" cy="65" r="7"/>
+    <circle cx="96" cy="97" r="7"/>
+  </g>
+</svg>

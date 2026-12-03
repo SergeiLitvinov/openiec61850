@@ -1,0 +1,6 @@
+DEFINED temporary
+ATTRIBUTES VERIFIED: members and AlternateAccess preserved
+DELETED temporary
+READ temporary member 1 = Boolean(false)
+READ temporary member 2 = Boolean(false)
+DATA SET COMPLETE: Define, attributes, Read, Delete, ACSE release, TCP EOF

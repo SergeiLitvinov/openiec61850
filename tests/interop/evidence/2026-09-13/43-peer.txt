@@ -1,0 +1,80 @@
+ISO_SERVER: new iso server (threadless) started
+LISTENING 127.0.0.1:57834
+ISO_SERVER: IsoConnection: Start to handle connection for client 127.0.0.1:57837
+ISO_SERVER: increase connection counter to 1!
+ISO_SERVER: added connection (0000022CEEF75810) index:0
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 14)
+TPKT: message complete (size = 14)
+COTP: option: c0 len: 01
+COTP: requested TPDU size: 256
+ISO_SERVER: COTP connection indication
+COTP: send TPDU size: 256
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 132)
+TPKT: message complete (size = 132)
+COTP: add to payload buffer (cur size: 0, len: 125)
+ISO_SERVER: COTP data indication (payload size = 125)
+SESSION: PGI - Connection/Accept Item
+SESSION: Param - Protocol Options: 00
+SESSION: Param - Version number 2
+SESSION: Parameter - Session User Req
+SESSION: PGI - user data
+ISO_SERVER: iso_connection: session connect indication
+PRES: CPType with len 107
+PRES: modesel 1i
+PRES: pcd list
+PRES: parse pcd entry
+PRES: abstract-syntax-name with len 4
+PRES: ignore transfer-syntax-name
+PRES: ACSE context id is 1
+PRES: parse pcd entry
+PRES: abstract-syntax-name with len 5
+PRES: ignore transfer-syntax-name
+PRES: MMS context id is 3
+PRES: user-data
+PRES: presentation-context-identifier
+PRES: fully-encoded-data
+ISO_SERVER: iso_connection: presentation ok
+ACSE: parse AARQ PDU
+ACSE: parseUserInformation 15 54
+ISO_SERVER: cotp_server: acse associate
+ISO_SERVER: iso_connection: application payload size: 40
+COTP: nextBufferPart: len:136 partLen:20
+COTP: nextBufferPart: len:116 partLen:44
+COTP: nextBufferPart: len:72 partLen:32
+COTP: nextBufferPart: len:40 partLen:40
+COTP: Send COTP fragment 1 bufpos: 136
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 49)
+TPKT: message complete (size = 49)
+COTP: add to payload buffer (cur size: 0, len: 42)
+ISO_SERVER: COTP data indication (payload size = 42)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:25 partLen:4
+COTP: nextBufferPart: len:21 partLen:9
+COTP: nextBufferPart: len:12 partLen:12
+COTP: Send COTP fragment 1 bufpos: 25
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 22)
+TPKT: message complete (size = 22)
+COTP: add to payload buffer (cur size: 0, len: 15)
+ISO_SERVER: COTP data indication (payload size = 15)
+SESSION: recvd FINISH SPDU
+SESSION: PGI - user data
+ISO_SERVER: iso_connection: session finish indication
+ISO_SERVER: iso_connection: presentation ok
+COTP: nextBufferPart: len:15 partLen:4
+COTP: nextBufferPart: len:11 partLen:9
+COTP: nextBufferPart: len:2 partLen:2
+COTP: Send COTP fragment 1 bufpos: 15
+COTP: message transmission finished (fragments=0, return=0)
+ISO_SERVER: finalizeIsoConnection (0000022CEEF75810)--> close transport connection
+ISO_SERVER: connection 0000022CEEF75810 closed
+IsoServer: decrease connection counter to 0!
+ISO_SERVER: removed connection (0000022CEEF75810) index:0
+ISO_SERVER: IsoServer_stopListeningThreadless finished!
+PEER STOPPED

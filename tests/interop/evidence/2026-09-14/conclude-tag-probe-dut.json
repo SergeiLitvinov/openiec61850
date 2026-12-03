@@ -1,0 +1,192 @@
+{
+  "date": "2026-09-14",
+  "purpose": "Black-box cause diagnosis, intentionally modified MMS responses; not conformance acceptance",
+  "base_dut": "conclude-refusal-dut.json",
+  "upstream_commit": "664aa00b447292afdf86330745df1b25328aa98f",
+  "changed_upstream_source": false,
+  "generated_config_change": "CONFIG_MMS_RAW_MESSAGE_LOGGING 0 -> 1 (documented public API prerequisite)",
+  "runs": [
+    {
+      "case": 71,
+      "mode": "standard-only",
+      "capture_directory": "ec58c0fd0aa847aea98fbb585643aad7",
+      "harness_exit": 1,
+      "observed": {
+        "client-to-server": {
+          "tpkt_frames": 4,
+          "refusal_payloads": []
+        },
+        "server-to-client": {
+          "tpkt_frames": 4,
+          "refusal_payloads": [
+            "AD05A003890101"
+          ]
+        }
+      },
+      "interpretation": "standard refusal ignored"
+    },
+    {
+      "case": 72,
+      "mode": "empty-primitive",
+      "capture_directory": "24e49cc508e941caafa6233a2777b11d",
+      "harness_exit": 0,
+      "observed": {
+        "client-to-server": {
+          "tpkt_frames": 7,
+          "refusal_payloads": []
+        },
+        "server-to-client": {
+          "tpkt_frames": 7,
+          "refusal_payloads": [
+            "8D00"
+          ]
+        }
+      },
+      "interpretation": "diagnostic accepted non-standard response; not conformance PASS"
+    },
+    {
+      "case": 73,
+      "mode": "standard-then-primitive",
+      "capture_directory": "ebce248c22e64332a8c432b9fcdd80b9",
+      "harness_exit": 0,
+      "observed": {
+        "client-to-server": {
+          "tpkt_frames": 7,
+          "refusal_payloads": []
+        },
+        "server-to-client": {
+          "tpkt_frames": 8,
+          "refusal_payloads": [
+            "AD05A003890101",
+            "8D05A003890101"
+          ]
+        }
+      },
+      "interpretation": "diagnostic accepted non-standard response; not conformance PASS"
+    }
+  ],
+  "dependencies_and_binaries": [
+    {
+      "path": "docs/interop/2026-09-14/conclude-tag-probe.c",
+      "sha256": "8F812DFEDBCF4B8C2074C1C5258FD4E29B790DF031DFBA495CAE6C5C7FC54CC6",
+      "bytes": 888
+    },
+    {
+      "path": "docs/interop/2026-09-14/conclude-tag-probe.ps1",
+      "sha256": "B9BFB89D238A177B9FEFA70B2F3540D2DFE150DCE56B0E29BE1C22CEA545365B",
+      "bytes": 9098
+    },
+    {
+      "path": "docs/interop/2026-09-14/conclude-tag-probe-build.ps1",
+      "sha256": "E11D35211E72E093146741226ECE8A013C94B8C6933F31C4255C7FBEACC3DA2F",
+      "bytes": 1905
+    },
+    {
+      "path": "tools/interop/upstream_client.c",
+      "sha256": "BC07676FCB8BEBB6EC99F353949665914AD7D362D8038737D59FF0CE0095606C",
+      "bytes": 11277
+    },
+    {
+      "path": "target/upstream-probe-build/conclude_tag_probe.exe",
+      "sha256": "956E2E81828E2A200393F58C666A1000827C2B3416E9D0AC5AFA761DDB4833CB",
+      "bytes": 596060
+    },
+    {
+      "path": "target/upstream-probe-build/src/libiec61850.a",
+      "sha256": "DBE194F21BF5EC266422FD723F4EDC7EC297FAD3A40B0E845F13BD4AF6BAC929",
+      "bytes": 1263836
+    },
+    {
+      "path": "target/upstream-probe-build/hal/libhal.a",
+      "sha256": "846CC47B4E8D537FE6C81F36E4A608F681EB7156E5CFCE0D6378D471BDB02918",
+      "bytes": 28338
+    },
+    {
+      "path": "target/upstream-probe-build/config/stack_config.h",
+      "sha256": "D484DB48923BB832FFF97BAE2B9D8B6F86AF91373F82DDD28B1B2B119F21DA97",
+      "bytes": 10779
+    },
+    {
+      "path": "target/debug/examples/scl_conclude_server.exe",
+      "sha256": "0EA988D942FD297BD7D48E36B8B223D6C9F77744661728E53998EF60B0712B11",
+      "bytes": 28676803
+    }
+  ],
+  "evidence": [
+    {
+      "path": "docs/interop/2026-09-14/71-tag-probe-client-to-server.hex",
+      "sha256": "2F12ADA42A5F147D75FDE3B5F30891723CD19605ED5C61DA1212097D76714037",
+      "bytes": 620
+    },
+    {
+      "path": "docs/interop/2026-09-14/71-tag-probe-server-to-client.hex",
+      "sha256": "E2967E26FDFCAF418CD970E99749FB75704D943B56F534689E4C260A95A5E384",
+      "bytes": 430
+    },
+    {
+      "path": "docs/interop/2026-09-14/71-tag-probe-client.txt",
+      "sha256": "C84682E00E4B618089B05C8A27E12A69E45271D2B2E747251586065CF1BE6BFA",
+      "bytes": 1968
+    },
+    {
+      "path": "docs/interop/2026-09-14/71-tag-probe-server.txt",
+      "sha256": "1BBDFDCC4763BDADF67E6341A586829A51009DAB8C02C27A208BCCA10F78D473",
+      "bytes": 288
+    },
+    {
+      "path": "docs/interop/2026-09-14/71-tag-probe-run.txt",
+      "sha256": "09038FBC48B999B369D3889FBD1E93ED8AC57E975A2387298F7FB6F59D969A8D",
+      "bytes": 258
+    },
+    {
+      "path": "docs/interop/2026-09-14/72-tag-probe-client-to-server.hex",
+      "sha256": "D509278C2BA16C2851E08987B8DF502117649AC21004C9DF8F4545503B012D68",
+      "bytes": 858
+    },
+    {
+      "path": "docs/interop/2026-09-14/72-tag-probe-server-to-client.hex",
+      "sha256": "64EE30C847DC4189F429E0EDD3AF9F4250B4BB78D38CE08F80387E66C0CC1962",
+      "bytes": 576
+    },
+    {
+      "path": "docs/interop/2026-09-14/72-tag-probe-client.txt",
+      "sha256": "50E67A8376D99264F82C3760B8F7DA72F862E0B3F047ED588D20AB4214CD5956",
+      "bytes": 3327
+    },
+    {
+      "path": "docs/interop/2026-09-14/72-tag-probe-server.txt",
+      "sha256": "39ED5C2E4C31735C526E5EFF4B851E6F99439BCF8D9DC36EE961100003A5CA94",
+      "bytes": 316
+    },
+    {
+      "path": "docs/interop/2026-09-14/72-tag-probe-run.txt",
+      "sha256": "DCCC3394ED836A29C629C7A7CBFE39221AE7E23101B40D788EDC9E4D4939E2F8",
+      "bytes": 259
+    },
+    {
+      "path": "docs/interop/2026-09-14/73-tag-probe-client-to-server.hex",
+      "sha256": "D509278C2BA16C2851E08987B8DF502117649AC21004C9DF8F4545503B012D68",
+      "bytes": 858
+    },
+    {
+      "path": "docs/interop/2026-09-14/73-tag-probe-server-to-client.hex",
+      "sha256": "E802D823086E545182906A11B34B0E3A8ED5453822D88C007F2EEA9947EE2B56",
+      "bytes": 642
+    },
+    {
+      "path": "docs/interop/2026-09-14/73-tag-probe-client.txt",
+      "sha256": "C9C4D9F498224CC1D4EB18CC164C961B221C7F9F2690DE130333D33AABB8BFC9",
+      "bytes": 3542
+    },
+    {
+      "path": "docs/interop/2026-09-14/73-tag-probe-server.txt",
+      "sha256": "51B8001B05E3691CF9828A5D4F77F35B5F25EC29317D1FB6F94ED7CC65D1F9CF",
+      "bytes": 316
+    },
+    {
+      "path": "docs/interop/2026-09-14/73-tag-probe-run.txt",
+      "sha256": "C7BA367C1C8AA50FE9F446E1787A6937C2BAF3E6AA9B920B52865EEE90C65692",
+      "bytes": 267
+    }
+  ]
+}

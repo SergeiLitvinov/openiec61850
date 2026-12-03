@@ -1,0 +1,928 @@
+name: Release candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Signed annotated tag to package; empty builds a non-publishable snapshot
+        required: false
+        type: string
+      publish:
+        description: Publish the verified tag after the protected release environment approves
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.release_tag || github.sha }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  RELEASE_TARGET: x86_64-unknown-linux-gnu
+  RELEASE_RUST: '1.97.1'
+  RELEASE_CBINDGEN: '0.29.4'
+
+jobs:
+  candidate:
+    name: Build immutable candidate
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    outputs:
+      release_tag: ${{ steps.identity.outputs.release_tag }}
+      release_label: ${{ steps.identity.outputs.release_label }}
+      tagged: ${{ steps.identity.outputs.tagged }}
+      commit: ${{ steps.identity.outputs.commit }}
+      tag_object: ${{ steps.signed_tag.outputs.tag_object }}
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      run_attempt: ${{ steps.identity.outputs.run_attempt }}
+    steps:
+      - name: Validate requested release tag
+        env:
+          REQUESTED_TAG: ${{ inputs.release_tag }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$REQUESTED_TAG" ]]; then
+            if [[ "$PUBLISH" == true ]]; then
+              echo 'Publishing requires an explicit signed annotated release tag.' >&2
+              exit 1
+            fi
+            exit 0
+          fi
+          export LC_ALL=C
+          number='(0|[1-9][0-9]*)'
+          prerelease="($number|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
+          build='[0-9A-Za-z-]+'
+          semver="^v$number\.$number\.$number(-$prerelease(\.$prerelease)*)?(\+$build(\.$build)*)?$"
+          if [[ ! "$REQUESTED_TAG" =~ $semver ]]; then
+            echo 'Invalid release tag. Expected vMAJOR.MINOR.PATCH with optional prerelease and build metadata.' >&2
+            exit 1
+          fi
+
+      - name: Refuse publishing without repository release controls
+        if: inputs.publish && vars.RELEASE_ENVIRONMENT_CONFIGURED != 'true'
+        run: >-
+          echo 'Set RELEASE_ENVIRONMENT_CONFIGURED=true only after configuring the protected
+          release environment described in docs/DEVELOPMENT.md#release-procedure.' >&2; exit 1
+
+      - name: Refuse publishing without GitHub attestations
+        if: inputs.publish && vars.ENABLE_GITHUB_ATTESTATIONS != 'true'
+        run: >-
+          echo 'Publishing requires ENABLE_GITHUB_ATTESTATIONS=true and a plan that supports
+          private-repository artifact attestations.' >&2; exit 1
+
+      - name: Check out candidate source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.sha }}
+
+      - name: Resolve candidate identity
+        id: identity
+        env:
+          REQUESTED_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$REQUESTED_TAG" ]]; then
+            {
+              echo "release_tag=$REQUESTED_TAG"
+              echo "release_label=${REQUESTED_TAG#v}"
+              echo 'tagged=true'
+            } >> "$GITHUB_OUTPUT"
+            echo "RELEASE_LABEL=${REQUESTED_TAG#v}" >> "$GITHUB_ENV"
+          else
+            snapshot_label="snapshot-$(git rev-parse --short=12 HEAD)"
+            {
+              echo 'release_tag='
+              echo "release_label=$snapshot_label"
+              echo 'tagged=false'
+            } >> "$GITHUB_OUTPUT"
+            echo "RELEASE_LABEL=$snapshot_label" >> "$GITHUB_ENV"
+          fi
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "run_attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+          echo "SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)" >> "$GITHUB_ENV"
+
+      - name: Verify signed annotated tag through GitHub
+        id: signed_tag
+        if: steps.identity.outputs.tagged == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.identity.outputs.release_tag }}
+        run: |
+          set -euo pipefail
+          ref_json=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG")
+          [[ $(jq -r '.object.type' <<<"$ref_json") == tag ]]
+          tag_sha=$(jq -r '.object.sha' <<<"$ref_json")
+          [[ "$tag_sha" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$tag_sha" == "$(git rev-parse --verify "refs/tags/$RELEASE_TAG")" ]]
+          tag_json=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$tag_sha")
+          [[ $(jq -r '.tag' <<<"$tag_json") == "$RELEASE_TAG" ]]
+          [[ $(jq -r '.object.type' <<<"$tag_json") == commit ]]
+          [[ $(jq -r '.object.sha' <<<"$tag_json") == $(git rev-parse HEAD) ]]
+          [[ $(jq -r '.verification.verified' <<<"$tag_json") == true ]]
+          echo "tag_object=$tag_sha" >> "$GITHUB_OUTPUT"
+
+      - name: Require committed release notes for a tagged candidate
+        if: steps.identity.outputs.tagged == 'true'
+        env:
+          RELEASE_TAG: ${{ steps.identity.outputs.release_tag }}
+        run: |
+          set -euo pipefail
+          [[ -n "$RELEASE_TAG" ]]
+          python3 tools/check-release-notes.py "$RELEASE_TAG" "release-notes/$RELEASE_TAG.md"
+
+      - name: Install native build dependencies
+        run: sudo apt-get update && sudo apt-get install --yes libpcap-dev cmake ninja-build pkg-config
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@4360b52568e2003a75bf9bc1d59f33a8e3fc893c # stable 2026-08-11
+        with:
+          toolchain: ${{ env.RELEASE_RUST }}
+          targets: ${{ env.RELEASE_TARGET }}
+
+      - name: Install pinned release generators
+        run: |
+          cargo install cbindgen --locked --version "$RELEASE_CBINDGEN"
+          cargo install cargo-cyclonedx --locked --version 0.5.9
+          cargo install cargo-deny --locked --version 0.19.9
+
+      - name: Verify generated C declarations
+        run: |
+          set -euo pipefail
+          cbindgen --lockfile Cargo.lock --config crates/openiec61850-ffi/cbindgen.toml \
+            --crate openiec61850-ffi \
+            --output "$RUNNER_TEMP/generated-openiec61850.h"
+          cmp -- crates/openiec61850-ffi/include/openiec61850.h "$RUNNER_TEMP/generated-openiec61850.h"
+          git diff --exit-code -- Cargo.lock
+
+      - name: Test and build the frozen workspace
+        env:
+          # Allocation-counted suites observe a process-global allocator.
+          RUST_TEST_THREADS: '1'
+        run: |
+          set -euo pipefail
+          umask 022
+          mkdir -p dist
+          bash tools/release-build-environment.sh \
+            > "dist/open-libiec61850-${RELEASE_LABEL}-build-environment.txt"
+          cargo test --workspace --all-features --all-targets --locked --no-fail-fast
+          cargo test --workspace --all-features --doc --locked --no-fail-fast
+          export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$PWD=/source/open-libiec61850"
+          export CFLAGS="-ffile-prefix-map=$PWD=/source/open-libiec61850"
+          cargo build --release --workspace --all-features --locked \
+            --target "$RELEASE_TARGET"
+
+      - name: Check Rust dependency policy and record licence metadata
+        run: |
+          set -euo pipefail
+          cargo deny --locked --all-features --target "$RELEASE_TARGET" check licenses sources
+          mkdir -p dist
+          cargo metadata --locked --all-features --filter-platform "$RELEASE_TARGET" --format-version 1 \
+            > target/release-cargo-metadata.json
+          jq --arg target "$RELEASE_TARGET" -f tools/release-rust-licenses.jq \
+            target/release-cargo-metadata.json > "dist/open-libiec61850-${RELEASE_LABEL}-rust-licenses.json"
+
+      - name: Generate Rust dependency SBOMs
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cargo cyclonedx --format json --describe crate --all-features --target "$RELEASE_TARGET" \
+            --target-in-filename --spec-version 1.5
+          git diff --exit-code -- Cargo.lock
+
+      - name: Stage the candidate binary for SBOM scanning
+        run: |
+          mkdir -p sbom-input
+          cp -- "target/$RELEASE_TARGET/release/libopeniec61850_ffi.so" sbom-input/
+
+      - name: Generate binary and native SBOM
+        id: binary_sbom
+        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0.24.0
+        with:
+          file: sbom-input/libopeniec61850_ffi.so
+          format: cyclonedx-json
+          output-file: dist/open-libiec61850-${{ env.RELEASE_LABEL }}-linux-gnu.cdx.json
+          syft-version: 1.50.0
+          upload-artifact: false
+          upload-release-assets: false
+
+      - name: Assemble deterministic candidate artifacts
+        env:
+          RELEASE_TAG: ${{ steps.identity.outputs.release_tag }}
+          RELEASE_TAG_OBJECT: ${{ steps.signed_tag.outputs.tag_object }}
+          RELEASE_COMMIT: ${{ steps.identity.outputs.commit }}
+          TAGGED: ${{ steps.identity.outputs.tagged }}
+        run: |
+          set -euo pipefail
+          umask 022
+          mkdir -p dist "staging/open-libiec61850-${RELEASE_LABEL}-linux-gnu"
+          GIT_ATTR_NOSYSTEM=1 git -c core.attributesFile=/dev/null -c tar.umask=0002 \
+            archive --format=tar --prefix="open-libiec61850-${RELEASE_LABEL}/" "$RELEASE_COMMIT" \
+            | gzip -n -9 > "dist/open-libiec61850-${RELEASE_LABEL}-source.tar.gz"
+          python3 tools/check-release-source.py \
+            "dist/open-libiec61850-${RELEASE_LABEL}-source.tar.gz" "open-libiec61850-${RELEASE_LABEL}" \
+            --commit "$RELEASE_COMMIT"
+          (
+            export CFLAGS="-ffile-prefix-map=$PWD=/source/open-libiec61850"
+            cmake -S . -B target/release-install -G Ninja \
+              -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_LIBDIR=lib \
+              -DOPENIEC61850_PREBUILT_PCAP=ON \
+              "-DOPENIEC61850_PREBUILT_DIR=$PWD/target/${RELEASE_TARGET}/release"
+            cmake --build target/release-install
+            cmake --install target/release-install \
+              --prefix "$PWD/staging/open-libiec61850-${RELEASE_LABEL}-linux-gnu"
+          )
+          python3 tools/copy-release-native-notices.py target/release-cargo-metadata.json Cargo.lock \
+            "staging/open-libiec61850-${RELEASE_LABEL}-linux-gnu/share/licenses/openiec61850/third-party"
+          python3 tools/prepare-release-docs.py "$RELEASE_COMMIT" "$GITHUB_REPOSITORY" \
+            "staging/open-libiec61850-${RELEASE_LABEL}-linux-gnu" dist/RELEASE_NOTES.md \
+            --tag "$RELEASE_TAG"
+          bundle="open-libiec61850-${RELEASE_LABEL}-linux-gnu"
+          python3 tools/normalize-release-scan.py "dist/$bundle.cdx.json" sbom-input/libopeniec61850_ffi.so
+          cmp -- sbom-input/libopeniec61850_ffi.so "staging/$bundle/lib/libopeniec61850_ffi.so"
+          bash tools/pack-release-sdk.sh staging "$bundle" "$SOURCE_DATE_EPOCH" \
+            > "dist/$bundle.tar.gz"
+          python3 tools/check-release-sdk.py "dist/$bundle.tar.gz" "$bundle" "staging/$bundle" \
+            --epoch "$SOURCE_DATE_EPOCH" --linux-release
+          rust_sbom_archive="dist/open-libiec61850-${RELEASE_LABEL}-rust-sboms.tar.gz"
+          python3 tools/pack-release-rust-sboms.py target/release-cargo-metadata.json \
+            "$RELEASE_TARGET" "$SOURCE_DATE_EPOCH" "$rust_sbom_archive"
+          python3 tools/check-release-rust-sboms.py "$rust_sbom_archive" \
+            target/release-cargo-metadata.json "$RELEASE_TARGET"
+          bash tools/release-native-linkage.sh "target/${RELEASE_TARGET}/release/libopeniec61850_ffi.so" \
+            > "dist/open-libiec61850-${RELEASE_LABEL}-native-linkage.txt"
+          python3 tools/release-scl-model-digests.py "target/${RELEASE_TARGET}/release/scl-tool" \
+            > "$RUNNER_TEMP/scl-model-digests.json"
+          python3 tools/release-build-metadata.py sbom-input/libopeniec61850_ffi.so \
+            "$RUNNER_TEMP/scl-model-digests.json" "dist/open-libiec61850-${RELEASE_LABEL}-build-metadata.json"
+          (
+            cd dist
+            subjects=(open-libiec61850-*)
+            if [[ -f RELEASE_NOTES.md ]]; then subjects+=(RELEASE_NOTES.md); fi
+            sha256sum -- "${subjects[@]}" > SHA256SUMS
+            sha256sum --check --strict SHA256SUMS
+          )
+          python3 tools/check-release-assets.py dist "$RELEASE_LABEL" \
+            --expected-commit "$RELEASE_COMMIT" --expected-tag-object "$RELEASE_TAG_OBJECT" \
+            --tagged "$TAGGED" --check-sdk-binary
+
+      - name: Generate signed build provenance
+        if: vars.ENABLE_GITHUB_ATTESTATIONS == 'true'
+        id: provenance
+        uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26 # v4.1.0
+        with:
+          subject-checksums: dist/SHA256SUMS
+          create-storage-record: false
+
+      - name: Attest the binary SBOM
+        if: vars.ENABLE_GITHUB_ATTESTATIONS == 'true'
+        id: sbom_attestation
+        uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26 # v4.1.0
+        with:
+          subject-path: dist/open-libiec61850-${{ env.RELEASE_LABEL }}-linux-gnu.tar.gz
+          sbom-path: dist/open-libiec61850-${{ env.RELEASE_LABEL }}-linux-gnu.cdx.json
+          create-storage-record: false
+
+      - name: Preserve attestation bundles and refresh checksums
+        if: vars.ENABLE_GITHUB_ATTESTATIONS == 'true'
+        env:
+          PROVENANCE_BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+          SBOM_BUNDLE: ${{ steps.sbom_attestation.outputs.bundle-path }}
+        run: |
+          set -euo pipefail
+          cp -- "$PROVENANCE_BUNDLE" dist/provenance.sigstore.json
+          cp -- "$SBOM_BUNDLE" dist/sbom.sigstore.json
+          (
+            cd dist
+            sha256sum -- provenance.sigstore.json sbom.sigstore.json >> SHA256SUMS
+            sha256sum --check --strict SHA256SUMS
+          )
+
+      - name: Upload immutable candidate
+        id: upload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: open-libiec61850-${{ env.RELEASE_LABEL }}-candidate-${{ github.run_attempt }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
+  verify-download:
+    name: Verify downloaded candidate
+    needs: candidate
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      attestations: read
+    outputs:
+      manifest_sha256: ${{ steps.verify_assets.outputs.manifest_sha256 }}
+    steps:
+      - name: Check out the release verifiers and their tests
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: release-verifier
+          sparse-checkout: tools
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Test release verifiers at the workflow revision
+        working-directory: release-verifier
+        run: python3 -m unittest discover -s tools/tests -p test_release.py -v
+
+      - name: Download candidate without rebuilding
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          artifact-ids: ${{ needs.candidate.outputs.artifact_id }}
+          path: dist
+
+      - name: Verify candidate checksums and identity
+        id: verify_assets
+        working-directory: dist
+        env:
+          CANDIDATE_COMMIT: ${{ needs.candidate.outputs.commit }}
+          EXPECTED_TAG_OBJECT: ${{ needs.candidate.outputs.tag_object }}
+          RELEASE_LABEL: ${{ needs.candidate.outputs.release_label }}
+          TAGGED: ${{ needs.candidate.outputs.tagged }}
+          EXPECT_ATTESTATIONS: ${{ vars.ENABLE_GITHUB_ATTESTATIONS == 'true' && 'true' || 'false' }}
+        run: |
+          set -euo pipefail
+          manifest_sha256=$(python3 ../release-verifier/tools/check-release-assets.py . "$RELEASE_LABEL" \
+            --expected-commit "$CANDIDATE_COMMIT" --expected-tag-object "$EXPECTED_TAG_OBJECT" \
+            --tagged "$TAGGED" --attestations "$EXPECT_ATTESTATIONS" --check-sdk-binary)
+          echo "manifest_sha256=$manifest_sha256" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the exact candidate for independent source repackaging
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ needs.candidate.outputs.commit }}
+          path: source-reproduction
+          persist-credentials: false
+
+      - name: Reproduce the source archive byte for byte
+        env:
+          RELEASE_LABEL: ${{ needs.candidate.outputs.release_label }}
+          EXPECTED_COMMIT: ${{ needs.candidate.outputs.commit }}
+        run: |
+          set -euo pipefail
+          [[ $(git -C source-reproduction rev-parse HEAD) == "$EXPECTED_COMMIT" ]]
+          bundle="open-libiec61850-${RELEASE_LABEL}"
+          GIT_ATTR_NOSYSTEM=1 git -C source-reproduction -c core.attributesFile=/dev/null \
+            -c tar.umask=0002 archive --format=tar --prefix="$bundle/" "$EXPECTED_COMMIT" \
+            | gzip -n -9 > "$RUNNER_TEMP/$bundle-source.tar.gz"
+          cmp -- "dist/$bundle-source.tar.gz" "$RUNNER_TEMP/$bundle-source.tar.gz"
+          python3 release-verifier/tools/check-release-source.py "dist/$bundle-source.tar.gz" "$bundle" \
+            --commit "$EXPECTED_COMMIT"
+
+      - name: Install native dependencies for the independent rebuild
+        run: sudo apt-get update && sudo apt-get install --yes libpcap-dev cmake ninja-build pkg-config
+
+      - name: Install the candidate Rust toolchain
+        uses: dtolnay/rust-toolchain@4360b52568e2003a75bf9bc1d59f33a8e3fc893c # stable 2026-08-11
+        with:
+          toolchain: ${{ env.RELEASE_RUST }}
+          targets: ${{ env.RELEASE_TARGET }}
+
+      - name: Rebuild and compare the installed native SDK
+        env:
+          RELEASE_LABEL: ${{ needs.candidate.outputs.release_label }}
+          RELEASE_TAG: ${{ needs.candidate.outputs.release_tag }}
+          EXPECTED_COMMIT: ${{ needs.candidate.outputs.commit }}
+          EXPECTED_TAG_OBJECT: ${{ needs.candidate.outputs.tag_object }}
+          EXPECTED_BUILD_ATTEMPT: ${{ needs.candidate.outputs.run_attempt }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_BUILD_ATTEMPT" =~ ^[1-9][0-9]*$ ]]
+          umask 022
+          bundle="open-libiec61850-${RELEASE_LABEL}-linux-gnu"
+          rebuild="$RUNNER_TEMP/rebuild-staging"
+          mkdir -p "$rebuild/$bundle"
+          export SOURCE_DATE_EPOCH
+          SOURCE_DATE_EPOCH=$(git -C source-reproduction show -s --format=%ct HEAD)
+          bash source-reproduction/tools/release-build-environment.sh > "$RUNNER_TEMP/rebuild-environment.txt"
+          diff -u -- "dist/open-libiec61850-${RELEASE_LABEL}-build-environment.txt" \
+            "$RUNNER_TEMP/rebuild-environment.txt"
+          (
+            cd source-reproduction
+            cargo install cbindgen --locked --version "$RELEASE_CBINDGEN"
+            cbindgen --lockfile Cargo.lock --config crates/openiec61850-ffi/cbindgen.toml \
+              --crate openiec61850-ffi --output "$RUNNER_TEMP/rebuilt-openiec61850.h"
+            cmp -- crates/openiec61850-ffi/include/openiec61850.h "$RUNNER_TEMP/rebuilt-openiec61850.h"
+            git diff --exit-code -- Cargo.lock
+            export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$PWD=/source/open-libiec61850"
+            export CFLAGS="-ffile-prefix-map=$PWD=/source/open-libiec61850"
+            cargo build --release --workspace --all-features --locked --target "$RELEASE_TARGET"
+            python3 tools/release-scl-model-digests.py "target/${RELEASE_TARGET}/release/scl-tool" \
+              > "$RUNNER_TEMP/rebuilt-scl-model-digests.json"
+            bash tools/release-native-linkage.sh "target/${RELEASE_TARGET}/release/libopeniec61850_ffi.so" \
+              > "$RUNNER_TEMP/rebuilt-native-linkage.txt"
+            cmake -S . -B target/release-install -G Ninja \
+              -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_LIBDIR=lib \
+              -DOPENIEC61850_PREBUILT_PCAP=ON \
+              "-DOPENIEC61850_PREBUILT_DIR=$PWD/target/${RELEASE_TARGET}/release"
+            cmake --build target/release-install
+            cmake --install target/release-install --prefix "$rebuild/$bundle"
+            cargo metadata --locked --all-features --filter-platform "$RELEASE_TARGET" --format-version 1 \
+              > target/release-cargo-metadata.json
+            cargo install cargo-cyclonedx --locked --version 0.5.9
+            cargo cyclonedx --format json --describe crate --all-features --target "$RELEASE_TARGET" \
+              --target-in-filename --spec-version 1.5
+            git diff --exit-code -- Cargo.lock
+            python3 tools/pack-release-rust-sboms.py target/release-cargo-metadata.json \
+              "$RELEASE_TARGET" "$SOURCE_DATE_EPOCH" "$RUNNER_TEMP/rebuilt-rust-sboms.tar.gz"
+            cmp -- "$GITHUB_WORKSPACE/dist/open-libiec61850-${RELEASE_LABEL}-rust-sboms.tar.gz" \
+              "$RUNNER_TEMP/rebuilt-rust-sboms.tar.gz"
+            jq --arg target "$RELEASE_TARGET" -f tools/release-rust-licenses.jq \
+              target/release-cargo-metadata.json > "$RUNNER_TEMP/rebuilt-rust-licenses.json"
+            python3 tools/copy-release-native-notices.py target/release-cargo-metadata.json Cargo.lock \
+              "$rebuild/$bundle/share/licenses/openiec61850/third-party"
+            python3 tools/prepare-release-docs.py "$(git rev-parse HEAD)" "$GITHUB_REPOSITORY" \
+              "$rebuild/$bundle" "$RUNNER_TEMP/rebuilt-release-notes.md" --tag "$RELEASE_TAG"
+          )
+          if [[ -n "$RELEASE_TAG" ]]; then
+            cmp -- dist/RELEASE_NOTES.md "$RUNNER_TEMP/rebuilt-release-notes.md"
+          fi
+          binary_sha256=$(sha256sum < "$rebuild/$bundle/lib/libopeniec61850_ffi.so")
+          jq -es --arg commit "$EXPECTED_COMMIT" \
+            --arg ref "${RELEASE_TAG:-snapshot}" \
+            --arg tag_object "$EXPECTED_TAG_OBJECT" \
+            --arg target "$RELEASE_TARGET" \
+            --arg rustc "$(rustc -vV)" \
+            --arg workflow "$GITHUB_WORKFLOW" \
+            --arg workflow_sha "$GITHUB_WORKFLOW_SHA" \
+            --arg run_id "$GITHUB_RUN_ID" \
+            --arg run_attempt "$EXPECTED_BUILD_ATTEMPT" \
+            --arg source_date_epoch "$SOURCE_DATE_EPOCH" \
+            --arg binary_sha256 "${binary_sha256%% *}" \
+            --slurpfile scl_model_digests "$RUNNER_TEMP/rebuilt-scl-model-digests.json" \
+            '. == [{commit:$commit,ref:$ref,tag_object:$tag_object,target:$target,
+              features:"all",rustc:$rustc,workflow:$workflow,workflow_sha:$workflow_sha,
+              run_id:$run_id,run_attempt:$run_attempt,source_date_epoch:$source_date_epoch,
+              binary_sha256:$binary_sha256,
+              scl_model_digests:$scl_model_digests[0]}]' \
+            "dist/open-libiec61850-${RELEASE_LABEL}-build-metadata.json" >/dev/null
+          diff -u -- "dist/open-libiec61850-${RELEASE_LABEL}-native-linkage.txt" \
+            "$RUNNER_TEMP/rebuilt-native-linkage.txt"
+          diff -u -- "dist/open-libiec61850-${RELEASE_LABEL}-rust-licenses.json" \
+            "$RUNNER_TEMP/rebuilt-rust-licenses.json"
+          python3 release-verifier/tools/check-release-rust-sboms.py \
+            "dist/open-libiec61850-${RELEASE_LABEL}-rust-sboms.tar.gz" \
+            source-reproduction/target/release-cargo-metadata.json "$RELEASE_TARGET"
+          python3 release-verifier/tools/check-release-sdk.py \
+            "dist/$bundle.tar.gz" "$bundle" "$rebuild/$bundle" --epoch "$SOURCE_DATE_EPOCH" --linux-release
+          bash source-reproduction/tools/pack-release-sdk.sh "$rebuild" "$bundle" "$SOURCE_DATE_EPOCH" \
+            > "$RUNNER_TEMP/rebuilt-sdk.tar.gz"
+          cmp -- "dist/$bundle.tar.gz" "$RUNNER_TEMP/rebuilt-sdk.tar.gz"
+
+      - name: Stage the rebuilt binary for SBOM scanning
+        env:
+          RELEASE_LABEL: ${{ needs.candidate.outputs.release_label }}
+        run: |
+          set -euo pipefail
+          mkdir -p sbom-input
+          bundle="open-libiec61850-${RELEASE_LABEL}-linux-gnu"
+          cp -- "$RUNNER_TEMP/rebuild-staging/$bundle/lib/libopeniec61850_ffi.so" sbom-input/
+
+      - name: Scan the independently rebuilt library
+        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0.24.0
+        with:
+          file: sbom-input/libopeniec61850_ffi.so
+          format: cyclonedx-json
+          output-file: rebuilt-linux-gnu.cdx.json
+          syft-version: 1.50.0
+          upload-artifact: false
+          upload-release-assets: false
+
+      - name: Compare binary SBOM component inventories
+        env:
+          RELEASE_LABEL: ${{ needs.candidate.outputs.release_label }}
+        run: |
+          set -euo pipefail
+          python3 release-verifier/tools/normalize-release-scan.py rebuilt-linux-gnu.cdx.json sbom-input/libopeniec61850_ffi.so
+          cmp -- "dist/open-libiec61850-${RELEASE_LABEL}-linux-gnu.cdx.json" rebuilt-linux-gnu.cdx.json
+          python3 release-verifier/tools/check-release-binary-sbom.py \
+            "dist/open-libiec61850-${RELEASE_LABEL}-linux-gnu.cdx.json" rebuilt-linux-gnu.cdx.json \
+            --binary sbom-input/libopeniec61850_ffi.so \
+            | tee "$RUNNER_TEMP/candidate-sbom.txt"
+
+      - name: Exercise the independent Rust consumer from the downloaded source archive
+        env:
+          RELEASE_LABEL: ${{ needs.candidate.outputs.release_label }}
+        run: |
+          set -euo pipefail
+          bundle="open-libiec61850-${RELEASE_LABEL}"
+          extraction="$RUNNER_TEMP/extracted source"
+          mkdir -p "$extraction"
+          tar -xzf "dist/$bundle-source.tar.gz" -C "$extraction"
+          source="$extraction/$bundle"
+          consumer="$source/examples/rust-consumer"
+          cp -- "$source/Cargo.lock" "$consumer/Cargo.lock"
+          verifier="$PWD/release-verifier/tools/check-release-rust-consumer.py"
+          cd "$consumer"
+          # Cargo trims the workspace lock to the independent consumer's graph.
+          cargo metadata --offline --format-version 1 --filter-platform "$RELEASE_TARGET" \
+            > "$RUNNER_TEMP/rust-consumer-metadata.json"
+          python3 "$verifier" "$source" "$RUNNER_TEMP/rust-consumer-metadata.json"
+          cargo run --offline --locked \
+            --target "$RELEASE_TARGET" --target-dir "$RUNNER_TEMP/release-rust-consumer"
+          cp -- Cargo.lock "$RUNNER_TEMP/rust-consumer-Cargo.lock"
+
+      - name: Exercise the downloaded SDK before and after relocation
+        working-directory: source-reproduction
+        env:
+          RELEASE_LABEL: ${{ needs.candidate.outputs.release_label }}
+        run: |
+          set -euo pipefail
+          bundle="open-libiec61850-${RELEASE_LABEL}-linux-gnu"
+          extraction="$PWD/target/extracted release"
+          work="$PWD/target/release-consumers"
+          mkdir -p "$extraction"
+          tar -xzf "$GITHUB_WORKSPACE/dist/$bundle.tar.gz" -C "$extraction"
+          prefix="$extraction/$bundle"
+          python3 "$GITHUB_WORKSPACE/release-verifier/tools/check-installed-sdk-clients.py" "$prefix"
+          source="$RUNNER_TEMP/extracted source/open-libiec61850-${RELEASE_LABEL}"
+          candidate_artifacts="$PWD/target/$RELEASE_TARGET/release"
+          driver_archive="$PWD/target/release-install/drivers/libopeniec61850_driver.a"
+          cmake "-Dwork=$work" "-Dinstalled_prefix=$prefix" \
+            "-Dexpected_artifact_dir=$candidate_artifacts" "-Dexpected_driver_archive=$driver_archive" \
+            -P "$source/cmake/check-installed-consumers.cmake"
+          export OPENIEC61850_LIBRARY="$prefix/lib/libopeniec61850_ffi.so"
+          python3 "$GITHUB_WORKSPACE/release-verifier/tools/check-hosted-ffi.py" \
+            "$prefix/include/openiec61850.h" \
+            "$OPENIEC61850_LIBRARY" --elf-nm nm --check-baseline \
+            --rust-rlib "target/$RELEASE_TARGET/release/libopeniec61850_ffi.rlib" \
+            | tee "$RUNNER_TEMP/candidate-abi.txt"
+          export OPENIEC61850_INSTALLED_CONSUMERS="$work/shared/consumer:$work/static/consumer:$work/pkg-config/consumer:$work/cpp/consumer"
+          export OPENIEC61850_RUST_RELEASE_CONSUMER="$RUNNER_TEMP/release-rust-consumer/$RELEASE_TARGET/debug/openiec61850-release-consumer"
+          export PYTHONPATH="$source/bindings/python"
+          python3 -B -m unittest discover -s "$source/bindings/python/tests" -p test_native.py -k test_installed_rust_consumer
+          run_consumers() {
+            python3 -B -m unittest discover -s "$source/bindings/python/tests" -p test_native.py -k test_installed_c_consumers
+            python3 -B -m unittest discover -s "$source/bindings/python/tests" -p test_sntp.py
+            for linkage in shared static pkg-config; do
+              "$work/$linkage/sntp_driver"
+            done
+          }
+          unset LD_LIBRARY_PATH
+          run_consumers
+          moved="$extraction/moved after linking"
+          mv -T -- "$prefix" "$moved"
+          export OPENIEC61850_LIBRARY="$moved/lib/libopeniec61850_ffi.so"
+          export LD_LIBRARY_PATH="$moved/lib"
+          run_consumers
+          # Also resolve CMake and pkg-config metadata from the relocated SDK
+          # in fresh build trees, without the original prefix or loader override.
+          unset LD_LIBRARY_PATH
+          work="$PWD/target/release-consumers-relocated"
+          cmake "-Dwork=$work" "-Dinstalled_prefix=$moved" \
+            "-Dexpected_artifact_dir=$candidate_artifacts" "-Dexpected_driver_archive=$driver_archive" \
+            -P "$source/cmake/check-installed-consumers.cmake"
+          export OPENIEC61850_INSTALLED_CONSUMERS="$work/shared/consumer:$work/static/consumer:$work/pkg-config/consumer:$work/cpp/consumer"
+          run_consumers
+
+      - name: Verify downloaded provenance and SBOM signatures
+        if: vars.ENABLE_GITHUB_ATTESTATIONS == 'true'
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_LABEL: ${{ needs.candidate.outputs.release_label }}
+        run: |
+          set -euo pipefail
+          policy=(--repo "$GITHUB_REPOSITORY"
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml"
+            --signer-digest "$GITHUB_WORKFLOW_SHA" --deny-self-hosted-runners)
+          while IFS= read -r line; do
+            subject=${line:66}
+            case "$subject" in
+              provenance.sigstore.json|sbom.sigstore.json) continue ;;
+            esac
+            gh attestation verify "./$subject" "${policy[@]}" --bundle provenance.sigstore.json
+          done < SHA256SUMS
+          binary="open-libiec61850-${RELEASE_LABEL}-linux-gnu"
+          gh attestation verify "$binary.tar.gz" "${policy[@]}" --bundle sbom.sigstore.json \
+            --predicate-type https://cyclonedx.org/bom --format json |
+            jq -e --slurpfile sbom "$binary.cdx.json" \
+              'any(.[]; .verificationResult.statement.predicate == $sbom[0])'
+
+      - name: Record verified candidate
+        working-directory: dist
+        env:
+          RELEASE_LABEL: ${{ needs.candidate.outputs.release_label }}
+          CANDIDATE_COMMIT: ${{ needs.candidate.outputs.commit }}
+          CANDIDATE_ARTIFACT_ID: ${{ needs.candidate.outputs.artifact_id }}
+          CANDIDATE_BUILD_ATTEMPT: ${{ needs.candidate.outputs.run_attempt }}
+          MANIFEST_SHA256: ${{ steps.verify_assets.outputs.manifest_sha256 }}
+          ATTESTATIONS_ENABLED: ${{ vars.ENABLE_GITHUB_ATTESTATIONS }}
+        run: |
+          set -euo pipefail
+          if [[ "$ATTESTATIONS_ENABLED" == true ]]; then
+            attestation_status=verified
+          else
+            attestation_status=disabled
+          fi
+          source_digest=$(sha256sum -- "open-libiec61850-${RELEASE_LABEL}-source.tar.gz")
+          sdk_digest=$(sha256sum -- "open-libiec61850-${RELEASE_LABEL}-linux-gnu.tar.gz")
+          evidence="$RUNNER_TEMP/candidate-verification-evidence"
+          mkdir -p "$evidence"
+          cp -- SHA256SUMS "$evidence/"
+          cp -- "$RUNNER_TEMP/rebuild-environment.txt" "$RUNNER_TEMP/candidate-abi.txt" \
+            "$RUNNER_TEMP/candidate-sbom.txt" "$RUNNER_TEMP/rust-consumer-Cargo.lock" "$evidence/"
+          consumer_lock_digest=$(sha256sum -- "$evidence/rust-consumer-Cargo.lock")
+          {
+            printf '### Verified release candidate\n\n'
+            printf -- '- Commit: %s\n' "$CANDIDATE_COMMIT"
+            printf -- '- Run ID: %s\n' "$GITHUB_RUN_ID"
+            printf -- '- Build attempt: %s\n' "$CANDIDATE_BUILD_ATTEMPT"
+            printf -- '- Verification attempt: %s\n' "$GITHUB_RUN_ATTEMPT"
+            printf -- '- Candidate artifact ID: %s\n' "$CANDIDATE_ARTIFACT_ID"
+            printf -- '- SHA256SUMS digest: %s\n' "$MANIFEST_SHA256"
+            printf -- '- Independently reproduced source archive: %s\n' "${source_digest%% *}"
+            printf -- '- Independently reproduced Linux GNU SDK: %s\n' "${sdk_digest%% *}"
+            printf -- '- Attestations: %s\n' "$attestation_status"
+            printf -- '- SDK consumers: passed before relocation, after relocation, and after a fresh build from the relocated prefix\n'
+            printf -- '- Rust source consumer: offline locked build, SCL model read, and live MMS read/close against the downloaded SDK passed\n'
+            printf -- '- Rust source consumer lock SHA-256: %s\n' "${consumer_lock_digest%% *}"
+            # shellcheck disable=SC2016 # Literal Markdown code fence.
+            printf '\n#### Hosted C ABI\n\n```text\n'
+            cat -- "$RUNNER_TEMP/candidate-abi.txt"
+            printf '```\n'
+            printf '\n#### Binary SBOM\n\n```text\n'
+            cat -- "$RUNNER_TEMP/candidate-sbom.txt"
+            printf '```\n'
+          } | tee "$evidence/verification.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Retain candidate verification evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-candidate-verification-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/candidate-verification-evidence
+          retention-days: 30
+          if-no-files-found: error
+
+  publish:
+    name: Publish verified candidate
+    if: inputs.publish && needs.candidate.outputs.tagged == 'true'
+    needs: [candidate, verify-download]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    environment:
+      name: release
+    concurrency:
+      group: production-release
+      cancel-in-progress: false
+    outputs:
+      release_id: ${{ steps.publish.outputs.release_id }}
+      asset_ids: ${{ steps.publish.outputs.asset_ids }}
+    steps:
+      - name: Check out the release asset verifier
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: release-verifier
+          sparse-checkout: tools/check-release-assets.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Download verified candidate by artifact ID
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          artifact-ids: ${{ needs.candidate.outputs.artifact_id }}
+          path: dist
+
+      - name: Recheck downloaded bytes
+        env:
+          CANDIDATE_COMMIT: ${{ needs.candidate.outputs.commit }}
+          EXPECTED_TAG_OBJECT: ${{ needs.candidate.outputs.tag_object }}
+          RELEASE_LABEL: ${{ needs.candidate.outputs.release_label }}
+          MANIFEST_SHA256: ${{ needs.verify-download.outputs.manifest_sha256 }}
+        run: |
+          set -euo pipefail
+          python3 release-verifier/tools/check-release-assets.py dist "$RELEASE_LABEL" \
+            --expected-commit "$CANDIDATE_COMMIT" --expected-tag-object "$EXPECTED_TAG_OBJECT" \
+            --tagged true --attestations true --expected-manifest-sha256 "$MANIFEST_SHA256" \
+            --check-sdk-binary
+
+      - name: Upload and verify a draft before publication
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.candidate.outputs.release_tag }}
+          RELEASE_LABEL: ${{ needs.candidate.outputs.release_label }}
+          EXPECTED_TAG_OBJECT: ${{ needs.candidate.outputs.tag_object }}
+          MANIFEST_SHA256: ${{ needs.verify-download.outputs.manifest_sha256 }}
+          CANDIDATE_ARTIFACT_ID: ${{ needs.candidate.outputs.artifact_id }}
+          CANDIDATE_BUILD_ATTEMPT: ${{ needs.candidate.outputs.run_attempt }}
+          CANDIDATE_COMMIT: ${{ needs.candidate.outputs.commit }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_TAG_OBJECT" =~ ^[0-9a-f]{40}$ ]]
+          evidence="$RUNNER_TEMP/release-evidence"
+          mkdir -p "$evidence"
+          printf 'tag=%s\ntag_object=%s\nmanifest_sha256=%s\n' \
+            "$RELEASE_TAG" "$EXPECTED_TAG_OBJECT" "$MANIFEST_SHA256" > "$evidence/identity.txt"
+          printf 'commit=%s\nrun_id=%s\nbuild_attempt=%s\nartifact_id=%s\n' \
+            "$CANDIDATE_COMMIT" "$GITHUB_RUN_ID" "$CANDIDATE_BUILD_ATTEMPT" "$CANDIDATE_ARTIFACT_ID" \
+            >> "$evidence/identity.txt"
+          check_tag() {
+            local current_tag
+            current_tag=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" \
+              --jq '.object | select(.type == "tag") | .sha')
+            if [[ "$current_tag" != "$EXPECTED_TAG_OBJECT" ]]; then
+              echo 'The release tag changed after candidate verification.' >&2
+              return 1
+            fi
+          }
+          check_tag
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+            jq -es --arg tag "$RELEASE_TAG" '
+              if length == 0 or any(.[]; type != "array") then
+                error("Unexpected GitHub release listing")
+              else
+                [.[][] | select(.tag_name == $tag) | {id, draft, immutable}]
+              end
+            ' > "$evidence/existing-releases.json"
+          if jq -e 'length > 0' "$evidence/existing-releases.json" >/dev/null; then
+            echo 'This tag already has a release or draft. Review the recorded release IDs before retrying.' >&2
+            cat "$evidence/existing-releases.json" >&2
+            exit 1
+          fi
+          version=${RELEASE_TAG%%+*}
+          prerelease=false
+          make_latest=legacy
+          if [[ "$version" == *-* ]]; then
+            prerelease=true
+            make_latest=false
+          fi
+          check_tag
+          gh api --method POST "repos/$GITHUB_REPOSITORY/releases" \
+            -f "tag_name=$RELEASE_TAG" -f "name=open-libiec61850 $RELEASE_TAG" \
+            -F body=@dist/RELEASE_NOTES.md -F draft=true -F "prerelease=$prerelease" \
+            -f "make_latest=$make_latest" > "$evidence/create-response.json"
+          release_id=$(jq -er --arg tag "$RELEASE_TAG" '
+            select(.draft == true and .tag_name == $tag and .assets == [])
+            | .id | select(type == "number")
+          ' "$evidence/create-response.json")
+          [[ "$release_id" =~ ^[1-9][0-9]*$ ]]
+          release_api="repos/$GITHUB_REPOSITORY/releases/$release_id"
+          printf 'release_id=%s\n' "$release_id" >> "$evidence/identity.txt"
+          upload_url="https://uploads.github.com/$release_api/assets"
+          jq -e --arg template "$upload_url{?name,label}" \
+            '.upload_url == $template' "$evidence/create-response.json" >/dev/null
+          mkdir -p "$evidence/uploads"
+          for asset in dist/*; do
+            filename=${asset##*/}
+            name=$(jq -nr --arg name "$filename" '$name | @uri')
+            response="$evidence/uploads/$filename.json"
+            digest=$(sha256sum -- "$asset")
+            size=$(stat -c %s -- "$asset")
+            printf 'Authorization: Bearer %s\n' "$GH_TOKEN" |
+              curl --disable --fail --silent --show-error --proto '=https' \
+                --header @- --header 'Accept: application/vnd.github+json' \
+                --header 'Content-Type: application/octet-stream' \
+                --data-binary "@$asset" --url "$upload_url?name=$name" > "$response"
+            if ! jq -es --arg name "$filename" --arg digest "sha256:${digest%% *}" \
+              --argjson size "$size" '
+                length == 1 and (.[0] |
+                  .state == "uploaded" and .name == $name and
+                  .size == $size and .digest == $digest and
+                  (.id | type == "number" and . > 0 and floor == .))
+              ' "$response" >/dev/null; then
+              echo "GitHub upload receipt differs from the candidate asset: $filename" >&2
+              exit 1
+            fi
+          done
+          asset_ids=$(jq -cs 'map({key: .name, value: .id}) | from_entries' "$evidence"/uploads/*.json)
+          gh api "$release_api" > "$evidence/draft-release.json"
+          python3 release-verifier/tools/check-release-assets.py dist "$RELEASE_LABEL" \
+            --expected-commit "$CANDIDATE_COMMIT" --expected-tag-object "$EXPECTED_TAG_OBJECT" \
+            --tagged true --attestations true --expected-manifest-sha256 "$MANIFEST_SHA256" \
+            --github-release "$evidence/draft-release.json" --release-state draft \
+            --expected-release-id "$release_id" --expected-asset-ids "$asset_ids"
+          check_tag
+          gh api --method PATCH "$release_api" -F draft=false -f "make_latest=$make_latest" \
+            > "$evidence/promotion-response.json"
+          echo "release_id=$release_id" >> "$GITHUB_OUTPUT"
+          echo "asset_ids=$asset_ids" >> "$GITHUB_OUTPUT"
+
+      - name: Verify the promotion response
+        env:
+          CANDIDATE_COMMIT: ${{ needs.candidate.outputs.commit }}
+          EXPECTED_TAG_OBJECT: ${{ needs.candidate.outputs.tag_object }}
+          RELEASE_LABEL: ${{ needs.candidate.outputs.release_label }}
+          MANIFEST_SHA256: ${{ needs.verify-download.outputs.manifest_sha256 }}
+          RELEASE_ID: ${{ steps.publish.outputs.release_id }}
+          ASSET_IDS: ${{ steps.publish.outputs.asset_ids }}
+        run: |
+          set -euo pipefail
+          python3 release-verifier/tools/check-release-assets.py dist "$RELEASE_LABEL" \
+            --expected-commit "$CANDIDATE_COMMIT" --expected-tag-object "$EXPECTED_TAG_OBJECT" \
+            --tagged true --attestations true --expected-manifest-sha256 "$MANIFEST_SHA256" \
+            --github-release "$RUNNER_TEMP/release-evidence/promotion-response.json" \
+            --release-state published --expected-release-id "$RELEASE_ID" \
+            --expected-asset-ids "$ASSET_IDS"
+
+      - name: Retain draft and promotion evidence
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-draft-evidence-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/release-evidence
+          retention-days: 30
+          if-no-files-found: ignore
+
+  verify-published:
+    name: Verify published release
+    needs: [candidate, verify-download, publish]
+    if: ${{ !cancelled() && needs.publish.outputs.release_id != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - name: Check out the release asset verifier
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: release-verifier
+          sparse-checkout: tools/check-release-assets.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Verify files served by GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.candidate.outputs.release_tag }}
+          RELEASE_LABEL: ${{ needs.candidate.outputs.release_label }}
+          MANIFEST_SHA256: ${{ needs.verify-download.outputs.manifest_sha256 }}
+          EXPECTED_RELEASE_ID: ${{ needs.publish.outputs.release_id }}
+          EXPECTED_ASSET_IDS: ${{ needs.publish.outputs.asset_ids }}
+          EXPECTED_TAG_OBJECT: ${{ needs.candidate.outputs.tag_object }}
+          CANDIDATE_ARTIFACT_ID: ${{ needs.candidate.outputs.artifact_id }}
+          CANDIDATE_BUILD_ATTEMPT: ${{ needs.candidate.outputs.run_attempt }}
+          CANDIDATE_COMMIT: ${{ needs.candidate.outputs.commit }}
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/release-evidence"
+          mkdir -p "$evidence"
+          printf 'tag=%s\ntag_object=%s\nrelease_id=%s\nmanifest_sha256=%s\n' \
+            "$RELEASE_TAG" "$EXPECTED_TAG_OBJECT" "$EXPECTED_RELEASE_ID" "$MANIFEST_SHA256" \
+            > "$evidence/identity.txt"
+          printf 'commit=%s\nrun_id=%s\nbuild_attempt=%s\nartifact_id=%s\n' \
+            "$CANDIDATE_COMMIT" "$GITHUB_RUN_ID" "$CANDIDATE_BUILD_ATTEMPT" "$CANDIDATE_ARTIFACT_ID" \
+            >> "$evidence/identity.txt"
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern '*' --dir published
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" > "$evidence/published-release.json"
+          current_tag=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" \
+            --jq '.object | select(.type == "tag") | .sha')
+          printf 'observed_tag_object=%s\n' "$current_tag" >> "$evidence/identity.txt"
+          [[ "$current_tag" == "$EXPECTED_TAG_OBJECT" ]]
+          python3 release-verifier/tools/check-release-assets.py published "$RELEASE_LABEL" \
+            --expected-commit "$CANDIDATE_COMMIT" --expected-tag-object "$EXPECTED_TAG_OBJECT" \
+            --tagged true --attestations true --expected-manifest-sha256 "$MANIFEST_SHA256" \
+            --check-sdk-binary \
+            --github-release "$evidence/published-release.json" --release-state published \
+            --expected-release-id "$EXPECTED_RELEASE_ID" --expected-asset-ids "$EXPECTED_ASSET_IDS"
+
+          cd published
+          policy=(--repo "$GITHUB_REPOSITORY"
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml"
+            --signer-digest "$GITHUB_WORKFLOW_SHA" --deny-self-hosted-runners)
+          binary="open-libiec61850-${RELEASE_LABEL}-linux-gnu"
+          mkdir -p "$evidence/provenance"
+          while IFS= read -r line; do
+            subject=${line:66}
+            case "$subject" in
+              provenance.sigstore.json|sbom.sigstore.json) continue ;;
+            esac
+            gh attestation verify "./$subject" "${policy[@]}" \
+              --bundle provenance.sigstore.json --format json \
+              > "$evidence/provenance/$subject.json"
+          done < SHA256SUMS
+          gh attestation verify "$binary.tar.gz" "${policy[@]}" --bundle sbom.sigstore.json \
+            --predicate-type https://cyclonedx.org/bom --format json \
+            > "$evidence/published-sdk-sbom.json"
+          jq -e --slurpfile sbom "$binary.cdx.json" \
+            'any(.[]; .verificationResult.statement.predicate == $sbom[0])' \
+            "$evidence/published-sdk-sbom.json" >/dev/null
+
+      - name: Retain published release evidence
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-published-evidence-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/release-evidence
+          retention-days: 30
+          if-no-files-found: ignore

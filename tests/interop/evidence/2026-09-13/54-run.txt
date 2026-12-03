@@ -1,0 +1,3 @@
+Client: mms_discover simpleIOGenericIO/GGIO1.SPCSO1.stVal MX
+Exit: 1
+ElapsedMs: 9746

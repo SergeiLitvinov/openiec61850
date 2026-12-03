@@ -1,0 +1,4 @@
+LISTENING 127.0.0.1:62368
+ASSOCIATED unsecured
+MMS CONCLUDED
+SERVER COMPLETE: SCL model served, ACSE released, TCP closed

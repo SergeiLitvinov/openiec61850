@@ -1,0 +1,12 @@
+<!-- Original project-authored fixture, MIT OR Apache-2.0; not an IEC code component. -->
+<SCL xmlns="http://www.iec.ch/61850/2003/SCL" version="2007" revision="A">
+<Header id="caller-dataset"/><IED name="I"><AccessPoint name="A"><Server><LDevice inst="D" ldName="GRID">
+<LN0 lnClass="LLN0" inst="" lnType="L">
+<DataSet name="events"><FCDA ldInst="D" lnClass="LLN0" doName="Cfg" daName="s.level" fc="CF" ix="1"/><FCDA ldInst="D" lnClass="LLN0" doName="Mod" daName="stVal" fc="ST"/></DataSet>
+<DataSet name="whole"><FCDA ldInst="D" lnClass="LLN0" doName="Cfg" fc="CF"/></DataSet>
+<LogControl name="events" datSet="events" logName="journal" intgPd="5" logEna="false"><TrgOps period="true"/></LogControl><Log name="journal"/>
+</LN0></LDevice></Server></AccessPoint></IED>
+<DataTypeTemplates><LNodeType id="L" lnClass="LLN0"><DO name="Cfg" type="D"/><DO name="Mod" type="B"/></LNodeType>
+<DOType id="D" cdc="INC"><DA name="s" bType="Struct" type="S" count="2" fc="CF"/></DOType>
+<DAType id="S"><BDA name="enabled" bType="BOOLEAN"/><BDA name="level" bType="INT16"><Val>-7</Val></BDA></DAType>
+<DOType id="B" cdc="SPS"><DA name="stVal" bType="BOOLEAN" fc="ST"/></DOType></DataTypeTemplates></SCL>

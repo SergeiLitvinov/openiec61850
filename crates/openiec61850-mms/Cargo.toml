@@ -1,0 +1,44 @@
+[package]
+name = "openiec61850-mms"
+version = "0.0.1"
+description = "Manufacturing Message Specification protocol for open-libiec61850"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+time = { version = "=0.3.47", default-features = false, features = ["parsing"] }
+openiec61850-acse = { path = "../openiec61850-acse", version = "=0.0.1", default-features = false }
+openiec61850-ber = { path = "../openiec61850-ber", version = "=0.0.1", default-features = false }
+openiec61850-osi = { path = "../openiec61850-osi", version = "=0.0.1", default-features = false }
+openiec61850-platform = { path = "../openiec61850-platform", version = "=0.0.1", default-features = false }
+openiec61850-presentation = { path = "../openiec61850-presentation", version = "=0.0.1", default-features = false }
+openiec61850-scl = { path = "../openiec61850-scl", version = "=0.0.1", default-features = false, optional = true }
+
+[features]
+default = ["std"]
+embedded-ip = ["openiec61850-platform/embedded-ip"]
+std = ["alloc", "openiec61850-acse/std", "openiec61850-ber/std", "openiec61850-osi/std", "openiec61850-platform/std", "openiec61850-presentation/std"]
+
+alloc = ["openiec61850-acse/alloc", "openiec61850-ber/alloc", "openiec61850-osi/alloc", "openiec61850-platform/alloc", "openiec61850-presentation/alloc"]
+scl = ["alloc", "dep:openiec61850-scl"]
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+openiec61850-alloc-profile = { path = "../../tools/alloc-profile", version = "=0.0.0" }
+
+[[test]]
+name = "filesystem_sink"
+required-features = ["std"]
+
+[[test]]
+name = "owned_settings_peer"
+required-features = ["std"]
+
+[[test]]
+name = "selected_peer"
+required-features = ["std"]

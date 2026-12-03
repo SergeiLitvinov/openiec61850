@@ -1,0 +1,31 @@
+<!-- Original project-authored structural fixture, MIT OR Apache-2.0; not IEC code. -->
+<SCL xmlns="http://www.iec.ch/61850/2003/SCL" version="2007" revision="A">
+<Header id="caller-control"/>
+<IED name="I"><AccessPoint name="A"><Server><LDevice inst="D" ldName="GRID">
+<LN0 lnClass="LLN0" inst="" lnType="L"/>
+<LN lnClass="CSWI" inst="1" prefix="P" lnType="C"><DOI name="Pos"><DAI name="ctlModel"><Val>4</Val></DAI></DOI></LN>
+</LDevice></Server></AccessPoint></IED>
+<DataTypeTemplates>
+<LNodeType id="L" lnClass="LLN0"><DO name="Mod" type="S"/></LNodeType>
+<LNodeType id="C" lnClass="CSWI"><DO name="Pos" type="P"/></LNodeType>
+<DOType id="S" cdc="SPS"><DA name="stVal" bType="BOOLEAN" fc="ST"/></DOType>
+<DOType id="P" cdc="SPC">
+<DA name="stVal" bType="BOOLEAN" fc="ST"/>
+<DA name="ctlModel" bType="INT8" fc="CF"><Val>1</Val></DA>
+<DA name="Oper" bType="Struct" type="O" fc="CO"/>
+<DA name="SBO" bType="VisString129" fc="CO"/>
+<DA name="SBOw" bType="Struct" type="O" fc="CO"/>
+<DA name="Cancel" bType="Struct" type="X" fc="CO"/>
+</DOType>
+<DAType id="R"><BDA name="orCat" bType="INT8"/><BDA name="orIdent" bType="Octet64"/></DAType>
+<DAType id="O">
+<BDA name="ctlVal" bType="BOOLEAN"/><BDA name="operTm" bType="Timestamp"/>
+<BDA name="origin" bType="Struct" type="R"/><BDA name="ctlNum" bType="INT8U"/>
+<BDA name="T" bType="Timestamp"/><BDA name="Test" bType="BOOLEAN"/><BDA name="Check" bType="Check"/>
+</DAType>
+<DAType id="X">
+<BDA name="ctlVal" bType="BOOLEAN"/><BDA name="operTm" bType="Timestamp"/>
+<BDA name="origin" bType="Struct" type="R"/><BDA name="ctlNum" bType="INT8U"/>
+<BDA name="T" bType="Timestamp"/><BDA name="Test" bType="BOOLEAN"/>
+</DAType>
+</DataTypeTemplates></SCL>

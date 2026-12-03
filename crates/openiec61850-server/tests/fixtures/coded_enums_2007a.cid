@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project-authored interoperability fixture. -->
+<SCL xmlns="http://www.iec.ch/61850/2003/SCL" version="2007" revision="A">
+  <Header id="coded-enums"/>
+  <IED name="TestIED"><AccessPoint name="AP1"><Server><Authentication/><LDevice inst="LD0">
+    <LN0 lnClass="LLN0" inst="" lnType="ln0"/>
+  </LDevice></Server></AccessPoint></IED>
+  <DataTypeTemplates>
+    <LNodeType id="ln0" lnClass="LLN0"><DO name="Probe" type="probe"/></LNodeType>
+    <DOType id="probe" cdc="DPS">
+      <DA name="intermediate" fc="ST" bType="Dbpos"><Val>intermediate-state</Val></DA>
+      <DA name="off" fc="ST" bType="Dbpos"><Val>off</Val></DA>
+      <DA name="on" fc="ST" bType="Dbpos"><Val>on</Val></DA>
+      <DA name="bad" fc="ST" bType="Dbpos"><Val>bad-state</Val></DA>
+      <DA name="stop" fc="CO" bType="Tcmd"><Val>stop</Val></DA>
+      <DA name="lower" fc="CO" bType="Tcmd"><Val>lower</Val></DA>
+      <DA name="higher" fc="CO" bType="Tcmd"><Val>higher</Val></DA>
+    </DOType>
+  </DataTypeTemplates>
+</SCL>

@@ -1,0 +1,13 @@
+[package]
+name = "openiec61850-release-consumer"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+openiec61850-mms = { path = "../../crates/openiec61850-mms" }
+openiec61850-platform = { path = "../../crates/openiec61850-platform" }
+openiec61850-scl = { path = "../../crates/openiec61850-scl" }
+openiec61850-server = { path = "../../crates/openiec61850-server" }

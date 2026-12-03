@@ -1,0 +1,26 @@
+RCB READ invoke=1 ReportId=ReportId("Events2")
+RCB READ invoke=2 ReportEnabled=ReportEnabled(false)
+RCB READ invoke=3 Reserved=Reserved(false)
+RCB READ invoke=4 DataSet=DataSet("simpleIOGenericIO/LLN0$Events")
+RCB READ invoke=5 ConfigurationRevision=ConfigurationRevision(1)
+RCB READ invoke=6 OptionalFields=OptionalFields(ReportOptions([122, 128]))
+RCB READ invoke=7 BufferTime=BufferTime(50)
+RCB READ invoke=8 SequenceNumber=SequenceNumber(0)
+RCB READ invoke=9 TriggerOptions=TriggerOptions(TriggerOptions(12))
+RCB READ invoke=10 IntegrityPeriod=IntegrityPeriod(1000)
+RCB READ invoke=11 GeneralInterrogation=GeneralInterrogation(false)
+RCB WRITE step=0 invoke=12 ok
+RCB READ invoke=13 ReportEnabled=ReportEnabled(false)
+RCB WRITE step=1 invoke=14 ok
+RCB READ invoke=15 Reserved=Reserved(true)
+RCB WRITE step=2 invoke=16 ok
+RCB READ invoke=17 OptionalFields=OptionalFields(ReportOptions([0, 0]))
+RCB WRITE step=3 invoke=18 ok
+RCB READ invoke=19 TriggerOptions=TriggerOptions(TriggerOptions(8))
+RCB WRITE step=4 invoke=20 ok
+RCB READ invoke=21 IntegrityPeriod=IntegrityPeriod(100)
+RCB WRITE step=5 invoke=22 ok
+RCB READ invoke=23 ReportEnabled=ReportEnabled(true)
+CONCLUDE START: configured fixture; report reception remains enabled
+REPORT closing=true bytes=43 results=7
+REPORT CLOSE COMPLETE: before=0 during=1; held report valid; release and EOF

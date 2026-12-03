@@ -1,0 +1,9 @@
+RCB WRITE step=0 invoke=1 ok
+RCB WRITE step=1 invoke=2 ok
+RCB WRITE step=2 invoke=3 ok
+RCB WRITE step=3 invoke=4 ok
+RCB WRITE step=4 invoke=5 ok
+RCB WRITE step=5 invoke=6 ok
+CONCLUDE START: configured fixture; report reception remains enabled
+REPORT closing=true bytes=43 results=7
+REPORT CLOSE COMPLETE: before=0 during=1; held report valid; release and EOF

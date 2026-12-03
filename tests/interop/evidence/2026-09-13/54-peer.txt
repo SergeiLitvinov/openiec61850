@@ -1,0 +1,3798 @@
+ISO_SERVER: new iso server (threadless) started
+LISTENING 127.0.0.1:56662
+ISO_SERVER: IsoConnection: Start to handle connection for client 127.0.0.1:56665
+ISO_SERVER: increase connection counter to 1!
+ISO_SERVER: added connection (0000017913CD7270) index:0
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 14)
+TPKT: message complete (size = 14)
+COTP: option: c0 len: 01
+COTP: requested TPDU size: 256
+ISO_SERVER: COTP connection indication
+COTP: send TPDU size: 256
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 137)
+TPKT: message complete (size = 137)
+COTP: add to payload buffer (cur size: 0, len: 130)
+ISO_SERVER: COTP data indication (payload size = 130)
+SESSION: PGI - Connection/Accept Item
+SESSION: Param - Protocol Options: 00
+SESSION: Param - Version number 2
+SESSION: Parameter - Session User Req
+SESSION: PGI - user data
+ISO_SERVER: iso_connection: session connect indication
+PRES: CPType with len 112
+PRES: modesel 1i
+PRES: pcd list
+PRES: parse pcd entry
+PRES: abstract-syntax-name with len 4
+PRES: ignore transfer-syntax-name
+PRES: ACSE context id is 1
+PRES: parse pcd entry
+PRES: abstract-syntax-name with len 5
+PRES: ignore transfer-syntax-name
+PRES: MMS context id is 3
+PRES: user-data
+PRES: presentation-context-identifier
+PRES: fully-encoded-data
+ISO_SERVER: iso_connection: presentation ok
+ACSE: parse AARQ PDU
+ACSE: parseUserInformation 15 59
+ISO_SERVER: cotp_server: acse associate
+ISO_SERVER: iso_connection: application payload size: 40
+COTP: nextBufferPart: len:136 partLen:20
+COTP: nextBufferPart: len:116 partLen:44
+COTP: nextBufferPart: len:72 partLen:32
+COTP: nextBufferPart: len:40 partLen:40
+COTP: Send COTP fragment 1 bufpos: 136
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 36)
+TPKT: message complete (size = 36)
+COTP: add to payload buffer (cur size: 0, len: 29)
+ISO_SERVER: COTP data indication (payload size = 29)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:44 partLen:4
+COTP: nextBufferPart: len:40 partLen:9
+COTP: nextBufferPart: len:31 partLen:31
+COTP: Send COTP fragment 1 bufpos: 44
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 53)
+TPKT: message complete (size = 53)
+COTP: add to payload buffer (cur size: 0, len: 46)
+ISO_SERVER: COTP data indication (payload size = 46)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:7642 partLen:4
+COTP: nextBufferPart: len:7638 partLen:15
+COTP: nextBufferPart: len:7623 partLen:7623
+COTP: Send COTP fragment 31 bufpos: 253
+COTP: Send COTP fragment 30 bufpos: 506
+COTP: Send COTP fragment 29 bufpos: 759
+COTP: Send COTP fragment 28 bufpos: 1012
+COTP: Send COTP fragment 27 bufpos: 1265
+COTP: Send COTP fragment 26 bufpos: 1518
+COTP: Send COTP fragment 25 bufpos: 1771
+COTP: Send COTP fragment 24 bufpos: 2024
+COTP: Send COTP fragment 23 bufpos: 2277
+COTP: Send COTP fragment 22 bufpos: 2530
+COTP: Send COTP fragment 21 bufpos: 2783
+COTP: Send COTP fragment 20 bufpos: 3036
+COTP: Send COTP fragment 19 bufpos: 3289
+COTP: Send COTP fragment 18 bufpos: 3542
+COTP: Send COTP fragment 17 bufpos: 3795
+COTP: Send COTP fragment 16 bufpos: 4048
+COTP: Send COTP fragment 15 bufpos: 4301
+COTP: Send COTP fragment 14 bufpos: 4554
+COTP: Send COTP fragment 13 bufpos: 4807
+COTP: Send COTP fragment 12 bufpos: 5060
+COTP: Send COTP fragment 11 bufpos: 5313
+COTP: Send COTP fragment 10 bufpos: 5566
+COTP: Send COTP fragment 9 bufpos: 5819
+COTP: Send COTP fragment 8 bufpos: 6072
+COTP: Send COTP fragment 7 bufpos: 6325
+COTP: Send COTP fragment 6 bufpos: 6578
+COTP: Send COTP fragment 5 bufpos: 6831
+COTP: Send COTP fragment 4 bufpos: 7084
+COTP: Send COTP fragment 3 bufpos: 7337
+COTP: Send COTP fragment 2 bufpos: 7590
+COTP: Send COTP fragment 1 bufpos: 7642
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 57)
+TPKT: message complete (size = 57)
+COTP: add to payload buffer (cur size: 0, len: 50)
+ISO_SERVER: COTP data indication (payload size = 50)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:1744 partLen:4
+COTP: nextBufferPart: len:1740 partLen:15
+COTP: nextBufferPart: len:1725 partLen:1725
+COTP: Send COTP fragment 7 bufpos: 253
+COTP: Send COTP fragment 6 bufpos: 506
+COTP: Send COTP fragment 5 bufpos: 759
+COTP: Send COTP fragment 4 bufpos: 1012
+COTP: Send COTP fragment 3 bufpos: 1265
+COTP: Send COTP fragment 2 bufpos: 1518
+COTP: Send COTP fragment 1 bufpos: 1744
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 60)
+TPKT: message complete (size = 60)
+COTP: add to payload buffer (cur size: 0, len: 53)
+ISO_SERVER: COTP data indication (payload size = 53)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:199 partLen:4
+COTP: nextBufferPart: len:195 partLen:12
+COTP: nextBufferPart: len:183 partLen:183
+COTP: Send COTP fragment 1 bufpos: 199
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 64)
+TPKT: message complete (size = 64)
+COTP: add to payload buffer (cur size: 0, len: 57)
+ISO_SERVER: COTP data indication (payload size = 57)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:46 partLen:4
+COTP: nextBufferPart: len:42 partLen:9
+COTP: nextBufferPart: len:33 partLen:33
+COTP: Send COTP fragment 1 bufpos: 46
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 73)
+TPKT: message complete (size = 73)
+COTP: add to payload buffer (cur size: 0, len: 66)
+ISO_SERVER: COTP data indication (payload size = 66)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 67)
+TPKT: message complete (size = 67)
+COTP: add to payload buffer (cur size: 0, len: 60)
+ISO_SERVER: COTP data indication (payload size = 60)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:46 partLen:4
+COTP: nextBufferPart: len:42 partLen:9
+COTP: nextBufferPart: len:33 partLen:33
+COTP: Send COTP fragment 1 bufpos: 46
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 76)
+TPKT: message complete (size = 76)
+COTP: add to payload buffer (cur size: 0, len: 69)
+ISO_SERVER: COTP data indication (payload size = 69)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 67)
+TPKT: message complete (size = 67)
+COTP: add to payload buffer (cur size: 0, len: 60)
+ISO_SERVER: COTP data indication (payload size = 60)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:46 partLen:4
+COTP: nextBufferPart: len:42 partLen:9
+COTP: nextBufferPart: len:33 partLen:33
+COTP: Send COTP fragment 1 bufpos: 46
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 76)
+TPKT: message complete (size = 76)
+COTP: add to payload buffer (cur size: 0, len: 69)
+ISO_SERVER: COTP data indication (payload size = 69)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 67)
+TPKT: message complete (size = 67)
+COTP: add to payload buffer (cur size: 0, len: 60)
+ISO_SERVER: COTP data indication (payload size = 60)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:46 partLen:4
+COTP: nextBufferPart: len:42 partLen:9
+COTP: nextBufferPart: len:33 partLen:33
+COTP: Send COTP fragment 1 bufpos: 46
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 76)
+TPKT: message complete (size = 76)
+COTP: add to payload buffer (cur size: 0, len: 69)
+ISO_SERVER: COTP data indication (payload size = 69)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 67)
+TPKT: message complete (size = 67)
+COTP: add to payload buffer (cur size: 0, len: 60)
+ISO_SERVER: COTP data indication (payload size = 60)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:46 partLen:4
+COTP: nextBufferPart: len:42 partLen:9
+COTP: nextBufferPart: len:33 partLen:33
+COTP: Send COTP fragment 1 bufpos: 46
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 76)
+TPKT: message complete (size = 76)
+COTP: add to payload buffer (cur size: 0, len: 69)
+ISO_SERVER: COTP data indication (payload size = 69)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 60)
+TPKT: message complete (size = 60)
+COTP: add to payload buffer (cur size: 0, len: 53)
+ISO_SERVER: COTP data indication (payload size = 53)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:613 partLen:4
+COTP: nextBufferPart: len:609 partLen:15
+COTP: nextBufferPart: len:594 partLen:594
+COTP: Send COTP fragment 3 bufpos: 253
+COTP: Send COTP fragment 2 bufpos: 506
+COTP: Send COTP fragment 1 bufpos: 613
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 67)
+TPKT: message complete (size = 67)
+COTP: add to payload buffer (cur size: 0, len: 60)
+ISO_SERVER: COTP data indication (payload size = 60)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:159 partLen:4
+COTP: nextBufferPart: len:155 partLen:12
+COTP: nextBufferPart: len:143 partLen:143
+COTP: Send COTP fragment 1 bufpos: 159
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 72)
+TPKT: message complete (size = 72)
+COTP: add to payload buffer (cur size: 0, len: 65)
+ISO_SERVER: COTP data indication (payload size = 65)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:141 partLen:4
+COTP: nextBufferPart: len:137 partLen:11
+COTP: nextBufferPart: len:126 partLen:126
+COTP: Send COTP fragment 1 bufpos: 141
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 78)
+TPKT: message complete (size = 78)
+COTP: add to payload buffer (cur size: 0, len: 71)
+ISO_SERVER: COTP data indication (payload size = 71)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 79)
+TPKT: message complete (size = 79)
+COTP: add to payload buffer (cur size: 0, len: 72)
+ISO_SERVER: COTP data indication (payload size = 72)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 79)
+TPKT: message complete (size = 79)
+COTP: add to payload buffer (cur size: 0, len: 72)
+ISO_SERVER: COTP data indication (payload size = 72)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 79)
+TPKT: message complete (size = 79)
+COTP: add to payload buffer (cur size: 0, len: 72)
+ISO_SERVER: COTP data indication (payload size = 72)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:59 partLen:4
+COTP: nextBufferPart: len:55 partLen:9
+COTP: nextBufferPart: len:46 partLen:46
+COTP: Send COTP fragment 1 bufpos: 59
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 85)
+TPKT: message complete (size = 85)
+COTP: add to payload buffer (cur size: 0, len: 78)
+ISO_SERVER: COTP data indication (payload size = 78)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 87)
+TPKT: message complete (size = 87)
+COTP: add to payload buffer (cur size: 0, len: 80)
+ISO_SERVER: COTP data indication (payload size = 80)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 74)
+TPKT: message complete (size = 74)
+COTP: add to payload buffer (cur size: 0, len: 67)
+ISO_SERVER: COTP data indication (payload size = 67)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 77)
+TPKT: message complete (size = 77)
+COTP: add to payload buffer (cur size: 0, len: 70)
+ISO_SERVER: COTP data indication (payload size = 70)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 67)
+TPKT: message complete (size = 67)
+COTP: add to payload buffer (cur size: 0, len: 60)
+ISO_SERVER: COTP data indication (payload size = 60)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:159 partLen:4
+COTP: nextBufferPart: len:155 partLen:12
+COTP: nextBufferPart: len:143 partLen:143
+COTP: Send COTP fragment 1 bufpos: 159
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 72)
+TPKT: message complete (size = 72)
+COTP: add to payload buffer (cur size: 0, len: 65)
+ISO_SERVER: COTP data indication (payload size = 65)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:141 partLen:4
+COTP: nextBufferPart: len:137 partLen:11
+COTP: nextBufferPart: len:126 partLen:126
+COTP: Send COTP fragment 1 bufpos: 141
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 78)
+TPKT: message complete (size = 78)
+COTP: add to payload buffer (cur size: 0, len: 71)
+ISO_SERVER: COTP data indication (payload size = 71)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 79)
+TPKT: message complete (size = 79)
+COTP: add to payload buffer (cur size: 0, len: 72)
+ISO_SERVER: COTP data indication (payload size = 72)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 79)
+TPKT: message complete (size = 79)
+COTP: add to payload buffer (cur size: 0, len: 72)
+ISO_SERVER: COTP data indication (payload size = 72)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 79)
+TPKT: message complete (size = 79)
+COTP: add to payload buffer (cur size: 0, len: 72)
+ISO_SERVER: COTP data indication (payload size = 72)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:59 partLen:4
+COTP: nextBufferPart: len:55 partLen:9
+COTP: nextBufferPart: len:46 partLen:46
+COTP: Send COTP fragment 1 bufpos: 59
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 85)
+TPKT: message complete (size = 85)
+COTP: add to payload buffer (cur size: 0, len: 78)
+ISO_SERVER: COTP data indication (payload size = 78)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 87)
+TPKT: message complete (size = 87)
+COTP: add to payload buffer (cur size: 0, len: 80)
+ISO_SERVER: COTP data indication (payload size = 80)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 74)
+TPKT: message complete (size = 74)
+COTP: add to payload buffer (cur size: 0, len: 67)
+ISO_SERVER: COTP data indication (payload size = 67)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 77)
+TPKT: message complete (size = 77)
+COTP: add to payload buffer (cur size: 0, len: 70)
+ISO_SERVER: COTP data indication (payload size = 70)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 67)
+TPKT: message complete (size = 67)
+COTP: add to payload buffer (cur size: 0, len: 60)
+ISO_SERVER: COTP data indication (payload size = 60)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:159 partLen:4
+COTP: nextBufferPart: len:155 partLen:12
+COTP: nextBufferPart: len:143 partLen:143
+COTP: Send COTP fragment 1 bufpos: 159
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 72)
+TPKT: message complete (size = 72)
+COTP: add to payload buffer (cur size: 0, len: 65)
+ISO_SERVER: COTP data indication (payload size = 65)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:141 partLen:4
+COTP: nextBufferPart: len:137 partLen:11
+COTP: nextBufferPart: len:126 partLen:126
+COTP: Send COTP fragment 1 bufpos: 141
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 78)
+TPKT: message complete (size = 78)
+COTP: add to payload buffer (cur size: 0, len: 71)
+ISO_SERVER: COTP data indication (payload size = 71)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 79)
+TPKT: message complete (size = 79)
+COTP: add to payload buffer (cur size: 0, len: 72)
+ISO_SERVER: COTP data indication (payload size = 72)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 79)
+TPKT: message complete (size = 79)
+COTP: add to payload buffer (cur size: 0, len: 72)
+ISO_SERVER: COTP data indication (payload size = 72)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 79)
+TPKT: message complete (size = 79)
+COTP: add to payload buffer (cur size: 0, len: 72)
+ISO_SERVER: COTP data indication (payload size = 72)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:59 partLen:4
+COTP: nextBufferPart: len:55 partLen:9
+COTP: nextBufferPart: len:46 partLen:46
+COTP: Send COTP fragment 1 bufpos: 59
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 85)
+TPKT: message complete (size = 85)
+COTP: add to payload buffer (cur size: 0, len: 78)
+ISO_SERVER: COTP data indication (payload size = 78)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 87)
+TPKT: message complete (size = 87)
+COTP: add to payload buffer (cur size: 0, len: 80)
+ISO_SERVER: COTP data indication (payload size = 80)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 74)
+TPKT: message complete (size = 74)
+COTP: add to payload buffer (cur size: 0, len: 67)
+ISO_SERVER: COTP data indication (payload size = 67)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 77)
+TPKT: message complete (size = 77)
+COTP: add to payload buffer (cur size: 0, len: 70)
+ISO_SERVER: COTP data indication (payload size = 70)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 67)
+TPKT: message complete (size = 67)
+COTP: add to payload buffer (cur size: 0, len: 60)
+ISO_SERVER: COTP data indication (payload size = 60)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:159 partLen:4
+COTP: nextBufferPart: len:155 partLen:12
+COTP: nextBufferPart: len:143 partLen:143
+COTP: Send COTP fragment 1 bufpos: 159
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 72)
+TPKT: message complete (size = 72)
+COTP: add to payload buffer (cur size: 0, len: 65)
+ISO_SERVER: COTP data indication (payload size = 65)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:141 partLen:4
+COTP: nextBufferPart: len:137 partLen:11
+COTP: nextBufferPart: len:126 partLen:126
+COTP: Send COTP fragment 1 bufpos: 141
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 78)
+TPKT: message complete (size = 78)
+COTP: add to payload buffer (cur size: 0, len: 71)
+ISO_SERVER: COTP data indication (payload size = 71)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 79)
+TPKT: message complete (size = 79)
+COTP: add to payload buffer (cur size: 0, len: 72)
+ISO_SERVER: COTP data indication (payload size = 72)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 79)
+TPKT: message complete (size = 79)
+COTP: add to payload buffer (cur size: 0, len: 72)
+ISO_SERVER: COTP data indication (payload size = 72)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 79)
+TPKT: message complete (size = 79)
+COTP: add to payload buffer (cur size: 0, len: 72)
+ISO_SERVER: COTP data indication (payload size = 72)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:59 partLen:4
+COTP: nextBufferPart: len:55 partLen:9
+COTP: nextBufferPart: len:46 partLen:46
+COTP: Send COTP fragment 1 bufpos: 59
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 85)
+TPKT: message complete (size = 85)
+COTP: add to payload buffer (cur size: 0, len: 78)
+ISO_SERVER: COTP data indication (payload size = 78)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 87)
+TPKT: message complete (size = 87)
+COTP: add to payload buffer (cur size: 0, len: 80)
+ISO_SERVER: COTP data indication (payload size = 80)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 74)
+TPKT: message complete (size = 74)
+COTP: add to payload buffer (cur size: 0, len: 67)
+ISO_SERVER: COTP data indication (payload size = 67)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 77)
+TPKT: message complete (size = 77)
+COTP: add to payload buffer (cur size: 0, len: 70)
+ISO_SERVER: COTP data indication (payload size = 70)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 60)
+TPKT: message complete (size = 60)
+COTP: add to payload buffer (cur size: 0, len: 53)
+ISO_SERVER: COTP data indication (payload size = 53)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:87 partLen:4
+COTP: nextBufferPart: len:83 partLen:9
+COTP: nextBufferPart: len:74 partLen:74
+COTP: Send COTP fragment 1 bufpos: 87
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 67)
+TPKT: message complete (size = 67)
+COTP: add to payload buffer (cur size: 0, len: 60)
+ISO_SERVER: COTP data indication (payload size = 60)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:71 partLen:4
+COTP: nextBufferPart: len:67 partLen:9
+COTP: nextBufferPart: len:58 partLen:58
+COTP: Send COTP fragment 1 bufpos: 71
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 69)
+TPKT: message complete (size = 69)
+COTP: add to payload buffer (cur size: 0, len: 62)
+ISO_SERVER: COTP data indication (payload size = 62)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 73)
+TPKT: message complete (size = 73)
+COTP: add to payload buffer (cur size: 0, len: 66)
+ISO_SERVER: COTP data indication (payload size = 66)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 74)
+TPKT: message complete (size = 74)
+COTP: add to payload buffer (cur size: 0, len: 67)
+ISO_SERVER: COTP data indication (payload size = 67)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 60)
+TPKT: message complete (size = 60)
+COTP: add to payload buffer (cur size: 0, len: 53)
+ISO_SERVER: COTP data indication (payload size = 53)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:290 partLen:4
+COTP: nextBufferPart: len:286 partLen:15
+COTP: nextBufferPart: len:271 partLen:271
+COTP: Send COTP fragment 2 bufpos: 253
+COTP: Send COTP fragment 1 bufpos: 290
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 66)
+TPKT: message complete (size = 66)
+COTP: add to payload buffer (cur size: 0, len: 59)
+ISO_SERVER: COTP data indication (payload size = 59)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:76 partLen:4
+COTP: nextBufferPart: len:72 partLen:9
+COTP: nextBufferPart: len:63 partLen:63
+COTP: Send COTP fragment 1 bufpos: 76
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 70)
+TPKT: message complete (size = 70)
+COTP: add to payload buffer (cur size: 0, len: 63)
+ISO_SERVER: COTP data indication (payload size = 63)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:44 partLen:4
+COTP: nextBufferPart: len:40 partLen:9
+COTP: nextBufferPart: len:31 partLen:31
+COTP: Send COTP fragment 1 bufpos: 44
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 72)
+TPKT: message complete (size = 72)
+COTP: add to payload buffer (cur size: 0, len: 65)
+ISO_SERVER: COTP data indication (payload size = 65)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:33 partLen:4
+COTP: nextBufferPart: len:29 partLen:9
+COTP: nextBufferPart: len:20 partLen:20
+COTP: Send COTP fragment 1 bufpos: 33
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 68)
+TPKT: message complete (size = 68)
+COTP: add to payload buffer (cur size: 0, len: 61)
+ISO_SERVER: COTP data indication (payload size = 61)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 68)
+TPKT: message complete (size = 68)
+COTP: add to payload buffer (cur size: 0, len: 61)
+ISO_SERVER: COTP data indication (payload size = 61)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 66)
+TPKT: message complete (size = 66)
+COTP: add to payload buffer (cur size: 0, len: 59)
+ISO_SERVER: COTP data indication (payload size = 59)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:76 partLen:4
+COTP: nextBufferPart: len:72 partLen:9
+COTP: nextBufferPart: len:63 partLen:63
+COTP: Send COTP fragment 1 bufpos: 76
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 70)
+TPKT: message complete (size = 70)
+COTP: add to payload buffer (cur size: 0, len: 63)
+ISO_SERVER: COTP data indication (payload size = 63)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:44 partLen:4
+COTP: nextBufferPart: len:40 partLen:9
+COTP: nextBufferPart: len:31 partLen:31
+COTP: Send COTP fragment 1 bufpos: 44
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 72)
+TPKT: message complete (size = 72)
+COTP: add to payload buffer (cur size: 0, len: 65)
+ISO_SERVER: COTP data indication (payload size = 65)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:33 partLen:4
+COTP: nextBufferPart: len:29 partLen:9
+COTP: nextBufferPart: len:20 partLen:20
+COTP: Send COTP fragment 1 bufpos: 33
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 68)
+TPKT: message complete (size = 68)
+COTP: add to payload buffer (cur size: 0, len: 61)
+ISO_SERVER: COTP data indication (payload size = 61)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 68)
+TPKT: message complete (size = 68)
+COTP: add to payload buffer (cur size: 0, len: 61)
+ISO_SERVER: COTP data indication (payload size = 61)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 66)
+TPKT: message complete (size = 66)
+COTP: add to payload buffer (cur size: 0, len: 59)
+ISO_SERVER: COTP data indication (payload size = 59)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:76 partLen:4
+COTP: nextBufferPart: len:72 partLen:9
+COTP: nextBufferPart: len:63 partLen:63
+COTP: Send COTP fragment 1 bufpos: 76
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 70)
+TPKT: message complete (size = 70)
+COTP: add to payload buffer (cur size: 0, len: 63)
+ISO_SERVER: COTP data indication (payload size = 63)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:44 partLen:4
+COTP: nextBufferPart: len:40 partLen:9
+COTP: nextBufferPart: len:31 partLen:31
+COTP: Send COTP fragment 1 bufpos: 44
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 72)
+TPKT: message complete (size = 72)
+COTP: add to payload buffer (cur size: 0, len: 65)
+ISO_SERVER: COTP data indication (payload size = 65)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:33 partLen:4
+COTP: nextBufferPart: len:29 partLen:9
+COTP: nextBufferPart: len:20 partLen:20
+COTP: Send COTP fragment 1 bufpos: 33
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 68)
+TPKT: message complete (size = 68)
+COTP: add to payload buffer (cur size: 0, len: 61)
+ISO_SERVER: COTP data indication (payload size = 61)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 68)
+TPKT: message complete (size = 68)
+COTP: add to payload buffer (cur size: 0, len: 61)
+ISO_SERVER: COTP data indication (payload size = 61)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 66)
+TPKT: message complete (size = 66)
+COTP: add to payload buffer (cur size: 0, len: 59)
+ISO_SERVER: COTP data indication (payload size = 59)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:76 partLen:4
+COTP: nextBufferPart: len:72 partLen:9
+COTP: nextBufferPart: len:63 partLen:63
+COTP: Send COTP fragment 1 bufpos: 76
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 70)
+TPKT: message complete (size = 70)
+COTP: add to payload buffer (cur size: 0, len: 63)
+ISO_SERVER: COTP data indication (payload size = 63)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:44 partLen:4
+COTP: nextBufferPart: len:40 partLen:9
+COTP: nextBufferPart: len:31 partLen:31
+COTP: Send COTP fragment 1 bufpos: 44
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 72)
+TPKT: message complete (size = 72)
+COTP: add to payload buffer (cur size: 0, len: 65)
+ISO_SERVER: COTP data indication (payload size = 65)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:33 partLen:4
+COTP: nextBufferPart: len:29 partLen:9
+COTP: nextBufferPart: len:20 partLen:20
+COTP: Send COTP fragment 1 bufpos: 33
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 68)
+TPKT: message complete (size = 68)
+COTP: add to payload buffer (cur size: 0, len: 61)
+ISO_SERVER: COTP data indication (payload size = 61)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 68)
+TPKT: message complete (size = 68)
+COTP: add to payload buffer (cur size: 0, len: 61)
+ISO_SERVER: COTP data indication (payload size = 61)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 60)
+TPKT: message complete (size = 60)
+COTP: add to payload buffer (cur size: 0, len: 53)
+ISO_SERVER: COTP data indication (payload size = 53)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:623 partLen:4
+COTP: nextBufferPart: len:619 partLen:15
+COTP: nextBufferPart: len:604 partLen:604
+COTP: Send COTP fragment 3 bufpos: 253
+COTP: Send COTP fragment 2 bufpos: 506
+COTP: Send COTP fragment 1 bufpos: 623
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 64)
+TPKT: message complete (size = 64)
+COTP: add to payload buffer (cur size: 0, len: 57)
+ISO_SERVER: COTP data indication (payload size = 57)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:62 partLen:4
+COTP: nextBufferPart: len:58 partLen:9
+COTP: nextBufferPart: len:49 partLen:49
+COTP: Send COTP fragment 1 bufpos: 62
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 66)
+TPKT: message complete (size = 66)
+COTP: add to payload buffer (cur size: 0, len: 59)
+ISO_SERVER: COTP data indication (payload size = 59)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 70)
+TPKT: message complete (size = 70)
+COTP: add to payload buffer (cur size: 0, len: 63)
+ISO_SERVER: COTP data indication (payload size = 63)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 66)
+TPKT: message complete (size = 66)
+COTP: add to payload buffer (cur size: 0, len: 59)
+ISO_SERVER: COTP data indication (payload size = 59)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 67)
+TPKT: message complete (size = 67)
+COTP: add to payload buffer (cur size: 0, len: 60)
+ISO_SERVER: COTP data indication (payload size = 60)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:62 partLen:4
+COTP: nextBufferPart: len:58 partLen:9
+COTP: nextBufferPart: len:49 partLen:49
+COTP: Send COTP fragment 1 bufpos: 62
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 69)
+TPKT: message complete (size = 69)
+COTP: add to payload buffer (cur size: 0, len: 62)
+ISO_SERVER: COTP data indication (payload size = 62)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 73)
+TPKT: message complete (size = 73)
+COTP: add to payload buffer (cur size: 0, len: 66)
+ISO_SERVER: COTP data indication (payload size = 66)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 69)
+TPKT: message complete (size = 69)
+COTP: add to payload buffer (cur size: 0, len: 62)
+ISO_SERVER: COTP data indication (payload size = 62)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 65)
+TPKT: message complete (size = 65)
+COTP: add to payload buffer (cur size: 0, len: 58)
+ISO_SERVER: COTP data indication (payload size = 58)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:61 partLen:4
+COTP: nextBufferPart: len:57 partLen:9
+COTP: nextBufferPart: len:48 partLen:48
+COTP: Send COTP fragment 1 bufpos: 61
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 67)
+TPKT: message complete (size = 67)
+COTP: add to payload buffer (cur size: 0, len: 60)
+ISO_SERVER: COTP data indication (payload size = 60)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 71)
+TPKT: message complete (size = 71)
+COTP: add to payload buffer (cur size: 0, len: 64)
+ISO_SERVER: COTP data indication (payload size = 64)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 67)
+TPKT: message complete (size = 67)
+COTP: add to payload buffer (cur size: 0, len: 60)
+ISO_SERVER: COTP data indication (payload size = 60)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 65)
+TPKT: message complete (size = 65)
+COTP: add to payload buffer (cur size: 0, len: 58)
+ISO_SERVER: COTP data indication (payload size = 58)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:61 partLen:4
+COTP: nextBufferPart: len:57 partLen:9
+COTP: nextBufferPart: len:48 partLen:48
+COTP: Send COTP fragment 1 bufpos: 61
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 67)
+TPKT: message complete (size = 67)
+COTP: add to payload buffer (cur size: 0, len: 60)
+ISO_SERVER: COTP data indication (payload size = 60)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 71)
+TPKT: message complete (size = 71)
+COTP: add to payload buffer (cur size: 0, len: 64)
+ISO_SERVER: COTP data indication (payload size = 64)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 67)
+TPKT: message complete (size = 67)
+COTP: add to payload buffer (cur size: 0, len: 60)
+ISO_SERVER: COTP data indication (payload size = 60)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 65)
+TPKT: message complete (size = 65)
+COTP: add to payload buffer (cur size: 0, len: 58)
+ISO_SERVER: COTP data indication (payload size = 58)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:61 partLen:4
+COTP: nextBufferPart: len:57 partLen:9
+COTP: nextBufferPart: len:48 partLen:48
+COTP: Send COTP fragment 1 bufpos: 61
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 67)
+TPKT: message complete (size = 67)
+COTP: add to payload buffer (cur size: 0, len: 60)
+ISO_SERVER: COTP data indication (payload size = 60)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 71)
+TPKT: message complete (size = 71)
+COTP: add to payload buffer (cur size: 0, len: 64)
+ISO_SERVER: COTP data indication (payload size = 64)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 67)
+TPKT: message complete (size = 67)
+COTP: add to payload buffer (cur size: 0, len: 60)
+ISO_SERVER: COTP data indication (payload size = 60)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 65)
+TPKT: message complete (size = 65)
+COTP: add to payload buffer (cur size: 0, len: 58)
+ISO_SERVER: COTP data indication (payload size = 58)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:61 partLen:4
+COTP: nextBufferPart: len:57 partLen:9
+COTP: nextBufferPart: len:48 partLen:48
+COTP: Send COTP fragment 1 bufpos: 61
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 67)
+TPKT: message complete (size = 67)
+COTP: add to payload buffer (cur size: 0, len: 60)
+ISO_SERVER: COTP data indication (payload size = 60)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 71)
+TPKT: message complete (size = 71)
+COTP: add to payload buffer (cur size: 0, len: 64)
+ISO_SERVER: COTP data indication (payload size = 64)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 67)
+TPKT: message complete (size = 67)
+COTP: add to payload buffer (cur size: 0, len: 60)
+ISO_SERVER: COTP data indication (payload size = 60)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 64)
+TPKT: message complete (size = 64)
+COTP: add to payload buffer (cur size: 0, len: 57)
+ISO_SERVER: COTP data indication (payload size = 57)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:62 partLen:4
+COTP: nextBufferPart: len:58 partLen:9
+COTP: nextBufferPart: len:49 partLen:49
+COTP: Send COTP fragment 1 bufpos: 62
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 66)
+TPKT: message complete (size = 66)
+COTP: add to payload buffer (cur size: 0, len: 59)
+ISO_SERVER: COTP data indication (payload size = 59)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 70)
+TPKT: message complete (size = 70)
+COTP: add to payload buffer (cur size: 0, len: 63)
+ISO_SERVER: COTP data indication (payload size = 63)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 66)
+TPKT: message complete (size = 66)
+COTP: add to payload buffer (cur size: 0, len: 59)
+ISO_SERVER: COTP data indication (payload size = 59)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 67)
+TPKT: message complete (size = 67)
+COTP: add to payload buffer (cur size: 0, len: 60)
+ISO_SERVER: COTP data indication (payload size = 60)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:122 partLen:4
+COTP: nextBufferPart: len:118 partLen:9
+COTP: nextBufferPart: len:109 partLen:109
+COTP: Send COTP fragment 1 bufpos: 122
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 74)
+TPKT: message complete (size = 74)
+COTP: add to payload buffer (cur size: 0, len: 67)
+ISO_SERVER: COTP data indication (payload size = 67)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 74)
+TPKT: message complete (size = 74)
+COTP: add to payload buffer (cur size: 0, len: 67)
+ISO_SERVER: COTP data indication (payload size = 67)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:59 partLen:4
+COTP: nextBufferPart: len:55 partLen:9
+COTP: nextBufferPart: len:46 partLen:46
+COTP: Send COTP fragment 1 bufpos: 59
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 80)
+TPKT: message complete (size = 80)
+COTP: add to payload buffer (cur size: 0, len: 73)
+ISO_SERVER: COTP data indication (payload size = 73)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 82)
+TPKT: message complete (size = 82)
+COTP: add to payload buffer (cur size: 0, len: 75)
+ISO_SERVER: COTP data indication (payload size = 75)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 69)
+TPKT: message complete (size = 69)
+COTP: add to payload buffer (cur size: 0, len: 62)
+ISO_SERVER: COTP data indication (payload size = 62)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 73)
+TPKT: message complete (size = 73)
+COTP: add to payload buffer (cur size: 0, len: 66)
+ISO_SERVER: COTP data indication (payload size = 66)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 69)
+TPKT: message complete (size = 69)
+COTP: add to payload buffer (cur size: 0, len: 62)
+ISO_SERVER: COTP data indication (payload size = 62)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 67)
+TPKT: message complete (size = 67)
+COTP: add to payload buffer (cur size: 0, len: 60)
+ISO_SERVER: COTP data indication (payload size = 60)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:61 partLen:4
+COTP: nextBufferPart: len:57 partLen:9
+COTP: nextBufferPart: len:48 partLen:48
+COTP: Send COTP fragment 1 bufpos: 61
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 69)
+TPKT: message complete (size = 69)
+COTP: add to payload buffer (cur size: 0, len: 62)
+ISO_SERVER: COTP data indication (payload size = 62)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 73)
+TPKT: message complete (size = 73)
+COTP: add to payload buffer (cur size: 0, len: 66)
+ISO_SERVER: COTP data indication (payload size = 66)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 69)
+TPKT: message complete (size = 69)
+COTP: add to payload buffer (cur size: 0, len: 62)
+ISO_SERVER: COTP data indication (payload size = 62)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 67)
+TPKT: message complete (size = 67)
+COTP: add to payload buffer (cur size: 0, len: 60)
+ISO_SERVER: COTP data indication (payload size = 60)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:61 partLen:4
+COTP: nextBufferPart: len:57 partLen:9
+COTP: nextBufferPart: len:48 partLen:48
+COTP: Send COTP fragment 1 bufpos: 61
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 69)
+TPKT: message complete (size = 69)
+COTP: add to payload buffer (cur size: 0, len: 62)
+ISO_SERVER: COTP data indication (payload size = 62)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 73)
+TPKT: message complete (size = 73)
+COTP: add to payload buffer (cur size: 0, len: 66)
+ISO_SERVER: COTP data indication (payload size = 66)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 69)
+TPKT: message complete (size = 69)
+COTP: add to payload buffer (cur size: 0, len: 62)
+ISO_SERVER: COTP data indication (payload size = 62)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:27 partLen:4
+COTP: nextBufferPart: len:23 partLen:9
+COTP: nextBufferPart: len:14 partLen:14
+COTP: Send COTP fragment 1 bufpos: 27
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 67)
+TPKT: message complete (size = 67)
+COTP: add to payload buffer (cur size: 0, len: 60)
+ISO_SERVER: COTP data indication (payload size = 60)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:61 partLen:4
+COTP: nextBufferPart: len:57 partLen:9
+COTP: nextBufferPart: len:48 partLen:48
+COTP: Send COTP fragment 1 bufpos: 61
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 70)
+TPKT: message complete (size = 70)
+COTP: add to payload buffer (cur size: 0, len: 63)
+ISO_SERVER: COTP data indication (payload size = 63)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 74)
+TPKT: message complete (size = 74)
+COTP: add to payload buffer (cur size: 0, len: 67)
+ISO_SERVER: COTP data indication (payload size = 67)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 70)
+TPKT: message complete (size = 70)
+COTP: add to payload buffer (cur size: 0, len: 63)
+ISO_SERVER: COTP data indication (payload size = 63)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 57)
+TPKT: message complete (size = 57)
+COTP: add to payload buffer (cur size: 0, len: 50)
+ISO_SERVER: COTP data indication (payload size = 50)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:2553 partLen:4
+COTP: nextBufferPart: len:2549 partLen:15
+COTP: nextBufferPart: len:2534 partLen:2534
+COTP: Send COTP fragment 11 bufpos: 253
+COTP: Send COTP fragment 10 bufpos: 506
+COTP: Send COTP fragment 9 bufpos: 759
+COTP: Send COTP fragment 8 bufpos: 1012
+COTP: Send COTP fragment 7 bufpos: 1265
+COTP: Send COTP fragment 6 bufpos: 1518
+COTP: Send COTP fragment 5 bufpos: 1771
+COTP: Send COTP fragment 4 bufpos: 2024
+COTP: Send COTP fragment 3 bufpos: 2277
+COTP: Send COTP fragment 2 bufpos: 2530
+COTP: Send COTP fragment 1 bufpos: 2553
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 60)
+TPKT: message complete (size = 60)
+COTP: add to payload buffer (cur size: 0, len: 53)
+ISO_SERVER: COTP data indication (payload size = 53)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:1254 partLen:4
+COTP: nextBufferPart: len:1250 partLen:15
+COTP: nextBufferPart: len:1235 partLen:1235
+COTP: Send COTP fragment 5 bufpos: 253
+COTP: Send COTP fragment 4 bufpos: 506
+COTP: Send COTP fragment 3 bufpos: 759
+COTP: Send COTP fragment 2 bufpos: 1012
+COTP: Send COTP fragment 1 bufpos: 1254
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 80)
+TPKT: message complete (size = 80)
+COTP: add to payload buffer (cur size: 0, len: 73)
+ISO_SERVER: COTP data indication (payload size = 73)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:251 partLen:4
+COTP: nextBufferPart: len:247 partLen:12
+COTP: nextBufferPart: len:235 partLen:235
+COTP: Send COTP fragment 1 bufpos: 251
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 86)
+TPKT: message complete (size = 86)
+COTP: add to payload buffer (cur size: 0, len: 79)
+ISO_SERVER: COTP data indication (payload size = 79)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 88)
+TPKT: message complete (size = 88)
+COTP: add to payload buffer (cur size: 0, len: 81)
+ISO_SERVER: COTP data indication (payload size = 81)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 87)
+TPKT: message complete (size = 87)
+COTP: add to payload buffer (cur size: 0, len: 80)
+ISO_SERVER: COTP data indication (payload size = 80)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:30 partLen:4
+COTP: nextBufferPart: len:26 partLen:9
+COTP: nextBufferPart: len:17 partLen:17
+COTP: Send COTP fragment 1 bufpos: 30
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 88)
+TPKT: message complete (size = 88)
+COTP: add to payload buffer (cur size: 0, len: 81)
+ISO_SERVER: COTP data indication (payload size = 81)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 83)
+TPKT: message complete (size = 83)
+COTP: add to payload buffer (cur size: 0, len: 76)
+ISO_SERVER: COTP data indication (payload size = 76)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 87)
+TPKT: message complete (size = 87)
+COTP: add to payload buffer (cur size: 0, len: 80)
+ISO_SERVER: COTP data indication (payload size = 80)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 88)
+TPKT: message complete (size = 88)
+COTP: add to payload buffer (cur size: 0, len: 81)
+ISO_SERVER: COTP data indication (payload size = 81)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 89)
+TPKT: message complete (size = 89)
+COTP: add to payload buffer (cur size: 0, len: 82)
+ISO_SERVER: COTP data indication (payload size = 82)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 88)
+TPKT: message complete (size = 88)
+COTP: add to payload buffer (cur size: 0, len: 81)
+ISO_SERVER: COTP data indication (payload size = 81)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 87)
+TPKT: message complete (size = 87)
+COTP: add to payload buffer (cur size: 0, len: 80)
+ISO_SERVER: COTP data indication (payload size = 80)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 86)
+TPKT: message complete (size = 86)
+COTP: add to payload buffer (cur size: 0, len: 79)
+ISO_SERVER: COTP data indication (payload size = 79)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:30 partLen:4
+COTP: nextBufferPart: len:26 partLen:9
+COTP: nextBufferPart: len:17 partLen:17
+COTP: Send COTP fragment 1 bufpos: 30
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 86)
+TPKT: message complete (size = 86)
+COTP: add to payload buffer (cur size: 0, len: 79)
+ISO_SERVER: COTP data indication (payload size = 79)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 92)
+TPKT: message complete (size = 92)
+COTP: add to payload buffer (cur size: 0, len: 85)
+ISO_SERVER: COTP data indication (payload size = 85)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 87)
+TPKT: message complete (size = 87)
+COTP: add to payload buffer (cur size: 0, len: 80)
+ISO_SERVER: COTP data indication (payload size = 80)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 73)
+TPKT: message complete (size = 73)
+COTP: add to payload buffer (cur size: 0, len: 66)
+ISO_SERVER: COTP data indication (payload size = 66)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:251 partLen:4
+COTP: nextBufferPart: len:247 partLen:12
+COTP: nextBufferPart: len:235 partLen:235
+COTP: Send COTP fragment 1 bufpos: 251
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 79)
+TPKT: message complete (size = 79)
+COTP: add to payload buffer (cur size: 0, len: 72)
+ISO_SERVER: COTP data indication (payload size = 72)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 81)
+TPKT: message complete (size = 81)
+COTP: add to payload buffer (cur size: 0, len: 74)
+ISO_SERVER: COTP data indication (payload size = 74)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 80)
+TPKT: message complete (size = 80)
+COTP: add to payload buffer (cur size: 0, len: 73)
+ISO_SERVER: COTP data indication (payload size = 73)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:30 partLen:4
+COTP: nextBufferPart: len:26 partLen:9
+COTP: nextBufferPart: len:17 partLen:17
+COTP: Send COTP fragment 1 bufpos: 30
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 81)
+TPKT: message complete (size = 81)
+COTP: add to payload buffer (cur size: 0, len: 74)
+ISO_SERVER: COTP data indication (payload size = 74)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 76)
+TPKT: message complete (size = 76)
+COTP: add to payload buffer (cur size: 0, len: 69)
+ISO_SERVER: COTP data indication (payload size = 69)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 80)
+TPKT: message complete (size = 80)
+COTP: add to payload buffer (cur size: 0, len: 73)
+ISO_SERVER: COTP data indication (payload size = 73)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 81)
+TPKT: message complete (size = 81)
+COTP: add to payload buffer (cur size: 0, len: 74)
+ISO_SERVER: COTP data indication (payload size = 74)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 82)
+TPKT: message complete (size = 82)
+COTP: add to payload buffer (cur size: 0, len: 75)
+ISO_SERVER: COTP data indication (payload size = 75)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 81)
+TPKT: message complete (size = 81)
+COTP: add to payload buffer (cur size: 0, len: 74)
+ISO_SERVER: COTP data indication (payload size = 74)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 80)
+TPKT: message complete (size = 80)
+COTP: add to payload buffer (cur size: 0, len: 73)
+ISO_SERVER: COTP data indication (payload size = 73)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 79)
+TPKT: message complete (size = 79)
+COTP: add to payload buffer (cur size: 0, len: 72)
+ISO_SERVER: COTP data indication (payload size = 72)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:30 partLen:4
+COTP: nextBufferPart: len:26 partLen:9
+COTP: nextBufferPart: len:17 partLen:17
+COTP: Send COTP fragment 1 bufpos: 30
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 79)
+TPKT: message complete (size = 79)
+COTP: add to payload buffer (cur size: 0, len: 72)
+ISO_SERVER: COTP data indication (payload size = 72)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 85)
+TPKT: message complete (size = 85)
+COTP: add to payload buffer (cur size: 0, len: 78)
+ISO_SERVER: COTP data indication (payload size = 78)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 80)
+TPKT: message complete (size = 80)
+COTP: add to payload buffer (cur size: 0, len: 73)
+ISO_SERVER: COTP data indication (payload size = 73)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 75)
+TPKT: message complete (size = 75)
+COTP: add to payload buffer (cur size: 0, len: 68)
+ISO_SERVER: COTP data indication (payload size = 68)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:251 partLen:4
+COTP: nextBufferPart: len:247 partLen:12
+COTP: nextBufferPart: len:235 partLen:235
+COTP: Send COTP fragment 1 bufpos: 251
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 81)
+TPKT: message complete (size = 81)
+COTP: add to payload buffer (cur size: 0, len: 74)
+ISO_SERVER: COTP data indication (payload size = 74)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 83)
+TPKT: message complete (size = 83)
+COTP: add to payload buffer (cur size: 0, len: 76)
+ISO_SERVER: COTP data indication (payload size = 76)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 82)
+TPKT: message complete (size = 82)
+COTP: add to payload buffer (cur size: 0, len: 75)
+ISO_SERVER: COTP data indication (payload size = 75)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:30 partLen:4
+COTP: nextBufferPart: len:26 partLen:9
+COTP: nextBufferPart: len:17 partLen:17
+COTP: Send COTP fragment 1 bufpos: 30
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 83)
+TPKT: message complete (size = 83)
+COTP: add to payload buffer (cur size: 0, len: 76)
+ISO_SERVER: COTP data indication (payload size = 76)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 78)
+TPKT: message complete (size = 78)
+COTP: add to payload buffer (cur size: 0, len: 71)
+ISO_SERVER: COTP data indication (payload size = 71)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 82)
+TPKT: message complete (size = 82)
+COTP: add to payload buffer (cur size: 0, len: 75)
+ISO_SERVER: COTP data indication (payload size = 75)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 83)
+TPKT: message complete (size = 83)
+COTP: add to payload buffer (cur size: 0, len: 76)
+ISO_SERVER: COTP data indication (payload size = 76)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 84)
+TPKT: message complete (size = 84)
+COTP: add to payload buffer (cur size: 0, len: 77)
+ISO_SERVER: COTP data indication (payload size = 77)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 83)
+TPKT: message complete (size = 83)
+COTP: add to payload buffer (cur size: 0, len: 76)
+ISO_SERVER: COTP data indication (payload size = 76)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 82)
+TPKT: message complete (size = 82)
+COTP: add to payload buffer (cur size: 0, len: 75)
+ISO_SERVER: COTP data indication (payload size = 75)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 81)
+TPKT: message complete (size = 81)
+COTP: add to payload buffer (cur size: 0, len: 74)
+ISO_SERVER: COTP data indication (payload size = 74)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:30 partLen:4
+COTP: nextBufferPart: len:26 partLen:9
+COTP: nextBufferPart: len:17 partLen:17
+COTP: Send COTP fragment 1 bufpos: 30
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 81)
+TPKT: message complete (size = 81)
+COTP: add to payload buffer (cur size: 0, len: 74)
+ISO_SERVER: COTP data indication (payload size = 74)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 87)
+TPKT: message complete (size = 87)
+COTP: add to payload buffer (cur size: 0, len: 80)
+ISO_SERVER: COTP data indication (payload size = 80)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 82)
+TPKT: message complete (size = 82)
+COTP: add to payload buffer (cur size: 0, len: 75)
+ISO_SERVER: COTP data indication (payload size = 75)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 75)
+TPKT: message complete (size = 75)
+COTP: add to payload buffer (cur size: 0, len: 68)
+ISO_SERVER: COTP data indication (payload size = 68)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:251 partLen:4
+COTP: nextBufferPart: len:247 partLen:12
+COTP: nextBufferPart: len:235 partLen:235
+COTP: Send COTP fragment 1 bufpos: 251
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 81)
+TPKT: message complete (size = 81)
+COTP: add to payload buffer (cur size: 0, len: 74)
+ISO_SERVER: COTP data indication (payload size = 74)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 83)
+TPKT: message complete (size = 83)
+COTP: add to payload buffer (cur size: 0, len: 76)
+ISO_SERVER: COTP data indication (payload size = 76)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 82)
+TPKT: message complete (size = 82)
+COTP: add to payload buffer (cur size: 0, len: 75)
+ISO_SERVER: COTP data indication (payload size = 75)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:30 partLen:4
+COTP: nextBufferPart: len:26 partLen:9
+COTP: nextBufferPart: len:17 partLen:17
+COTP: Send COTP fragment 1 bufpos: 30
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 83)
+TPKT: message complete (size = 83)
+COTP: add to payload buffer (cur size: 0, len: 76)
+ISO_SERVER: COTP data indication (payload size = 76)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 78)
+TPKT: message complete (size = 78)
+COTP: add to payload buffer (cur size: 0, len: 71)
+ISO_SERVER: COTP data indication (payload size = 71)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 82)
+TPKT: message complete (size = 82)
+COTP: add to payload buffer (cur size: 0, len: 75)
+ISO_SERVER: COTP data indication (payload size = 75)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 83)
+TPKT: message complete (size = 83)
+COTP: add to payload buffer (cur size: 0, len: 76)
+ISO_SERVER: COTP data indication (payload size = 76)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 84)
+TPKT: message complete (size = 84)
+COTP: add to payload buffer (cur size: 0, len: 77)
+ISO_SERVER: COTP data indication (payload size = 77)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 83)
+TPKT: message complete (size = 83)
+COTP: add to payload buffer (cur size: 0, len: 76)
+ISO_SERVER: COTP data indication (payload size = 76)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 82)
+TPKT: message complete (size = 82)
+COTP: add to payload buffer (cur size: 0, len: 75)
+ISO_SERVER: COTP data indication (payload size = 75)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 81)
+TPKT: message complete (size = 81)
+COTP: add to payload buffer (cur size: 0, len: 74)
+ISO_SERVER: COTP data indication (payload size = 74)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:30 partLen:4
+COTP: nextBufferPart: len:26 partLen:9
+COTP: nextBufferPart: len:17 partLen:17
+COTP: Send COTP fragment 1 bufpos: 30
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 81)
+TPKT: message complete (size = 81)
+COTP: add to payload buffer (cur size: 0, len: 74)
+ISO_SERVER: COTP data indication (payload size = 74)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 87)
+TPKT: message complete (size = 87)
+COTP: add to payload buffer (cur size: 0, len: 80)
+ISO_SERVER: COTP data indication (payload size = 80)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 82)
+TPKT: message complete (size = 82)
+COTP: add to payload buffer (cur size: 0, len: 75)
+ISO_SERVER: COTP data indication (payload size = 75)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 75)
+TPKT: message complete (size = 75)
+COTP: add to payload buffer (cur size: 0, len: 68)
+ISO_SERVER: COTP data indication (payload size = 68)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:251 partLen:4
+COTP: nextBufferPart: len:247 partLen:12
+COTP: nextBufferPart: len:235 partLen:235
+COTP: Send COTP fragment 1 bufpos: 251
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 81)
+TPKT: message complete (size = 81)
+COTP: add to payload buffer (cur size: 0, len: 74)
+ISO_SERVER: COTP data indication (payload size = 74)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 83)
+TPKT: message complete (size = 83)
+COTP: add to payload buffer (cur size: 0, len: 76)
+ISO_SERVER: COTP data indication (payload size = 76)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 82)
+TPKT: message complete (size = 82)
+COTP: add to payload buffer (cur size: 0, len: 75)
+ISO_SERVER: COTP data indication (payload size = 75)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:30 partLen:4
+COTP: nextBufferPart: len:26 partLen:9
+COTP: nextBufferPart: len:17 partLen:17
+COTP: Send COTP fragment 1 bufpos: 30
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 83)
+TPKT: message complete (size = 83)
+COTP: add to payload buffer (cur size: 0, len: 76)
+ISO_SERVER: COTP data indication (payload size = 76)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 78)
+TPKT: message complete (size = 78)
+COTP: add to payload buffer (cur size: 0, len: 71)
+ISO_SERVER: COTP data indication (payload size = 71)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 82)
+TPKT: message complete (size = 82)
+COTP: add to payload buffer (cur size: 0, len: 75)
+ISO_SERVER: COTP data indication (payload size = 75)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 83)
+TPKT: message complete (size = 83)
+COTP: add to payload buffer (cur size: 0, len: 76)
+ISO_SERVER: COTP data indication (payload size = 76)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 84)
+TPKT: message complete (size = 84)
+COTP: add to payload buffer (cur size: 0, len: 77)
+ISO_SERVER: COTP data indication (payload size = 77)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 83)
+TPKT: message complete (size = 83)
+COTP: add to payload buffer (cur size: 0, len: 76)
+ISO_SERVER: COTP data indication (payload size = 76)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 82)
+TPKT: message complete (size = 82)
+COTP: add to payload buffer (cur size: 0, len: 75)
+ISO_SERVER: COTP data indication (payload size = 75)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 81)
+TPKT: message complete (size = 81)
+COTP: add to payload buffer (cur size: 0, len: 74)
+ISO_SERVER: COTP data indication (payload size = 74)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:30 partLen:4
+COTP: nextBufferPart: len:26 partLen:9
+COTP: nextBufferPart: len:17 partLen:17
+COTP: Send COTP fragment 1 bufpos: 30
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 81)
+TPKT: message complete (size = 81)
+COTP: add to payload buffer (cur size: 0, len: 74)
+ISO_SERVER: COTP data indication (payload size = 74)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 87)
+TPKT: message complete (size = 87)
+COTP: add to payload buffer (cur size: 0, len: 80)
+ISO_SERVER: COTP data indication (payload size = 80)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 82)
+TPKT: message complete (size = 82)
+COTP: add to payload buffer (cur size: 0, len: 75)
+ISO_SERVER: COTP data indication (payload size = 75)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 60)
+TPKT: message complete (size = 60)
+COTP: add to payload buffer (cur size: 0, len: 53)
+ISO_SERVER: COTP data indication (payload size = 53)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:60 partLen:4
+COTP: nextBufferPart: len:56 partLen:9
+COTP: nextBufferPart: len:47 partLen:47
+COTP: Send COTP fragment 1 bufpos: 60
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 64)
+TPKT: message complete (size = 64)
+COTP: add to payload buffer (cur size: 0, len: 57)
+ISO_SERVER: COTP data indication (payload size = 57)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:47 partLen:4
+COTP: nextBufferPart: len:43 partLen:9
+COTP: nextBufferPart: len:34 partLen:34
+COTP: Send COTP fragment 1 bufpos: 47
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 73)
+TPKT: message complete (size = 73)
+COTP: add to payload buffer (cur size: 0, len: 66)
+ISO_SERVER: COTP data indication (payload size = 66)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 60)
+TPKT: message complete (size = 60)
+COTP: add to payload buffer (cur size: 0, len: 53)
+ISO_SERVER: COTP data indication (payload size = 53)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:107 partLen:4
+COTP: nextBufferPart: len:103 partLen:9
+COTP: nextBufferPart: len:94 partLen:94
+COTP: Send COTP fragment 1 bufpos: 107
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 67)
+TPKT: message complete (size = 67)
+COTP: add to payload buffer (cur size: 0, len: 60)
+ISO_SERVER: COTP data indication (payload size = 60)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:91 partLen:4
+COTP: nextBufferPart: len:87 partLen:9
+COTP: nextBufferPart: len:78 partLen:78
+COTP: Send COTP fragment 1 bufpos: 91
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 77)
+TPKT: message complete (size = 77)
+COTP: add to payload buffer (cur size: 0, len: 70)
+ISO_SERVER: COTP data indication (payload size = 70)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:30 partLen:4
+COTP: nextBufferPart: len:26 partLen:9
+COTP: nextBufferPart: len:17 partLen:17
+COTP: Send COTP fragment 1 bufpos: 30
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 69)
+TPKT: message complete (size = 69)
+COTP: add to payload buffer (cur size: 0, len: 62)
+ISO_SERVER: COTP data indication (payload size = 62)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:30 partLen:4
+COTP: nextBufferPart: len:26 partLen:9
+COTP: nextBufferPart: len:17 partLen:17
+COTP: Send COTP fragment 1 bufpos: 30
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 73)
+TPKT: message complete (size = 73)
+COTP: add to payload buffer (cur size: 0, len: 66)
+ISO_SERVER: COTP data indication (payload size = 66)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:30 partLen:4
+COTP: nextBufferPart: len:26 partLen:9
+COTP: nextBufferPart: len:17 partLen:17
+COTP: Send COTP fragment 1 bufpos: 30
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 74)
+TPKT: message complete (size = 74)
+COTP: add to payload buffer (cur size: 0, len: 67)
+ISO_SERVER: COTP data indication (payload size = 67)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:30 partLen:4
+COTP: nextBufferPart: len:26 partLen:9
+COTP: nextBufferPart: len:17 partLen:17
+COTP: Send COTP fragment 1 bufpos: 30
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 60)
+TPKT: message complete (size = 60)
+COTP: add to payload buffer (cur size: 0, len: 53)
+ISO_SERVER: COTP data indication (payload size = 53)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:60 partLen:4
+COTP: nextBufferPart: len:56 partLen:9
+COTP: nextBufferPart: len:47 partLen:47
+COTP: Send COTP fragment 1 bufpos: 60
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 67)
+TPKT: message complete (size = 67)
+COTP: add to payload buffer (cur size: 0, len: 60)
+ISO_SERVER: COTP data indication (payload size = 60)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:44 partLen:4
+COTP: nextBufferPart: len:40 partLen:9
+COTP: nextBufferPart: len:31 partLen:31
+COTP: Send COTP fragment 1 bufpos: 44
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 72)
+TPKT: message complete (size = 72)
+COTP: add to payload buffer (cur size: 0, len: 65)
+ISO_SERVER: COTP data indication (payload size = 65)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:30 partLen:4
+COTP: nextBufferPart: len:26 partLen:9
+COTP: nextBufferPart: len:17 partLen:17
+COTP: Send COTP fragment 1 bufpos: 30
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 60)
+TPKT: message complete (size = 60)
+COTP: add to payload buffer (cur size: 0, len: 53)
+ISO_SERVER: COTP data indication (payload size = 53)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:975 partLen:4
+COTP: nextBufferPart: len:971 partLen:15
+COTP: nextBufferPart: len:956 partLen:956
+COTP: Send COTP fragment 4 bufpos: 253
+COTP: Send COTP fragment 3 bufpos: 506
+COTP: Send COTP fragment 2 bufpos: 759
+COTP: Send COTP fragment 1 bufpos: 975
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 76)
+TPKT: message complete (size = 76)
+COTP: add to payload buffer (cur size: 0, len: 69)
+ISO_SERVER: COTP data indication (payload size = 69)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:195 partLen:4
+COTP: nextBufferPart: len:191 partLen:12
+COTP: nextBufferPart: len:179 partLen:179
+COTP: Send COTP fragment 1 bufpos: 195
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 82)
+TPKT: message complete (size = 82)
+COTP: add to payload buffer (cur size: 0, len: 75)
+ISO_SERVER: COTP data indication (payload size = 75)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 84)
+TPKT: message complete (size = 84)
+COTP: add to payload buffer (cur size: 0, len: 77)
+ISO_SERVER: COTP data indication (payload size = 77)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 83)
+TPKT: message complete (size = 83)
+COTP: add to payload buffer (cur size: 0, len: 76)
+ISO_SERVER: COTP data indication (payload size = 76)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:30 partLen:4
+COTP: nextBufferPart: len:26 partLen:9
+COTP: nextBufferPart: len:17 partLen:17
+COTP: Send COTP fragment 1 bufpos: 30
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 79)
+TPKT: message complete (size = 79)
+COTP: add to payload buffer (cur size: 0, len: 72)
+ISO_SERVER: COTP data indication (payload size = 72)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 83)
+TPKT: message complete (size = 83)
+COTP: add to payload buffer (cur size: 0, len: 76)
+ISO_SERVER: COTP data indication (payload size = 76)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 84)
+TPKT: message complete (size = 84)
+COTP: add to payload buffer (cur size: 0, len: 77)
+ISO_SERVER: COTP data indication (payload size = 77)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 81)
+TPKT: message complete (size = 81)
+COTP: add to payload buffer (cur size: 0, len: 74)
+ISO_SERVER: COTP data indication (payload size = 74)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 83)
+TPKT: message complete (size = 83)
+COTP: add to payload buffer (cur size: 0, len: 76)
+ISO_SERVER: COTP data indication (payload size = 76)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 82)
+TPKT: message complete (size = 82)
+COTP: add to payload buffer (cur size: 0, len: 75)
+ISO_SERVER: COTP data indication (payload size = 75)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:30 partLen:4
+COTP: nextBufferPart: len:26 partLen:9
+COTP: nextBufferPart: len:17 partLen:17
+COTP: Send COTP fragment 1 bufpos: 30
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 82)
+TPKT: message complete (size = 82)
+COTP: add to payload buffer (cur size: 0, len: 75)
+ISO_SERVER: COTP data indication (payload size = 75)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 83)
+TPKT: message complete (size = 83)
+COTP: add to payload buffer (cur size: 0, len: 76)
+ISO_SERVER: COTP data indication (payload size = 76)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 76)
+TPKT: message complete (size = 76)
+COTP: add to payload buffer (cur size: 0, len: 69)
+ISO_SERVER: COTP data indication (payload size = 69)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:195 partLen:4
+COTP: nextBufferPart: len:191 partLen:12
+COTP: nextBufferPart: len:179 partLen:179
+COTP: Send COTP fragment 1 bufpos: 195
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 82)
+TPKT: message complete (size = 82)
+COTP: add to payload buffer (cur size: 0, len: 75)
+ISO_SERVER: COTP data indication (payload size = 75)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 84)
+TPKT: message complete (size = 84)
+COTP: add to payload buffer (cur size: 0, len: 77)
+ISO_SERVER: COTP data indication (payload size = 77)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 83)
+TPKT: message complete (size = 83)
+COTP: add to payload buffer (cur size: 0, len: 76)
+ISO_SERVER: COTP data indication (payload size = 76)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:30 partLen:4
+COTP: nextBufferPart: len:26 partLen:9
+COTP: nextBufferPart: len:17 partLen:17
+COTP: Send COTP fragment 1 bufpos: 30
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 79)
+TPKT: message complete (size = 79)
+COTP: add to payload buffer (cur size: 0, len: 72)
+ISO_SERVER: COTP data indication (payload size = 72)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 83)
+TPKT: message complete (size = 83)
+COTP: add to payload buffer (cur size: 0, len: 76)
+ISO_SERVER: COTP data indication (payload size = 76)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 84)
+TPKT: message complete (size = 84)
+COTP: add to payload buffer (cur size: 0, len: 77)
+ISO_SERVER: COTP data indication (payload size = 77)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 81)
+TPKT: message complete (size = 81)
+COTP: add to payload buffer (cur size: 0, len: 74)
+ISO_SERVER: COTP data indication (payload size = 74)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 83)
+TPKT: message complete (size = 83)
+COTP: add to payload buffer (cur size: 0, len: 76)
+ISO_SERVER: COTP data indication (payload size = 76)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 82)
+TPKT: message complete (size = 82)
+COTP: add to payload buffer (cur size: 0, len: 75)
+ISO_SERVER: COTP data indication (payload size = 75)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:30 partLen:4
+COTP: nextBufferPart: len:26 partLen:9
+COTP: nextBufferPart: len:17 partLen:17
+COTP: Send COTP fragment 1 bufpos: 30
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 82)
+TPKT: message complete (size = 82)
+COTP: add to payload buffer (cur size: 0, len: 75)
+ISO_SERVER: COTP data indication (payload size = 75)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 83)
+TPKT: message complete (size = 83)
+COTP: add to payload buffer (cur size: 0, len: 76)
+ISO_SERVER: COTP data indication (payload size = 76)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 76)
+TPKT: message complete (size = 76)
+COTP: add to payload buffer (cur size: 0, len: 69)
+ISO_SERVER: COTP data indication (payload size = 69)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:195 partLen:4
+COTP: nextBufferPart: len:191 partLen:12
+COTP: nextBufferPart: len:179 partLen:179
+COTP: Send COTP fragment 1 bufpos: 195
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 82)
+TPKT: message complete (size = 82)
+COTP: add to payload buffer (cur size: 0, len: 75)
+ISO_SERVER: COTP data indication (payload size = 75)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 84)
+TPKT: message complete (size = 84)
+COTP: add to payload buffer (cur size: 0, len: 77)
+ISO_SERVER: COTP data indication (payload size = 77)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 83)
+TPKT: message complete (size = 83)
+COTP: add to payload buffer (cur size: 0, len: 76)
+ISO_SERVER: COTP data indication (payload size = 76)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:30 partLen:4
+COTP: nextBufferPart: len:26 partLen:9
+COTP: nextBufferPart: len:17 partLen:17
+COTP: Send COTP fragment 1 bufpos: 30
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 79)
+TPKT: message complete (size = 79)
+COTP: add to payload buffer (cur size: 0, len: 72)
+ISO_SERVER: COTP data indication (payload size = 72)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 83)
+TPKT: message complete (size = 83)
+COTP: add to payload buffer (cur size: 0, len: 76)
+ISO_SERVER: COTP data indication (payload size = 76)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 84)
+TPKT: message complete (size = 84)
+COTP: add to payload buffer (cur size: 0, len: 77)
+ISO_SERVER: COTP data indication (payload size = 77)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 81)
+TPKT: message complete (size = 81)
+COTP: add to payload buffer (cur size: 0, len: 74)
+ISO_SERVER: COTP data indication (payload size = 74)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 83)
+TPKT: message complete (size = 83)
+COTP: add to payload buffer (cur size: 0, len: 76)
+ISO_SERVER: COTP data indication (payload size = 76)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 82)
+TPKT: message complete (size = 82)
+COTP: add to payload buffer (cur size: 0, len: 75)
+ISO_SERVER: COTP data indication (payload size = 75)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:30 partLen:4
+COTP: nextBufferPart: len:26 partLen:9
+COTP: nextBufferPart: len:17 partLen:17
+COTP: Send COTP fragment 1 bufpos: 30
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 82)
+TPKT: message complete (size = 82)
+COTP: add to payload buffer (cur size: 0, len: 75)
+ISO_SERVER: COTP data indication (payload size = 75)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 83)
+TPKT: message complete (size = 83)
+COTP: add to payload buffer (cur size: 0, len: 76)
+ISO_SERVER: COTP data indication (payload size = 76)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 79)
+TPKT: message complete (size = 79)
+COTP: add to payload buffer (cur size: 0, len: 72)
+ISO_SERVER: COTP data indication (payload size = 72)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:195 partLen:4
+COTP: nextBufferPart: len:191 partLen:12
+COTP: nextBufferPart: len:179 partLen:179
+COTP: Send COTP fragment 1 bufpos: 195
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 85)
+TPKT: message complete (size = 85)
+COTP: add to payload buffer (cur size: 0, len: 78)
+ISO_SERVER: COTP data indication (payload size = 78)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 87)
+TPKT: message complete (size = 87)
+COTP: add to payload buffer (cur size: 0, len: 80)
+ISO_SERVER: COTP data indication (payload size = 80)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 86)
+TPKT: message complete (size = 86)
+COTP: add to payload buffer (cur size: 0, len: 79)
+ISO_SERVER: COTP data indication (payload size = 79)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:30 partLen:4
+COTP: nextBufferPart: len:26 partLen:9
+COTP: nextBufferPart: len:17 partLen:17
+COTP: Send COTP fragment 1 bufpos: 30
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 82)
+TPKT: message complete (size = 82)
+COTP: add to payload buffer (cur size: 0, len: 75)
+ISO_SERVER: COTP data indication (payload size = 75)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 86)
+TPKT: message complete (size = 86)
+COTP: add to payload buffer (cur size: 0, len: 79)
+ISO_SERVER: COTP data indication (payload size = 79)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 87)
+TPKT: message complete (size = 87)
+COTP: add to payload buffer (cur size: 0, len: 80)
+ISO_SERVER: COTP data indication (payload size = 80)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 84)
+TPKT: message complete (size = 84)
+COTP: add to payload buffer (cur size: 0, len: 77)
+ISO_SERVER: COTP data indication (payload size = 77)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 86)
+TPKT: message complete (size = 86)
+COTP: add to payload buffer (cur size: 0, len: 79)
+ISO_SERVER: COTP data indication (payload size = 79)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 85)
+TPKT: message complete (size = 85)
+COTP: add to payload buffer (cur size: 0, len: 78)
+ISO_SERVER: COTP data indication (payload size = 78)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:30 partLen:4
+COTP: nextBufferPart: len:26 partLen:9
+COTP: nextBufferPart: len:17 partLen:17
+COTP: Send COTP fragment 1 bufpos: 30
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 85)
+TPKT: message complete (size = 85)
+COTP: add to payload buffer (cur size: 0, len: 78)
+ISO_SERVER: COTP data indication (payload size = 78)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 86)
+TPKT: message complete (size = 86)
+COTP: add to payload buffer (cur size: 0, len: 79)
+ISO_SERVER: COTP data indication (payload size = 79)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 72)
+TPKT: message complete (size = 72)
+COTP: add to payload buffer (cur size: 0, len: 65)
+ISO_SERVER: COTP data indication (payload size = 65)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:195 partLen:4
+COTP: nextBufferPart: len:191 partLen:12
+COTP: nextBufferPart: len:179 partLen:179
+COTP: Send COTP fragment 1 bufpos: 195
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 78)
+TPKT: message complete (size = 78)
+COTP: add to payload buffer (cur size: 0, len: 71)
+ISO_SERVER: COTP data indication (payload size = 71)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 80)
+TPKT: message complete (size = 80)
+COTP: add to payload buffer (cur size: 0, len: 73)
+ISO_SERVER: COTP data indication (payload size = 73)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 79)
+TPKT: message complete (size = 79)
+COTP: add to payload buffer (cur size: 0, len: 72)
+ISO_SERVER: COTP data indication (payload size = 72)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:30 partLen:4
+COTP: nextBufferPart: len:26 partLen:9
+COTP: nextBufferPart: len:17 partLen:17
+COTP: Send COTP fragment 1 bufpos: 30
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 75)
+TPKT: message complete (size = 75)
+COTP: add to payload buffer (cur size: 0, len: 68)
+ISO_SERVER: COTP data indication (payload size = 68)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 79)
+TPKT: message complete (size = 79)
+COTP: add to payload buffer (cur size: 0, len: 72)
+ISO_SERVER: COTP data indication (payload size = 72)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 80)
+TPKT: message complete (size = 80)
+COTP: add to payload buffer (cur size: 0, len: 73)
+ISO_SERVER: COTP data indication (payload size = 73)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 77)
+TPKT: message complete (size = 77)
+COTP: add to payload buffer (cur size: 0, len: 70)
+ISO_SERVER: COTP data indication (payload size = 70)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 79)
+TPKT: message complete (size = 79)
+COTP: add to payload buffer (cur size: 0, len: 72)
+ISO_SERVER: COTP data indication (payload size = 72)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 78)
+TPKT: message complete (size = 78)
+COTP: add to payload buffer (cur size: 0, len: 71)
+ISO_SERVER: COTP data indication (payload size = 71)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:30 partLen:4
+COTP: nextBufferPart: len:26 partLen:9
+COTP: nextBufferPart: len:17 partLen:17
+COTP: Send COTP fragment 1 bufpos: 30
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 78)
+TPKT: message complete (size = 78)
+COTP: add to payload buffer (cur size: 0, len: 71)
+ISO_SERVER: COTP data indication (payload size = 71)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 79)
+TPKT: message complete (size = 79)
+COTP: add to payload buffer (cur size: 0, len: 72)
+ISO_SERVER: COTP data indication (payload size = 72)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 60)
+TPKT: message complete (size = 60)
+COTP: add to payload buffer (cur size: 0, len: 53)
+ISO_SERVER: COTP data indication (payload size = 53)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:179 partLen:4
+COTP: nextBufferPart: len:175 partLen:12
+COTP: nextBufferPart: len:163 partLen:163
+COTP: Send COTP fragment 1 bufpos: 179
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 64)
+TPKT: message complete (size = 64)
+COTP: add to payload buffer (cur size: 0, len: 57)
+ISO_SERVER: COTP data indication (payload size = 57)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:63 partLen:4
+COTP: nextBufferPart: len:59 partLen:9
+COTP: nextBufferPart: len:50 partLen:50
+COTP: Send COTP fragment 1 bufpos: 63
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 66)
+TPKT: message complete (size = 66)
+COTP: add to payload buffer (cur size: 0, len: 59)
+ISO_SERVER: COTP data indication (payload size = 59)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 70)
+TPKT: message complete (size = 70)
+COTP: add to payload buffer (cur size: 0, len: 63)
+ISO_SERVER: COTP data indication (payload size = 63)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 66)
+TPKT: message complete (size = 66)
+COTP: add to payload buffer (cur size: 0, len: 59)
+ISO_SERVER: COTP data indication (payload size = 59)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 67)
+TPKT: message complete (size = 67)
+COTP: add to payload buffer (cur size: 0, len: 60)
+ISO_SERVER: COTP data indication (payload size = 60)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:63 partLen:4
+COTP: nextBufferPart: len:59 partLen:9
+COTP: nextBufferPart: len:50 partLen:50
+COTP: Send COTP fragment 1 bufpos: 63
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 69)
+TPKT: message complete (size = 69)
+COTP: add to payload buffer (cur size: 0, len: 62)
+ISO_SERVER: COTP data indication (payload size = 62)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 73)
+TPKT: message complete (size = 73)
+COTP: add to payload buffer (cur size: 0, len: 66)
+ISO_SERVER: COTP data indication (payload size = 66)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 69)
+TPKT: message complete (size = 69)
+COTP: add to payload buffer (cur size: 0, len: 62)
+ISO_SERVER: COTP data indication (payload size = 62)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 64)
+TPKT: message complete (size = 64)
+COTP: add to payload buffer (cur size: 0, len: 57)
+ISO_SERVER: COTP data indication (payload size = 57)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:63 partLen:4
+COTP: nextBufferPart: len:59 partLen:9
+COTP: nextBufferPart: len:50 partLen:50
+COTP: Send COTP fragment 1 bufpos: 63
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 66)
+TPKT: message complete (size = 66)
+COTP: add to payload buffer (cur size: 0, len: 59)
+ISO_SERVER: COTP data indication (payload size = 59)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 70)
+TPKT: message complete (size = 70)
+COTP: add to payload buffer (cur size: 0, len: 63)
+ISO_SERVER: COTP data indication (payload size = 63)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 66)
+TPKT: message complete (size = 66)
+COTP: add to payload buffer (cur size: 0, len: 59)
+ISO_SERVER: COTP data indication (payload size = 59)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 58)
+TPKT: message complete (size = 58)
+COTP: add to payload buffer (cur size: 0, len: 51)
+ISO_SERVER: COTP data indication (payload size = 51)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:193 partLen:4
+COTP: nextBufferPart: len:189 partLen:12
+COTP: nextBufferPart: len:177 partLen:177
+COTP: Send COTP fragment 1 bufpos: 193
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 61)
+TPKT: message complete (size = 61)
+COTP: add to payload buffer (cur size: 0, len: 54)
+ISO_SERVER: COTP data indication (payload size = 54)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:62 partLen:4
+COTP: nextBufferPart: len:58 partLen:9
+COTP: nextBufferPart: len:49 partLen:49
+COTP: Send COTP fragment 1 bufpos: 62
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 68)
+TPKT: message complete (size = 68)
+COTP: add to payload buffer (cur size: 0, len: 61)
+ISO_SERVER: COTP data indication (payload size = 61)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:46 partLen:4
+COTP: nextBufferPart: len:42 partLen:9
+COTP: nextBufferPart: len:33 partLen:33
+COTP: Send COTP fragment 1 bufpos: 46
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 75)
+TPKT: message complete (size = 75)
+COTP: add to payload buffer (cur size: 0, len: 68)
+ISO_SERVER: COTP data indication (payload size = 68)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:30 partLen:4
+COTP: nextBufferPart: len:26 partLen:9
+COTP: nextBufferPart: len:17 partLen:17
+COTP: Send COTP fragment 1 bufpos: 30
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 61)
+TPKT: message complete (size = 61)
+COTP: add to payload buffer (cur size: 0, len: 54)
+ISO_SERVER: COTP data indication (payload size = 54)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:129 partLen:4
+COTP: nextBufferPart: len:125 partLen:9
+COTP: nextBufferPart: len:116 partLen:116
+COTP: Send COTP fragment 1 bufpos: 129
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 71)
+TPKT: message complete (size = 71)
+COTP: add to payload buffer (cur size: 0, len: 64)
+ISO_SERVER: COTP data indication (payload size = 64)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:63 partLen:4
+COTP: nextBufferPart: len:59 partLen:9
+COTP: nextBufferPart: len:50 partLen:50
+COTP: Send COTP fragment 1 bufpos: 63
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 73)
+TPKT: message complete (size = 73)
+COTP: add to payload buffer (cur size: 0, len: 66)
+ISO_SERVER: COTP data indication (payload size = 66)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 77)
+TPKT: message complete (size = 77)
+COTP: add to payload buffer (cur size: 0, len: 70)
+ISO_SERVER: COTP data indication (payload size = 70)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 73)
+TPKT: message complete (size = 73)
+COTP: add to payload buffer (cur size: 0, len: 66)
+ISO_SERVER: COTP data indication (payload size = 66)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 67)
+TPKT: message complete (size = 67)
+COTP: add to payload buffer (cur size: 0, len: 60)
+ISO_SERVER: COTP data indication (payload size = 60)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:62 partLen:4
+COTP: nextBufferPart: len:58 partLen:9
+COTP: nextBufferPart: len:49 partLen:49
+COTP: Send COTP fragment 1 bufpos: 62
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 69)
+TPKT: message complete (size = 69)
+COTP: add to payload buffer (cur size: 0, len: 62)
+ISO_SERVER: COTP data indication (payload size = 62)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:29 partLen:4
+COTP: nextBufferPart: len:25 partLen:9
+COTP: nextBufferPart: len:16 partLen:16
+COTP: Send COTP fragment 1 bufpos: 29
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 73)
+TPKT: message complete (size = 73)
+COTP: add to payload buffer (cur size: 0, len: 66)
+ISO_SERVER: COTP data indication (payload size = 66)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 69)
+TPKT: message complete (size = 69)
+COTP: add to payload buffer (cur size: 0, len: 62)
+ISO_SERVER: COTP data indication (payload size = 62)
+ISO_SERVER: iso_connection: session data indication
+ISO_SERVER: iso_connection: mms message
+COTP: nextBufferPart: len:28 partLen:4
+COTP: nextBufferPart: len:24 partLen:9
+COTP: nextBufferPart: len:15 partLen:15
+COTP: Send COTP fragment 1 bufpos: 28
+COTP: message transmission finished (fragments=0, return=0)
+TPKT: read 4 bytes from socket
+TPKT: header complete (msg size = 22)
+TPKT: message complete (size = 22)
+COTP: add to payload buffer (cur size: 0, len: 15)
+ISO_SERVER: COTP data indication (payload size = 15)
+SESSION: recvd FINISH SPDU
+SESSION: PGI - user data
+ISO_SERVER: iso_connection: session finish indication
+ISO_SERVER: iso_connection: presentation ok
+COTP: nextBufferPart: len:15 partLen:4
+COTP: nextBufferPart: len:11 partLen:9
+COTP: nextBufferPart: len:2 partLen:2
+COTP: Send COTP fragment 1 bufpos: 15
+COTP: message transmission finished (fragments=0, return=0)
+ISO_SERVER: finalizeIsoConnection (0000017913CD7270)--> close transport connection
+ISO_SERVER: connection 0000017913CD7270 closed
+IsoServer: decrease connection counter to 0!
+ISO_SERVER: removed connection (0000017913CD7270) index:0
+ISO_SERVER: IsoServer_stopListeningThreadless finished!
+PEER STOPPED

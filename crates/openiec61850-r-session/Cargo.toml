@@ -1,0 +1,50 @@
+[package]
+name = "openiec61850-r-session"
+version = "0.0.1"
+description = "Caller-memory routed GOOSE/SV session framing and protected datagrams"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[features]
+default = []
+rustcrypto-hmac = ["dep:hmac", "dep:sha2"]
+rustcrypto = ["dep:aes-gcm", "rustcrypto-hmac", "dep:sha3", "dep:subtle"]
+group-key-tls = ["host-group-keys", "dep:rustls"]
+host-group-keys = ["rustcrypto", "sqlite-epochs", "dep:getrandom", "dep:zeroize"]
+sqlite-epochs = ["dep:rusqlite"]
+gdoi-ca = ["gdoi-pull", "dep:webpki", "dep:pki-types", "dep:der"]
+gdoi-pull = ["gdoi-p256", "dep:crypto-bigint", "dep:heapless"]
+gdoi-p256 = ["dep:p256", "rustcrypto", "dep:zeroize"]
+
+[dependencies]
+webpki = { package="rustls-webpki", version="=0.103.17", default-features=false, optional=true }
+pki-types = { package="rustls-pki-types", version="=1.15.1", default-features=false, optional=true }
+der = {version="=0.7.10", default-features=false, optional=true}
+heapless = { version = "=0.9.4", optional = true }
+crypto-bigint = { version = "=0.7.11", default-features = false, optional = true }
+zeroize = { version = "=1.9.0", default-features = false, optional = true }
+openiec61850-platform = { path = "../openiec61850-platform", version = "=0.0.1", default-features = false }
+aes-gcm = { version = "=0.10.3", default-features = false, features = ["aes"], optional = true }
+hmac = { version = "=0.12.1", default-features = false, optional = true }
+sha2 = { version = "=0.10.9", default-features = false, optional = true }
+subtle = { version = "=2.6.1", default-features = false, optional = true }
+sha3 = { version = "=0.10.8", default-features = false, optional = true }
+p256 = { version = "=0.14.0", default-features = false, features = ["ecdsa"], optional = true }
+
+[target.'cfg(any(windows, unix))'.dependencies]
+rustls = { version = "=0.23.47", default-features = false, features = ["ring", "std"], optional = true }
+getrandom = { version = "=0.2.17", optional = true }
+rusqlite = { version = "=0.41.1", default-features = false, features = ["bundled", "fallible_uint"], optional = true }
+
+[dev-dependencies]
+openiec61850-scl = { path = "../openiec61850-scl", version = "=0.0.1", default-features = false }
+socket2 = "=0.6.5"
+rcgen = "=0.14.8"
+openiec61850-ethernet = { path = "../openiec61850-ethernet", version = "=0.0.1", default-features = false }
+openiec61850-platform = { path = "../openiec61850-platform", version = "=0.0.1", features = ["std", "embedded-ip"] }
+
+[lints]
+workspace = true

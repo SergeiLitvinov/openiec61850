@@ -1,0 +1,6 @@
+IDENTIFY open-libiec61850 / scl-loopback-demo
+DEVICE DemoIEDLD0
+NODE LLN0
+READ LLN0$CF$Cfg$setVal = false
+WRITE + READ = true
+CLIENT COMPLETE: Identify, discovery, Read/Write/Read, release, TCP EOF

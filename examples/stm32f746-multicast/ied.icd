@@ -1,0 +1,44 @@
+<!-- Project-authored bounded lab model, MIT OR Apache-2.0. Structural fixture,
+     not a normative CDC/conformance declaration. -->
+<SCL xmlns="http://www.iec.ch/61850/2003/SCL" version="2007" revision="A">
+<Header id="f746-lab"/>
+<IED name="F746"><AccessPoint name="A"><Server><LDevice inst="LD" ldName="F746LD">
+<LN0 lnClass="LLN0" inst="" lnType="L">
+<DataSet name="signals"><FCDA ldInst="LD" lnClass="GGIO" lnInst="1" doName="Ind" daName="stVal" fc="ST"/></DataSet>
+<ReportControl name="events" datSet="signals" confRev="1" bufTime="10" intgPd="1000" rptID="F746-signals" buffered="false" indexed="false"><TrgOps dchg="true" period="true" gi="true"/><OptFields seqNum="true" reasonCode="true"/></ReportControl>
+<ReportControl name="buffered" datSet="signals" confRev="1" bufTime="10" intgPd="1000" rptID="F746-buffered" buffered="true" indexed="false"><TrgOps dchg="true" period="true" gi="true"/><OptFields seqNum="true" timeStamp="true" dataSet="true" reasonCode="true" bufOvfl="true" entryID="true" configRef="true"/></ReportControl>
+<Log name="history"/>
+<LogControl name="logger" datSet="signals" logName="history" logEna="false" intgPd="1000"><TrgOps dchg="true" period="true"/></LogControl>
+<SettingControl numOfSGs="2" actSG="1"/>
+</LN0>
+<LN lnClass="GGIO" inst="1" lnType="G"/>
+<LN lnClass="CSWI" inst="1" lnType="C"/>
+</LDevice></Server></AccessPoint></IED>
+<DataTypeTemplates>
+<LNodeType id="L" lnClass="LLN0"><DO name="Mod" type="S"/><DO name="Setting" type="Setting"/></LNodeType>
+<LNodeType id="G" lnClass="GGIO"><DO name="Ind" type="S"/><DO name="Set" type="P"/></LNodeType>
+<DOType id="S" cdc="SPS"><DA name="stVal" bType="BOOLEAN" fc="ST"><Val>false</Val></DA></DOType>
+<DOType id="P" cdc="SPG"><DA name="setVal" bType="BOOLEAN" fc="SP"><Val>false</Val></DA></DOType>
+<DOType id="Setting" cdc="ING"><DA name="setVal" bType="INT32" fc="SG"><Val sGroup="1">11</Val><Val sGroup="2">22</Val></DA></DOType>
+<LNodeType id="C" lnClass="CSWI"><DO name="Pos" type="Control"/></LNodeType>
+<DOType id="Control" cdc="SPC">
+<DA name="stVal" bType="BOOLEAN" fc="ST"><Val>false</Val></DA>
+<DA name="ctlModel" bType="INT8" fc="CF"><Val>2</Val></DA>
+<DA name="Oper" bType="Struct" type="Operate" fc="CO"/>
+<DA name="SBO" bType="VisString129" fc="CO"/>
+<DA name="SBOw" bType="Struct" type="Operate" fc="CO"/>
+<DA name="Cancel" bType="Struct" type="Cancel" fc="CO"/>
+</DOType>
+<DAType id="Origin"><BDA name="orCat" bType="INT8"/><BDA name="orIdent" bType="Octet64"/></DAType>
+<DAType id="Operate">
+<BDA name="ctlVal" bType="BOOLEAN"/><BDA name="operTm" bType="Timestamp"/>
+<BDA name="origin" bType="Struct" type="Origin"/><BDA name="ctlNum" bType="INT8U"/>
+<BDA name="T" bType="Timestamp"/><BDA name="Test" bType="BOOLEAN"/><BDA name="Check" bType="Check"/>
+</DAType>
+<DAType id="Cancel">
+<BDA name="ctlVal" bType="BOOLEAN"/><BDA name="operTm" bType="Timestamp"/>
+<BDA name="origin" bType="Struct" type="Origin"/><BDA name="ctlNum" bType="INT8U"/>
+<BDA name="T" bType="Timestamp"/><BDA name="Test" bType="BOOLEAN"/>
+</DAType>
+</DataTypeTemplates>
+</SCL>

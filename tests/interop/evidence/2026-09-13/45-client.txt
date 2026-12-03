@@ -1,0 +1,99 @@
+TYPE simpleIOGenericIO / GGIO1$ST$SPCSO1: VariableAttributes {
+    deletable: false,
+    description: Structure(
+        [
+            TypeComponent {
+                name: Some(
+                    [
+                        111,
+                        114,
+                        105,
+                        103,
+                        105,
+                        110,
+                    ],
+                ),
+                description: Structure(
+                    [
+                        TypeComponent {
+                            name: Some(
+                                [
+                                    111,
+                                    114,
+                                    67,
+                                    97,
+                                    116,
+                                ],
+                            ),
+                            description: Integer(
+                                8,
+                            ),
+                        },
+                        TypeComponent {
+                            name: Some(
+                                [
+                                    111,
+                                    114,
+                                    73,
+                                    100,
+                                    101,
+                                    110,
+                                    116,
+                                ],
+                            ),
+                            description: OctetString(
+                                -64,
+                            ),
+                        },
+                    ],
+                ),
+            },
+            TypeComponent {
+                name: Some(
+                    [
+                        99,
+                        116,
+                        108,
+                        78,
+                        117,
+                        109,
+                    ],
+                ),
+                description: Unsigned(
+                    8,
+                ),
+            },
+            TypeComponent {
+                name: Some(
+                    [
+                        115,
+                        116,
+                        86,
+                        97,
+                        108,
+                    ],
+                ),
+                description: Boolean,
+            },
+            TypeComponent {
+                name: Some(
+                    [
+                        113,
+                    ],
+                ),
+                description: BitString(
+                    -13,
+                ),
+            },
+            TypeComponent {
+                name: Some(
+                    [
+                        116,
+                    ],
+                ),
+                description: UtcTime,
+            },
+        ],
+    ),
+}
+TYPE QUERY COMPLETE: release, TCP EOF

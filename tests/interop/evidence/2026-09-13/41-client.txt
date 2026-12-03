@@ -1,0 +1,2 @@
+IDENTIFY libiec61850.com / LIBIEC61850
+ABORT COMPLETE: output drained and peer EOF; no ACSE acknowledgement

@@ -1,0 +1,678 @@
+   Compiling openiec61850-mms v0.0.1 (C:\project\open-libiec61850\crates\openiec61850-mms)
+   Compiling openiec61850-server v0.0.1 (C:\project\open-libiec61850\crates\openiec61850-server)
+   Compiling openiec61850-ffi v0.0.1 (C:\project\open-libiec61850\crates\openiec61850-ffi)
+   Compiling openiec61850-security v0.0.1 (C:\project\open-libiec61850\crates\openiec61850-security)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.38s
+     Running unittests src\lib.rs (target\debug\deps\openiec61850_acse-8618dd1280e00268.exe)
+
+running 18 tests
+test directory::tests::round_trips_name_and_preserves_open_attribute_value ... ok
+test tests::rejects_mixed_identity_forms_atomically ... ok
+test directory::tests::enforces_rdn_and_attribute_value_limits ... ok
+test connection::tests::establishes_and_releases_association ... ok
+test tests::round_trips_bounded_application_context_negotiation ... ok
+test tests::rejects_invalid_diagnostic_atomically ... ok
+test tests::rejects_mismatched_other_authentication_mechanism_atomically ... ok
+test directory::tests::accepts_empty_root_name_but_rejects_empty_rdn ... ok
+test tests::round_trips_aarq_with_mms_initiate_request ... ok
+test tests::round_trips_abort ... ok
+test tests::round_trips_accepted_aare ... ok
+test tests::round_trips_form1_directory_identity ... ok
+test directory::tests::rejects_attribute_with_more_than_one_open_value ... ok
+test connection::tests::rejected_context_mismatch_preserves_state ... ok
+test tests::round_trips_form2_identities_and_authentication ... ok
+test tests::round_trips_release_request_and_response ... ok
+test tests::round_trips_remaining_authentication_choices ... ok
+test runner::tests::establishes_association_and_transfers_mms_on_distinct_context ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\deps\openiec61850_ber-6c3f979db74b7ab8.exe)
+
+running 20 tests
+test tests::bounded_decoder_enforces_structure_and_limits ... ok
+test tests::bounded_decoder_validates_definite_children ... ok
+test tests::bounded_decoder_handles_nested_indefinite_values ... ok
+test tests::permissive_policy_preserves_safety_checks ... ok
+test tests::decodes_and_encodes_boolean_vectors ... ok
+test tests::rejects_non_minimal_tag_and_length ... ok
+test tests::rejects_truncated_value ... ok
+test tests::round_trips_object_identifier_with_multioctet_arcs ... ok
+test tests::decodes_and_encodes_bit_string_vectors ... ok
+test tests::rejects_indefinite_length_until_bounded_traversal_exists ... ok
+test tests::rejects_invalid_object_identifiers ... ok
+test tests::decodes_short_primitive_tlv_and_remainder ... ok
+test tests::rejects_overflowing_tag_number ... ok
+test tests::permissive_policy_accepts_non_minimal_definite_framing ... ok
+test tests::round_trips_enumerated_contents_and_octet_string_tlv ... ok
+test tests::round_trips_high_tag_number_and_long_length ... ok
+test tests::round_trips_signed_integers ... ok
+test tests::stream_retains_truncated_tail_and_fuses_after_error ... ok
+test tests::streams_consecutive_values_without_copying ... ok
+test tests::validates_null_vectors ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\properties.rs (target\debug\deps\properties-30d4becfcb3d87b5.exe)
+
+running 4 tests
+test encoded_tlv_stream_round_trips_generated_values ... ok
+test lengths_round_trip_across_short_long_and_generated_values ... ok
+test signed_integers_round_trip_for_generated_bit_patterns ... ok
+test identifiers_round_trip_across_classes_and_boundaries ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src\lib.rs (target\debug\deps\openiec61850_ethernet-f5493b5fae43141f.exe)
+
+running 14 tests
+test goose::tests::subscriber_handles_rollover_and_rejects_bad_revision_atomically ... ok
+test sampled_values::tests::publisher_uses_caller_buffer_and_drift_free_rollover ... ok
+test apdu::tests::decodes_and_encodes_fixed_single_asdu_vector ... ok
+test apdu::tests::sv_round_trips_borrowed_sample_and_integrates_metadata ... ok
+test goose::tests::publisher_retransmits_with_bounded_exponential_schedule ... ok
+test goose::tests::subscriber_classifies_duplicate_order_and_timeout ... ok
+test apdu::tests::decodes_fixed_goose_default_false_vector ... ok
+test sampled_values::tests::acquisition_error_does_not_advance_publisher ... ok
+test apdu::tests::goose_round_trips_and_integrates_metadata ... ok
+test sampled_values::tests::subscriber_tracks_gap_duplicate_order_and_rollover ... ok
+test apdu::tests::rejects_count_mismatch_and_nonminimal_unsigned ... ok
+test tests::application_header_round_trips_and_rejects_length_mismatch ... ok
+test tests::rejects_truncation_reserved_vid_and_small_output ... ok
+test tests::decodes_and_encodes_tagged_goose_vector ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\deps\openiec61850_ffi-6ddadde09aecc889.exe)
+
+running 11 tests
+test ethernet::tests::rejects_reserved_vlan_and_overlap ... ok
+test ethernet::tests::reports_capacity_then_copies_payload ... ok
+test mms::tests::reports_capacity_and_rejects_invalid_or_overlapping_ranges ... ok
+test tests::reports_required_capacity_without_partial_output ... ok
+test server::tests::rejects_invalid_capabilities_and_overlapping_output ... ok
+test tests::copies_value_and_classifies_failures ... ok
+test scl::tests::returns_diagnostic_and_rejects_overlap ... ok
+test tests::rejects_invalid_and_overlapping_ranges ... ok
+test scl::tests::reports_capacity_then_copies_header_id ... ok
+test server::tests::retries_buffer_then_closes_without_callbacks ... ok
+test mms::tests::round_trips_identify_and_status_requests ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\deps\openiec61850_mms-31d72ad5a62efa36.exe)
+
+running 120 tests
+test association::tests::elapsed_initiate_deadline_restores_idle_state ... ok
+test client_services::tests::executes_identify_and_rejects_late_response ... ok
+test association::tests::negotiates_and_tracks_deadlines_and_cancellation ... ok
+test confirmed::tests::cancels_and_expires_invocations_deterministically ... ok
+test client_services::tests::executes_status_and_name_list_page ... ok
+test confirmed::tests::identify_request_matches_expected_wire_vector ... ok
+test confirmed::tests::round_trips_identify_response ... ok
+test connection::tests::admitted_connection_releases_handshake_and_lifetime_quotas ... ok
+test confirmed::tests::tracks_outstanding_invocations ... ok
+test connection::tests::client::abort::abort_drains_fragmented_output_without_dispatching_late_input_and_is_terminal ... ok
+test connection::tests::client::conclude::conclude_does_not_reset_deadline_before_acse_release ... ok
+test connection::tests::client::conclude::busy_conclude_preserves_pending_request_and_invoke_id ... ok
+test connection::tests::client::conclude::conclude_release_eof_blocks_services_and_drops_once ... ok
+test connection::tests::client::abort::disconnect_owns_establishment_release_and_abort_cleanup ... ok
+test connection::tests::client::conclude::release_refusal_after_conclude_cannot_recover_ready_state ... ok
+test connection::tests::client::abort::busy_abort_preserves_request_but_disconnect_abandons_it_without_further_io ... ok
+test connection::tests::client::abort::abort_waits_for_transport_close_records_and_cannot_extend_its_deadline ... ok
+test connection::tests::client::conclude::refused_conclude_restores_connection_and_monotonic_invoke_ids_without_replay ... ok
+test connection::tests::client::conclude::duplicate_or_unsolicited_conclude_refusal_cannot_complete_a_confirmed_request ... ok
+test connection::tests::client::abort::abort_timeout_cancellation_and_shutdown_error_drop_transport_without_retry ... ok
+test connection::tests::client::discovery::cancellation_stops_without_replaying_pending_request ... ok
+test connection::tests::client::conclude_reports::report_stream_cannot_extend_conclude_deadline_or_mask_cancellation ... ok
+test connection::tests::client::discovery::empty_model_completes_at_exact_page_budget ... ok
+test connection::tests::client::conclude::conclude_deadline_cancellation_and_eof_are_terminal ... ok
+test connection::tests::client::delivered_write_timeout_or_cancellation_never_replays ... ok
+test connection::tests::client::discovery::invalid_limits_and_busy_client_are_rejected_without_stealing_operations ... ok
+test connection::tests::client::conclude_reports::in_flight_reports_precede_conclude_outcome_and_preserve_owned_values ... ok
+test connection::tests::client::discovery::interleaved_report_keeps_scan_pending_and_owned_report_survives_completion ... ok
+test connection::tests::client::reports::fixed_vector_and_atomic_count_validation ... ok
+test connection::tests::client::discovery::malformed_metadata_fails_closed_without_partial_snapshot ... ok
+test connection::tests::client::discovery::negative_after_partial_scan_publishes_nothing_and_allows_next_request ... ok
+test connection::tests::client::services::malformed_type_reply_fails_owned_connection ... ok
+test connection::tests::client::discovery::cycles_and_duplicates_in_both_directory_kinds_stop_without_extra_requests ... ok
+test connection::tests::client::reports::unsolicited_reports_do_not_steal_pending_invocations_or_deadlines ... ok
+test connection::tests::client::negative::negative_requests_complete_and_connection_is_reusable ... ok
+test connection::tests::client::discovery::array_counts_are_not_expanded_and_type_budget_is_global ... ok
+test connection::tests::close::invalid_connect_proposal_drops_stream_without_io ... ok
+test connection::tests::client::services::owned_variable_types_correlate_and_survive_next_service ... ok
+test connection::tests::client::discovery::timeout_and_drop_disconnect_only_when_a_discovery_request_is_pending ... ok
+test connection::tests::client::sequential_identify_read_write_refusal_and_close ... ok
+test connection::tests::close::connect_rejection_eof_malformed_input_and_stops_drop_transport ... ok
+test connection::tests::client::discovery::paged_domains_and_variables_resolve_structures_and_survive_release ... ok
+test connection::tests::close::connect_driver_hands_off_negotiated_connection_for_read_and_close ... ok
+test connection::tests::listener_configures_exactly_one_runner_per_accepted_stream ... ok
+test connection::tests::close::fragmented_release_waits_for_eof_and_drops_once ... ok
+test connection::tests::client::conclude_reports::conclude_reports_require_opt_in_bounds_and_must_precede_positive_response ... ok
+test connection::tests::pump_is_non_blocking_and_observes_cancellation ... ok
+test connection::tests::client::services::discovery_data_set_and_file_results_survive_later_requests ... ok
+test connection::tests::shutdown_waits_for_queued_protocol_bytes ... ok
+test data::tests::boolean_accepts_ber_nonzero_octets_and_rejects_invalid_lengths ... ok
+test connection::tests::client::reports::report_limits_opt_in_and_malformed_data_fail_closed ... ok
+test data::tests::enforces_nesting_limit_atomically ... ok
+test data::tests::rejects_invalid_times ... ok
+test data::tests::round_trips_nested_data ... ok
+test data_reference::tests::accepts_only_explicit_data_constraints ... ok
+test connection::tests::client::conclude::malformed_negative_and_colliding_conclude_never_fall_back_to_release ... ok
+test data_reference::tests::checks_exact_output_limits_before_allocation ... ok
+test connection::tests::close::refusal_recovers_a_usable_connection_then_closes ... ok
+test connection::tests::close::stalled_release_deadline_cannot_be_extended_and_cancel_drops_in_flight ... ok
+test data_reference::tests::maps_nested_path_into_real_read_codec ... ok
+test data_reference::tests::rejects_ambiguous_paths_and_array_selectors ... ok
+test error_pdu::conclude::tests::conclude_error_enforces_bounds_and_owns_optional_details ... ok
+test error_pdu::conclude::tests::conclude_error_matches_normative_fixed_vector_without_invoke_id ... ok
+test error_pdu::conclude::tests::conclude_error_rejects_malformed_duplicate_reordered_and_trailing_fields ... ok
+test error_pdu::conclude::tests::primitive_tag_requires_explicit_encoding_and_is_never_accepted_by_strict_decoder ... ok
+test error_pdu::tests::cancel_pdus_match_wire_vectors ... ok
+test connection::tests::client::negative::unrelated_malformed_late_and_duplicate_negatives_fail_closed ... ok
+test connection::tests::close::deadline_cancellation_eof_and_shutdown_failure_are_terminal ... ok
+test error_pdu::tests::rejects_invalid_choice_and_preserves_output ... ok
+test error_pdu::tests::round_trips_confirmed_and_cancel_errors ... ok
+test error_pdu::tests::round_trips_reject_with_and_without_invoke_id ... ok
+test connection::tests::client::wrong_id_service_count_and_duplicate_are_terminal ... ok
+test file_service::tests::encodes_management_and_obtain_file_requests_atomically ... ok
+test file_service::tests::enforces_read_and_directory_limits ... ok
+test file_service::tests::round_trips_directory_page ... ok
+test file_service::tests::round_trips_open_read_and_close_responses ... ok
+test replay::tests::rejects_truncation_limits_and_non_monotonic_records_atomically ... ok
+test connection::tests::client::discovery::all_whole_scan_budgets_are_enforced_and_release_remains_possible ... ok
+test error_pdu::tests::negative_pdu_implicit_tags_match_fixed_vectors ... ok
+test replay::tests::replay_mismatch_is_atomic ... ok
+test replay::tests::round_trips_zero_copy_transcript ... ok
+test runner::tests::reconnect_policy_never_replays_state_changes ... ok
+test server::tests::dispatches_confirmed_service_and_releases_invoke_id ... ok
+test server::tests::full_pdu_dispatch_accepts_correlated_errors_and_recovers_tracking_on_rejection ... ok
+test server::tests::handler_failure_is_atomic_and_releases_invoke_id ... ok
+test connection::tests::live_listener_rejects_exhausted_quota_and_recovers ... ok
+test server::tests::negotiates_policy_and_tracks_each_direction ... ok
+test server::tests::oversized_handler_response_is_atomic_and_releases_invoke_id ... ok
+test server::tests::policy_rejection_is_atomic ... ok
+test services::tests::get_domain_names_request_matches_wire_vector ... ok
+test services::tests::round_trips_name_list_page ... ok
+test services::tests::round_trips_status ... ok
+test stack::tests::invalid_capability_bits_are_not_silently_replaced ... ok
+test stack::tests::defaults_construct_but_do_not_establish_endpoints ... ok
+test tests::rejects_invalid_capability_padding_atomically ... ok
+test connection::tests::loopback_discovers_reads_writes_and_releases ... ok
+test stack::tests::invalid_framing_is_returned_for_both_roles ... ok
+test tests::round_trips_initiate_request ... ok
+test tests::round_trips_initiate_response ... ok
+test variable_access::information_report::peer_tests::independent_integrity_report_preserves_identity_options_inclusion_and_values ... ok
+test variable_access::tests::define_named_variable_list_matches_provisional_wire_vector ... ok
+test variable_access::tests::named_list_attributes_peer_vector_and_ber_boolean ... ok
+test variable_access::tests::named_list_wire_tags_reject_old_local_format ... ok
+test variable_access::tests::read_request_explicit_access_and_peer_boolean_vector ... ok
+test variable_access::tests::rejects_write_count_mismatch_atomically ... ok
+test variable_access::tests::round_trips_array_index_and_range_access ... ok
+test variable_access::tests::round_trips_multi_member_named_alternate_access ... ok
+test runner::tests::configured_client_and_server ... ok
+test variable_access::tests::round_trips_named_variable_list_empty_responses_and_attribute_request ... ok
+test variable_access::tests::round_trips_named_variable_list_entry_alternate_access ... ok
+test variable_access::tests::round_trips_named_variable_list_management ... ok
+test runner::tests::low_level_client_with_configured_server ... ok
+test variable_access::tests::round_trips_read_request_and_response ... ok
+test runner::tests::configured_client_with_low_level_server ... ok
+test variable_access::tests::round_trips_write_request_and_response ... ok
+test variable_access::type_description::tests::fixed_vectors_and_ber_boolean ... ok
+test variable_access::type_description::tests::primitive_widths_signed_sizes_and_unsupported_fields ... ok
+test variable_access::type_description::tests::recursive_types_and_resource_limits_are_atomic ... ok
+test runner::tests::negotiates_initiate_and_transfers_post_association_data ... ok
+test runner::tests::mms_profile_release_refusal_then_normal_disconnect ... ok
+
+test result: ok. 120 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src\lib.rs (target\debug\deps\openiec61850_osi-f7d6c5b43efa7ed6.exe)
+
+running 42 tests
+test handshake::tests::preserves_state_when_confirmation_is_invalid ... ok
+test session::tests::rejects_truncated_and_non_minimal_lengths ... ok
+test session::tests::iterates_nested_connect_parameter_groups ... ok
+test cotp::tests::establishes_and_reassembles_segmented_data_over_fragmented_stream ... ok
+test session::tests::round_trips_data_transfer_spdu ... ok
+test handshake::tests::rejects_repeated_handshake_transition ... ok
+test session_data::tests::reassembly_errors_are_atomic ... ok
+test session::tests::parameter_iterator_stops_after_malformed_unit ... ok
+test handshake::tests::establishes_both_sides_and_negotiates_smaller_size ... ok
+test session::tests::rejects_oversized_parameters_without_partial_output ... ok
+test cotp::tests::extended_peer_offer_is_opt_in_and_capped_by_framing ... ok
+test session::tests::round_trips_extended_parameter_length ... ok
+test session_connection::tests::rejects_oversized_selector_without_partial_output ... ok
+test session_data::tests::rejects_invalid_enclosure_parameters ... ok
+test session_data::tests::segments_and_reassembles_ssdu ... ok
+test cotp::tests::rejects_data_before_establishment_and_preserves_atomic_queue_limit ... ok
+test session_handshake::tests::establishes_both_sides_with_highest_common_version ... ok
+test session_data::tests::round_trips_enclosure_markers ... ok
+test session_connection::tests::uses_defaults_when_connect_accept_item_is_absent ... ok
+test session_connection::tests::round_trips_iec_style_connect ... ok
+test session_handshake::tests::invalid_accept_preserves_initiator_state ... ok
+test session_handshake::tests::no_common_version_preserves_responder_and_output ... ok
+test session_runner::abort::tests::fixed_vector_and_terminal_state ... ok
+test session_runner::abort::tests::rejects_malformed_unsupported_and_oversized_abort_without_state_commit ... ok
+test session_runner::tests::rejects_zero_limits_and_data_before_establishment ... ok
+test stream::tests::applies_transmit_backpressure_without_losing_bytes ... ok
+test session_runner::tests::establishes_session_and_reassembles_segmented_ssdu ... ok
+test stream::tests::reassembles_fragmented_and_preserves_coalesced_packets ... ok
+test stream::tests::reports_oversize_and_truncated_close_without_consuming_data ... ok
+test tests::decodes_last_duplicate_connection_parameter ... ok
+test tests::decodes_tpkt_and_preserves_next_frame ... ok
+test tests::rejects_invalid_cotp_data_header ... ok
+test tests::rejects_invalid_tpkt_header ... ok
+test tests::rejects_malformed_or_invalid_connection_tpdu ... ok
+test tests::rejects_oversized_connection_without_partial_output ... ok
+test tests::rejects_oversized_data_packet_without_partial_output ... ok
+test tests::rejects_oversized_tpkt_without_partial_output ... ok
+test tests::reports_declared_tpkt_size_for_streaming ... ok
+test tests::round_trips_class_zero_connection_confirm ... ok
+test tests::round_trips_class_zero_connection_request ... ok
+test tests::round_trips_cotp_data_packet ... ok
+test tests::supports_segmented_data_tpdu_flags ... ok
+
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\deps\openiec61850_platform-6125d6f1ffb2c9e9.exe)
+
+running 8 tests
+test admission::tests::validates_limits_and_establishment_is_idempotent ... ok
+test admission::tests::rejects_each_exhausted_quota_and_rolls_back_atomically ... ok
+test stream::tests::context_observes_cancellation_before_deadline ... ok
+test tcp::tests::rejects_ambiguous_empty_receive_and_zero_connect_timeout ... ok
+test tests::validates_fractional_timestamp ... ok
+test pcap_backend::tests::rejects_invalid_activation_policy_before_opening_device ... ok
+test stream::tests::operation_stops_are_standard_errors_with_stable_messages ... ok
+test tcp::tests::loopback_adapter_handles_partial_nonblocking_io_and_orderly_close ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\deps\openiec61850_presentation-26b88ee8dc1ac376.exe)
+
+running 21 tests
+test tests::rejects_accepted_context_without_transfer_syntax_atomically ... ok
+test tests::enforces_pdv_count_limit ... ok
+test connection::tests::provider_abort_terminates_both_sides ... ok
+test connection::tests::establishes_both_sides ... ok
+test tests::enforces_context_and_transfer_syntax_limits ... ok
+test tests::enforces_pdu_size_limit_before_decoding ... ok
+test tests::rejects_context_without_transfer_syntax_atomically ... ok
+test tests::rejects_duplicate_context_identifiers_atomically ... ok
+test tests::rejects_empty_selector_atomically ... ok
+test tests::rejects_invalid_bit_padding_atomically ... ok
+test tests::rejects_invalid_event_identifier_atomically ... ok
+test runner::tests::negotiates_context_and_transfers_acse_payload_over_fragmented_stack ... ok
+test tests::rejects_non_normal_mode ... ok
+test connection::tests::rejects_unoffered_transfer_syntax_without_advancing ... ok
+test tests::round_trips_multiple_presentation_data_values ... ok
+test tests::round_trips_accept_with_context_result ... ok
+test tests::round_trips_normal_mode_cp_with_mms_context ... ok
+test tests::round_trips_presentation_data_transfer ... ok
+test tests::round_trips_provider_abort ... ok
+test tests::round_trips_simply_encoded_data ... ok
+test tests::round_trips_user_abort ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\deps\openiec61850_scl-69fb17439c0b3d80.exe)
+
+running 40 tests
+test generator::tests::enforces_atomic_output_limit ... ok
+test information_model::tests::validates_standard_and_corporate_instance_names ... ok
+test generator::tests::generates_deterministic_rust_and_c_sources ... ok
+test lexical::tests::octet64_decodes_binary_empty_and_xml_whitespace ... ok
+test model::tests::builds_borrowed_top_level_model ... ok
+test lexical::tests::octet64_rejects_noncanonical_padding_bits_alphabet_and_whitespace ... ok
+test model::tests::recognizes_exchange_file_extensions ... ok
+test information_model::tests::corporate_runtime_validation_is_explicitly_opt_in ... ok
+test information_model::tests::catalogs_are_unique_and_version_separated ... ok
+test namespace::tests::rejects_unknown_reserved_and_duplicate_expanded_names ... ok
+test namespace::tests::resolves_default_prefixed_and_attribute_namespaces ... ok
+test lexical::tests::octet64_enforces_decoded_boundary_without_length_based_allocation ... ok
+test namespace::tests::preserves_source_spans_during_namespace_resolution ... ok
+test namespace::tests::restores_shadowed_namespace_after_element ... ok
+test model::tests::constructs_each_explicit_document_type ... ok
+test instance_model::tests::resolves_and_validates_instance_overrides ... ok
+test runtime::tests::enforces_runtime_collection_limits ... ok
+test tests::enforces_depth_attribute_and_text_limits ... ok
+test tests::reads_scl_shape_without_copying ... ok
+test tests::permits_greater_than_inside_quoted_attribute ... ok
+test tests::rejects_doctype_mismatch_and_duplicate_attributes ... ok
+test runtime::tests::rejects_missing_ln0_and_unknown_type ... ok
+test tests::reports_exact_event_source_spans ... ok
+test runtime::tests::generates_owned_runtime_hierarchy_and_resolves_types ... ok
+test type_model::tests::enforces_array_and_member_limits ... ok
+test validation::tests::enforces_semantic_limits_and_edition_policy ... ok
+test validation::tests::rejects_duplicate_keys_and_reports_second_element_span ... ok
+test type_model::tests::rejects_unknown_and_mistyped_references ... ok
+test type_model::tests::rejects_invalid_typed_initial_values ... ok
+test validation::tests::validates_root_keys_and_connected_ap_references ... ok
+test version::tests::applies_explicit_compatibility_policy ... ok
+test validation::tests::rejects_missing_header_bad_order_and_unknown_reference ... ok
+test version::tests::applies_explicit_limits_during_fingerprinting ... ok
+test type_model::tests::resolves_complete_template_graph ... ok
+test version::tests::rejects_wrong_namespace_unknown_tuple_and_encoded_values ... ok
+test xsd::tests::exposes_exact_schema_markers ... ok
+test version::tests::recognizes_supported_fingerprints ... ok
+test xsd::tests::parses_libxml_line_diagnostics ... ok
+test instance_model::tests::rejects_unknown_paths_indices_and_values ... ok
+test xsd::tests::validates_local_normative_edition_2_2_fixture_when_available ... ok
+
+test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running unittests src\lib.rs (target\debug\deps\openiec61850_security-89903a5ff4aa4f99.exe)
+
+running 35 tests
+test certificate::tests::stale_stage_and_revocation_do_not_fall_back_silently ... ok
+test certificate::tests::stages_future_generation_and_activates_atomically ... ok
+test event::tests::aggregates_identical_events_without_spending_distinct_quota ... ok
+test event::tests::rejects_unsanitized_or_regressing_events_atomically ... ok
+test event::tests::retention_is_bounded_and_observable ... ok
+test rustls::tests::enforces_computed_handshake_deadline ... ok
+test rustls::tests::negative::capacity_rejection_preserves_session_and_caller_output ... ok
+test rustls::tests::negative::wrong_peer_name_closes_without_exposing_identity ... ok
+test rustls::tests::completes_mutual_tls_and_transfers_plaintext ... ok
+test rustls::tests::negative::untrusted_server_certificate_is_rejected ... ok
+test rustls::tests::refuses_weaker_registered_profile ... ok
+test rustls::tests::negative::missing_client_certificate_is_rejected_by_mutual_tls_server ... ok
+test rustls::tests::negative::negotiated_version_outside_policy_is_rejected ... ok
+test rustls::tests::negative::expired_and_future_certificates_are_rejected_with_fixed_wall_clock ... ok
+test rustls::tests::negative::replacing_and_removing_profiles_preserves_existing_session_generation ... ok
+test rustls::tests::negative::malformed_input_and_corrupted_records_fail_closed ... ok
+test rustls::tests::negative::both_versions_transfer_fragmented_records_and_close_with_tiny_buffers ... ok
+test rustls::tests::negative::queued_plaintext_survives_empty_output_and_small_receive_buffers ... ok
+test tls::tests::default_policy_is_bounded_mutual_authentication ... ok
+test tls::tests::insecure_mode_is_explicit_and_never_opportunistic ... ok
+test rustls::tests::negative::enabled_resumption_reuses_session_within_generation ... ok
+test rustls::tests::stream::required_stream_fragments_and_drains_close_before_tcp_eof ... ok
+test rustls::tests::stream::authentication_timeout_plaintext_and_truncation_never_fall_back ... ok
+test rustls::tests::pki::current_crl_accepts_valid_peers_and_records_checked_status ... ok
+test rustls::tests::stream::mms::mutual_tls_mms_conclude_release_and_close_notify ... ok
+test rustls::tests::stream::mms::mutual_tls_mms_fixed_model_authorization_and_release ... ok
+test rustls::tests::stream::mms::mutual_tls_mms_abort_drains_close_notify_and_waits_for_peer_eof ... ok
+test rustls::tests::stream::mms::mutual_tls_reports_in_flight_precede_conclude_and_close_notify ... ok
+test rustls::tests::stream::mms::mutual_tls_conclude_refusal_resumes_read_then_closes ... ok
+test rustls::tests::rotation::reregistered_client_revalidates_certificate_expiring_after_cached_handshake ... ok
+test rustls::tests::negative::actual_resumption_is_rejected_when_profile_incorrectly_declares_it_disabled ... ok
+test rustls::tests::pki::rejects_invalid_client_certificate_chains ... ok
+test rustls::tests::pki::revoked_peers_and_expired_or_badly_signed_crls_fail_closed ... ok
+test rustls::tests::rotation::old_resumption_state_cannot_cross_server_profile_scope ... ok
+test rustls::tests::rotation::client_registration_rejects_old_cache_but_resumes_within_new_registration ... ok
+
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running unittests examples\tls_mms.rs (target\debug\examples\tls_mms-c272b24c173721b7.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\deps\openiec61850_server-ac22833d536e333f.exe)
+
+running 104 tests
+test authorization::tests::explicit_deny_wins_over_permit_independent_of_order ... ok
+test authorization::tests::invalid_rule_does_not_change_policy ... ok
+test authorization::tests::empty_policy_and_missing_tls_deny_by_default ... ok
+test authorization::tests::authenticated_matching_principal_is_permitted ... ok
+test connection_set::tests::global_stop_preserves_connections_and_order ... ok
+test connection_set::tests::identities_never_wrap ... ok
+test connection_set::tests::authorization_resolves_only_the_selected_live_peer ... ok
+test connection_set::tests::cleanup::cancellation_and_ownership_transfer_preserve_data_sets ... ok
+test connection_set::tests::cleanup::identity_changes_fail_before_dispatch_and_clean_original_owner ... ok
+test connection_set::tests::cleanup::authorized_cleanup_uses_cached_owner_without_resolving_expired_peer ... ok
+test connection_set::tests::eof_drains_partial_output_before_removal_and_error_isolated ... ok
+test connection_set::tests::per_peer_deadline_does_not_remove_healthy_peer ... ok
+test connection_set::tests::round_robin_capacity_and_stale_identity ... ok
+test connection_set::tests::shutdown::empty_shutdown_is_immediately_stopped ... ok
+test connection_set::tests::shutdown::drain_is_irreversible_shortenable_and_bounded_per_poll ... ok
+test connection_set::tests::shutdown::failed_factory_and_admission_release_resources_without_insertion ... ok
+test connection_set::tests::cleanup::terminal_paths_clean_only_the_bound_owner_and_reclaim_capacity ... ok
+test connection_set::tests::shutdown::integrated_accept_skips_listener_when_full_or_stopping ... ok
+test connection_set::tests::shutdown::listener_would_block_does_not_construct_a_runner ... ok
+test control::tests::application_failure_consumes_sbo_selection ... ok
+test control::tests::enforces_sbo_owner_and_timeout ... ok
+test control::tests::enhanced_control_waits_for_matching_termination ... ok
+test control::tests::enhanced_sbo_and_scheduled_operation_share_termination_lifecycle ... ok
+test control::tests::executes_direct_control_and_rejects_duplicate_number ... ok
+test data_set::access_tests::selections_distinguish_members_and_failures_do_not_consume_quota ... ok
+test data_set::tests::isolates_and_cleans_up_dynamic_data_sets ... ok
+test data_set::tests::atomically_rebinds_disabled_owned_report_control ... ok
+test data_set::access_tests::member_owns_names_and_rejects_malformed_and_oversized_paths ... ok
+test fixed_model::branch_access::tests::invalid_branch_late_shape_failure_and_duplicate_labels_do_not_mutate ... ok
+test control::tests::schedules_and_polls_time_activated_control ... ok
+test fixed_model::branch_access::tests::mixed_branches_preserve_order_ranges_and_atomic_writes ... ok
+test fixed_model::branch_access::tests::nested_component_targets_can_be_disjoint_or_ancestor_overlapping ... ok
+test fixed_model::branch_access::tests::ordered_structure_has_a_fixed_local_data_vector ... ok
+test fixed_model::branch_access::tests::overlapping_indices_ranges_and_whole_values_fail_in_both_orders ... ok
+test fixed_model::tests::authorized_dispatch_denies_by_default_and_never_mutates_denied_writes ... ok
+test fixed_model::tests::data_set_tests::component_path_names_survive_request_buffer_and_select_nested_values ... ok
+test fixed_model::tests::data_set_tests::different_selections_of_one_variable_remain_distinct_list_members ... ok
+test fixed_model::tests::data_set_tests::named_branches_are_preserved_but_execution_fails_without_mutation ... ok
+test fixed_model::tests::dispatches_identity_and_discovery_from_owned_model ... ok
+test fixed_model::tests::data_set_tests::named_write_count_mismatch_is_atomic ... ok
+test fixed_model::tests::preserves_dynamic_data_set_alternate_access_in_attributes ... ok
+test fixed_model::tests::reads_and_atomically_writes_nested_selection_path ... ok
+test fixed_model::tests::dispatches_isolated_dynamic_data_set_lifecycle ... ok
+test fixed_model::tests::data_set_tests::named_index_range_and_all_elements_write_only_selected_values ... ok
+test fixed_model::tests::reads_and_writes_all_array_elements ... ok
+test fixed_model::tests::rejects_recursive_structure_shape_changes ... ok
+test fixed_model::tests::replaces_named_structure_component_shape_safely ... ok
+test fixed_model::tests::stores_non_boolean_values_without_type_changes ... ok
+test fixed_model::tests::writes_index_and_reads_range ... ok
+test fixed_model::tests::writes_and_reads_ordered_per_item_results ... ok
+test fixed_model::tests::writes_range_and_reads_index ... ok
+test fixed_model::type_attributes::tests::metadata_is_explicit_stable_and_denied_before_existence_lookup ... ok
+test fixed_model::type_attributes::tests::selected_writes_enforce_declared_width_and_preserve_metadata ... ok
+test fixed_server::tests::cancellation_preserves_ownership_and_shutdown_drops_listener_before_draining ... ok
+test fixed_server::tests::handshake_quota_rejects_before_factory_and_expiration_releases_reservation ... ok
+test fixed_server::tests::accept_flood_and_bad_peer_do_not_starve_retained_peer ... ok
+test fixed_server::tests::invalid_limits_drop_listener_without_accepting_and_identity_is_bounded ... ok
+test connection_set::tests::live::cooperative_shutdown_allows_release_and_expires_idle_peer ... ok
+test connection_set::tests::live::idle_peer_does_not_block_live_association_services_and_release ... ok
+test fixed_connection::tests::live_connection_dispatches_fixed_model_services ... ok
+test logging::tests::evicts_oldest_and_queries_bounded_interval ... ok
+test logging::tests::invalid_append_is_atomic ... ok
+test connection_set::tests::live::data_sets::experimental_branch_results_and_writes_over_tcp ... ok
+test report_control::tests::maps_attributes_to_mms_data ... ok
+test fixed_server::tests::live::std_bootstrap_validates_limits_before_binding_and_drop_releases_listener ... ok
+test report_control::tests::general_interrogation_and_purge_follow_access_rules ... ok
+test report_control::tests::enforces_single_association_ownership ... ok
+test report_control::tests::round_trips_writable_trigger_options ... ok
+test report_control::tests::writable_configuration_requires_disabled_owner ... ok
+test reporting::persistence::tests::malformed_restore_is_atomic ... ok
+test reporting::persistence::tests::round_trips_buffered_state_and_emits_immediately ... ok
+test reporting::tests::buffered_queue_survives_disable_and_signals_overflow ... ok
+test reporting::tests::disabled_unbuffered_report_tracks_value_without_queueing_event ... ok
+test fixed_server::tests::live::conclude_without_acse_release_expires_without_renewing_deadline ... ok
+test fixed_server::tests::live::release_without_peer_eof_has_a_fixed_deadline ... ok
+test reporting::tests::unbuffered_report_waits_for_buffer_time ... ok
+test reporting::tests::segments_general_interrogation_snapshot ... ok
+test fixed_server::tests::live::conclude_refusal_preserves_identity_model_quota_and_original_deadline ... ok
+test fixed_server::tests::live::authentication_rejection_releases_quota_and_next_peer_can_associate ... ok
+test scl_model::type_metadata::tests::floats::finite_lexical_edges_keep_exact_ieee_bits_and_overflow_is_rejected ... ok
+test fixed_server::tests::live::online_type_metadata_is_served_over_owned_tcp_connection ... ok
+test fixed_server::tests::live::peer_abort_cleans_dynamic_sets_and_quota_before_replacement_association ... ok
+test fixed_connection::shared_tests::two_clients_share_values_but_not_authorization_or_connection_lifetime ... ok
+test scl_model::tests::materializes_indexed_scl_array_values ... ok
+test scl_model::tests::materializes_scalar_mms_values_from_checked_instances ... ok
+test scl_model::tests::materializes_structured_attributes_and_nested_data_objects ... ok
+test service_tracking::tests::invalid_record_is_atomic ... ok
+test fixed_server::tests::live::owned_server_serves_and_authorizes_while_idle_peer_waits_then_cleans_every_owner ... ok
+test service_tracking::tests::retains_bounded_history_and_filters_association ... ok
+test setting_group::tests::confirms_and_atomically_activates_group ... ok
+test scl_model::type_metadata::tests::floats::float_metadata_values_defaults_and_nested_structure_are_declaration_driven ... ok
+test scl_model::type_metadata::tests::floats::float_writes_preserve_format_and_rejections_preserve_values ... ok
+test setting_group::tests::edit_is_private_until_confirmation_and_times_out ... ok
+test scl_model::type_metadata::tests::generated_schemas_constrain_scalar_string_and_nested_selected_writes ... ok
+test scl_model::type_metadata::tests::floats::selected_float_write_changes_only_the_selected_array_component ... ok
+test scl_model::type_metadata::tests::octets::octet64_values_metadata_defaults_and_instance_precedence ... ok
+test scl_model::type_metadata::tests::octets::octet64_scalar_and_selected_writes_enforce_capacity_atomically ... ok
+test scl_model::type_metadata::tests::octets::octet64_public_model_mutation_cannot_bypass_binary_validation ... ok
+test scl_model::type_metadata::tests::invalid_initial_values_and_excessive_type_trees_fail_before_model_publication ... ok
+test scl_model::type_metadata::tests::schemas_come_from_declarations_independently_of_initial_values ... ok
+test scl_model::type_metadata::tests::floats::publicly_mutated_nonfinite_initial_values_fail_before_publication ... ok
+test scl_model::type_metadata::tests::octets::octet64_invalid_base64_is_rejected_in_templates_and_overrides ... ok
+test fixed_model::branch_access::tests::expanded_projection_budgets_limit_values_depth_and_octets ... ok
+test connection_set::tests::live::data_sets::two_client_data_set_lifecycle_in_all_wire_scopes ... ok
+
+test result: ok. 104 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running unittests examples\mms_abort.rs (target\debug\examples\mms_abort-c36460dbbdcd0309.exe)
+
+running 5 tests
+test common::model::tests::read_bound_is_enforced_even_without_metadata ... ok
+test common::server_options::tests::defaults_and_help ... ok
+test common::server_options::tests::explicit_external_selection_preserves_path_and_edition ... ok
+test common::server_options::tests::incomplete_duplicate_and_unknown_options_are_errors ... ok
+test common::model::tests::selection_and_edition_are_not_guessed ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples\mms_browse.rs (target\debug\examples\mms_browse-681d1294b1806037.exe)
+
+running 8 tests
+test common::model::tests::read_bound_is_enforced_even_without_metadata ... ok
+test common::server_options::tests::defaults_and_help ... ok
+test common::server_options::tests::explicit_external_selection_preserves_path_and_edition ... ok
+test common::server_options::tests::incomplete_duplicate_and_unknown_options_are_errors ... ok
+test tests::validates_command_line_before_connecting ... ok
+test tests::preserves_full_names_and_passes_opaque_markers ... ok
+test tests::rejects_cycles_and_total_limits ... ok
+test common::model::tests::selection_and_edition_are_not_guessed ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples\mms_dataset.rs (target\debug\examples\mms_dataset-ea06671a740ebe63.exe)
+
+running 12 tests
+test common::model::tests::read_bound_is_enforced_even_without_metadata ... ok
+test common::server_options::tests::explicit_external_selection_preserves_path_and_edition ... ok
+test tests::rejects_bad_addresses_names_counts_and_indices ... ok
+test common::server_options::tests::incomplete_duplicate_and_unknown_options_are_errors ... ok
+test tests::malformed_scope_options_fail_before_connecting ... ok
+test common::server_options::tests::defaults_and_help ... ok
+test tests::repeated_members_reject_duplicates_incomplete_and_mixed_forms ... ok
+test tests::repeated_members_preserve_order_and_distinct_selections ... ok
+test tests::validates_scalar_index_and_full_u32_before_connecting ... ok
+test tests::scope_names_round_trip_with_positional_and_repeated_members ... ok
+test tests::member_limit_is_checked_before_connecting ... ok
+test common::model::tests::selection_and_edition_are_not_guessed ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples\mms_discover.rs (target\debug\examples\mms_discover-f5c57f1d0dcb55f7.exe)
+
+running 5 tests
+test common::model::tests::read_bound_is_enforced_even_without_metadata ... ok
+test common::server_options::tests::defaults_and_help ... ok
+test common::server_options::tests::explicit_external_selection_preserves_path_and_edition ... ok
+test common::server_options::tests::incomplete_duplicate_and_unknown_options_are_errors ... ok
+test common::model::tests::selection_and_edition_are_not_guessed ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples\mms_read.rs (target\debug\examples\mms_read-115142cb7ed4a18f.exe)
+
+running 10 tests
+test common::model::tests::read_bound_is_enforced_even_without_metadata ... ok
+test common::server_options::tests::explicit_external_selection_preserves_path_and_edition ... ok
+test common::server_options::tests::incomplete_duplicate_and_unknown_options_are_errors ... ok
+test tests::iec_reference_and_raw_names_produce_identical_requests ... ok
+test tests::accepts_explicit_non_demo_targets ... ok
+test tests::rejects_bad_addresses_names_and_argument_counts ... ok
+test common::server_options::tests::defaults_and_help ... ok
+test tests::explicit_conclude_flag_is_validated_before_connecting ... ok
+test tests::rejects_invalid_reference_or_fc_before_connecting ... ok
+test common::model::tests::selection_and_edition_are_not_guessed ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples\mms_report_close.rs (target\debug\examples\mms_report_close-50dee44c3676d5a0.exe)
+
+running 5 tests
+test common::model::tests::read_bound_is_enforced_even_without_metadata ... ok
+test common::server_options::tests::defaults_and_help ... ok
+test common::server_options::tests::explicit_external_selection_preserves_path_and_edition ... ok
+test common::server_options::tests::incomplete_duplicate_and_unknown_options_are_errors ... ok
+test common::model::tests::selection_and_edition_are_not_guessed ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples\mms_types.rs (target\debug\examples\mms_types-065df76c8c30670b.exe)
+
+running 5 tests
+test common::model::tests::read_bound_is_enforced_even_without_metadata ... ok
+test common::server_options::tests::defaults_and_help ... ok
+test common::server_options::tests::explicit_external_selection_preserves_path_and_edition ... ok
+test common::server_options::tests::incomplete_duplicate_and_unknown_options_are_errors ... ok
+test common::model::tests::selection_and_edition_are_not_guessed ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples\scl_client.rs (target\debug\examples\scl_client-cd734be4e0644bda.exe)
+
+running 5 tests
+test common::model::tests::read_bound_is_enforced_even_without_metadata ... ok
+test common::server_options::tests::defaults_and_help ... ok
+test common::server_options::tests::explicit_external_selection_preserves_path_and_edition ... ok
+test common::server_options::tests::incomplete_duplicate_and_unknown_options_are_errors ... ok
+test common::model::tests::selection_and_edition_are_not_guessed ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples\scl_conclude_compat_server.rs (target\debug\examples\scl_conclude_compat_server-43994274014a0876.exe)
+
+running 5 tests
+test common::model::tests::read_bound_is_enforced_even_without_metadata ... ok
+test common::server_options::tests::defaults_and_help ... ok
+test common::server_options::tests::explicit_external_selection_preserves_path_and_edition ... ok
+test common::server_options::tests::incomplete_duplicate_and_unknown_options_are_errors ... ok
+test common::model::tests::selection_and_edition_are_not_guessed ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples\scl_conclude_server.rs (target\debug\examples\scl_conclude_server-64cd98dac1c6e6ba.exe)
+
+running 5 tests
+test common::model::tests::read_bound_is_enforced_even_without_metadata ... ok
+test common::server_options::tests::defaults_and_help ... ok
+test common::server_options::tests::explicit_external_selection_preserves_path_and_edition ... ok
+test common::server_options::tests::incomplete_duplicate_and_unknown_options_are_errors ... ok
+test common::model::tests::selection_and_edition_are_not_guessed ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples\scl_multi_server.rs (target\debug\examples\scl_multi_server-6f5bf59236d2b840.exe)
+
+running 5 tests
+test common::model::tests::read_bound_is_enforced_even_without_metadata ... ok
+test common::server_options::tests::defaults_and_help ... ok
+test common::server_options::tests::explicit_external_selection_preserves_path_and_edition ... ok
+test common::server_options::tests::incomplete_duplicate_and_unknown_options_are_errors ... ok
+test common::model::tests::selection_and_edition_are_not_guessed ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples\scl_observer.rs (target\debug\examples\scl_observer-414309b3da732b15.exe)
+
+running 5 tests
+test common::model::tests::read_bound_is_enforced_even_without_metadata ... ok
+test common::server_options::tests::defaults_and_help ... ok
+test common::server_options::tests::explicit_external_selection_preserves_path_and_edition ... ok
+test common::server_options::tests::incomplete_duplicate_and_unknown_options_are_errors ... ok
+test common::model::tests::selection_and_edition_are_not_guessed ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples\scl_server.rs (target\debug\examples\scl_server-6bd7dba76699618f.exe)
+
+running 5 tests
+test common::model::tests::read_bound_is_enforced_even_without_metadata ... ok
+test common::server_options::tests::defaults_and_help ... ok
+test common::server_options::tests::explicit_external_selection_preserves_path_and_edition ... ok
+test common::server_options::tests::incomplete_duplicate_and_unknown_options_are_errors ... ok
+test common::model::tests::selection_and_edition_are_not_guessed ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

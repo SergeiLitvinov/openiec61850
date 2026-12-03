@@ -1,0 +1,13 @@
+<!-- Original project-authored structural fixture, MIT OR Apache-2.0; not IEC code. -->
+<SCL xmlns="http://www.iec.ch/61850/2003/SCL" version="2007" revision="A">
+<Header id="caller-producers"/>
+<IED name="I"><AccessPoint name="A"><Server><LDevice inst="D" ldName="GRID">
+<LN0 lnClass="LLN0" inst="" lnType="L">
+<DataSet name="values"><FCDA ldInst="D" lnClass="LLN0" doName="Mod" daName="stVal" fc="ST"/></DataSet>
+<ReportControl name="r" datSet="values" confRev="11" bufTime="17" intgPd="100" rptID="unbuffered" buffered="false" indexed="false"><TrgOps dchg="true" period="true" gi="true"/><OptFields seqNum="true" reasonCode="true"/></ReportControl>
+<ReportControl name="b" datSet="values" confRev="12" bufTime="19" intgPd="200" rptID="buffered" buffered="true" indexed="false"><TrgOps qchg="true" dupd="true" gi="true"/><OptFields seqNum="true" reasonCode="true" entryID="true"/></ReportControl>
+<Log name="events"/>
+<LogControl name="logger" datSet="values" logName="events" logEna="false" intgPd="100"><TrgOps dchg="true" period="true"/></LogControl>
+</LN0></LDevice></Server></AccessPoint></IED>
+<DataTypeTemplates><LNodeType id="L" lnClass="LLN0"><DO name="Mod" type="S"/></LNodeType><DOType id="S" cdc="SPS"><DA name="stVal" bType="BOOLEAN" fc="ST"><Val>true</Val></DA></DOType></DataTypeTemplates>
+</SCL>

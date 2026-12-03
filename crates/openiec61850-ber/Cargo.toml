@@ -1,0 +1,17 @@
+[package]
+name = "openiec61850-ber"
+version = "0.0.1"
+description = "Strict ASN.1 BER primitives for open-libiec61850"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[features]
+default = ["std"]
+std = ["alloc"]
+alloc = []
+
+[lints]
+workspace = true

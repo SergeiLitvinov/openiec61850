@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Authored test model. MIT OR Apache-2.0. -->
+<SCL xmlns="http://www.iec.ch/61850/2003/SCL" version="2007" revision="B" release="4">
+  <Header id="protection-signals"/>
+  <IED name="Peer"><AccessPoint name="AP1"><Server><Authentication/><LDevice inst="LD0">
+    <LN0 lnClass="LLN0" inst="" lnType="base"/>
+    <LN lnClass="RAGS" inst="1" lnType="relay">
+      <DOI name="Str"><DAI name="phsC"><Val>false</Val></DAI>
+        <DAI name="dirPhsC"><Val>reverse</Val></DAI>
+        <DAI name="t"><Val>1970-01-01T00:00:01.5Z</Val></DAI></DOI>
+    </LN>
+  </LDevice></Server></AccessPoint></IED>
+  <DataTypeTemplates>
+    <LNodeType id="base" lnClass="LLN0"><DO name="NamPlt" type="plate"/></LNodeType>
+    <LNodeType id="relay" lnClass="RAGS"><DO name="NamPlt" type="plate"/><DO name="Str" type="start"/></LNodeType>
+    <DOType id="plate" cdc="LPL"><DA name="lnNs" bType="VisString255" fc="EX"><Val>RU61850:2017/A</Val></DA></DOType>
+    <DOType id="start" cdc="ACD">
+      <DA name="general" bType="BOOLEAN" fc="ST"><Val>true</Val></DA>
+      <DA name="dirGeneral" bType="Enum" type="direction" fc="ST"><Val>forward</Val></DA>
+      <DA name="phsC" bType="BOOLEAN" fc="ST"><Val>true</Val></DA>
+      <DA name="dirPhsC" bType="Enum" type="direction" fc="ST"/>
+      <DA name="neut" bType="BOOLEAN" fc="ST"/>
+      <DA name="dirNeut" bType="Enum" type="direction" fc="ST"/>
+      <DA name="q" bType="Quality" fc="ST"><Val>0010000000011</Val></DA>
+      <DA name="t" bType="Timestamp" fc="ST"><Val>1970-01-01T00:00:00Z</Val></DA>
+    </DOType>
+    <EnumType id="direction"><EnumVal ord="-2">reverse</EnumVal><EnumVal ord="7">forward</EnumVal></EnumType>
+  </DataTypeTemplates>
+</SCL>

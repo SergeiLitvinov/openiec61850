@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project-authored synthetic model; IEC 61850-6:2009 Ed.2.0, PROVISIONAL.
+     Cfg is a demonstration object, not a complete normative LLN0 definition. -->
+<SCL xmlns="http://www.iec.ch/61850/2003/SCL" version="2007" revision="A">
+  <Header id="openiec61850-loopback-demo"/>
+  <IED name="DemoIED">
+    <AccessPoint name="AP1">
+      <Server>
+        <LDevice inst="LD0">
+          <LN0 lnClass="LLN0" inst="" lnType="DemoLLN0">
+            <DOI name="Cfg"><DAI name="setVal"><Val>false</Val></DAI></DOI>
+          </LN0>
+        </LDevice>
+      </Server>
+    </AccessPoint>
+  </IED>
+  <DataTypeTemplates>
+    <LNodeType id="DemoLLN0" lnClass="LLN0"><DO name="Cfg" type="DemoSPG"/></LNodeType>
+    <DOType id="DemoSPG" cdc="SPG">
+      <DA name="setVal" bType="BOOLEAN" fc="CF"><Val>true</Val></DA>
+    </DOType>
+  </DataTypeTemplates>
+</SCL>
+

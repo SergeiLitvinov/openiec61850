@@ -1,0 +1,3 @@
+OBSERVING false: ready for the writer
+OBSERVED true: another client changed the shared value
+OBSERVER COMPLETE: read-only observation, release, TCP EOF

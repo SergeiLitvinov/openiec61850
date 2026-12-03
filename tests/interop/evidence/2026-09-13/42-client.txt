@@ -1,0 +1,2 @@
+READ simpleIOGenericIO/GGIO1$ST$SPCSO1$stVal = Boolean(false)
+READ COMPLETE: no writes, ACSE release, TCP EOF

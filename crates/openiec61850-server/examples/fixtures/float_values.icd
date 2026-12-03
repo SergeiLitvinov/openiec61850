@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project-authored synthetic float fixture, IEC 61850-6:2009 Ed.2.0.
+     PROVISIONAL: tests scalar/array/structure mapping, not a normative LLN0/CDC. -->
+<SCL xmlns="http://www.iec.ch/61850/2003/SCL" version="2007" revision="A">
+  <Header id="float-values"/>
+  <IED name="TypesIED"><AccessPoint name="AP1"><Server>
+    <LDevice inst="LD0"><LN0 lnClass="LLN0" inst="" lnType="N">
+      <DOI name="Cfg"><DAI name="single"><Val>3.5</Val></DAI></DOI>
+    </LN0></LDevice>
+  </Server></AccessPoint></IED>
+  <DataTypeTemplates>
+    <LNodeType id="N" lnClass="LLN0"><DO name="Cfg" type="D"/></LNodeType>
+    <DOType id="D" cdc="VSD">
+      <DA name="single" bType="FLOAT32" fc="CF"><Val>1.25</Val></DA>
+      <DA name="double" bType="FLOAT64" fc="CF"><Val>-2.5</Val></DA>
+      <DA name="zero32" bType="FLOAT32" fc="CF"/>
+      <DA name="zero64" bType="FLOAT64" fc="CF"/>
+      <DA name="samples" bType="Struct" type="A" count="2" fc="CF"/>
+    </DOType>
+    <DAType id="A">
+      <BDA name="f" bType="FLOAT32"><Val>-0.0</Val></BDA>
+      <BDA name="wide" bType="FLOAT64"><Val>1.25</Val></BDA>
+    </DAType>
+  </DataTypeTemplates>
+</SCL>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project-authored interoperability fixture. -->
+<SCL xmlns="http://www.iec.ch/61850/2003/SCL" version="2007" revision="A">
+  <Header id="bit-fields"/>
+  <IED name="TestIED"><AccessPoint name="AP1"><Server><Authentication/><LDevice inst="LD0">
+    <LN0 lnClass="LLN0" inst="" lnType="ln0"/>
+  </LDevice></Server></AccessPoint></IED>
+  <DataTypeTemplates>
+    <LNodeType id="ln0" lnClass="LLN0"><DO name="Probe" type="probe"/></LNodeType>
+    <DOType id="probe" cdc="DPS">
+      <DA name="quality" fc="ST" bType="Quality"><Val>1000000010001</Val></DA>
+      <DA name="check" fc="CO" bType="Check"><Val>01</Val></DA>
+      <DA name="trigger" fc="SR" bType="TrgOps"><Val>010001</Val></DA>
+      <DA name="options" fc="SR" bType="OptFlds"><Val>1000000001</Val></DA>
+      <DA name="svOptions" fc="SR" bType="SvOptFlds"><Val>01001</Val></DA>
+    </DOType>
+  </DataTypeTemplates>
+</SCL>

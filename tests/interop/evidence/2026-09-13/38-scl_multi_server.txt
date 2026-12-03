@@ -1,0 +1,6 @@
+LISTENING 127.0.0.1:53066
+ACCEPTED ServerConnectionId(1)
+ACCEPTED ServerConnectionId(2)
+DRAINING: all expected clients admitted
+ASSOCIATED ServerConnectionId(2) unsecured
+CLOSED ServerConnectionId(2): released and drained

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Original authored instance/default navigation fixture; MIT OR Apache-2.0.
+     No copied IEC component or normative/vendor conformance claim. -->
+<SCL xmlns="http://www.iec.ch/61850/2003/SCL" xmlns:v="urn:authored:vendor" version="2007" revision="B" release="4">
+  <Header id="instance-navigation"/>
+  <IED name="Nav"><AccessPoint name="AP"><Server><LDevice inst="LD0"><LN0 lnClass="LLN0" inst="" lnType="LN">
+    <DataSet name="inputs">
+      <FCDA lnClass="LLN0" doName="Mod" daName="stVal" fc="ST"/>
+      <FCDA lnClass="LLN0" doName="Mod" daName="desc" fc="ST"/>
+      <FCDA lnClass="LLN0" doName="Mod" daName="absent" fc="ST"/>
+      <FCDA lnClass="LLN0" doName="Mod" daName="arr" fc="MX"/>
+      <FCDA lnClass="LLN0" doName="Mod" daName="arr" fc="MX" ix="1"/>
+      <FCDA lnClass="LLN0" doName="Mod" daName="arr" fc="MX" ix="1000000"/>
+      <FCDA lnClass="LLN0" doName="Mod" daName="cfg" fc="ST"/>
+      <FCDA lnClass="LLN0" doName="Mod.child" daName="mag" fc="MX"/>
+      <FCDA lnClass="LLN0" doName="Mod.child" fc="MX"/>
+      <FCDA lnClass="LLN0" doName="Mod" fc="ST"/>
+      <FCDA lnClass="LLN0" doName="Mod" daName="cfg.sample" fc="ST" ix="1"/>
+      <FCDA lnClass="LLN0" doName="Mod" fc="CO"/>
+      <FCDA lnClass="LLN0" doName="Mod" daName="unknown" fc="ST"/>
+    </DataSet>
+    <DOI name="Mod">
+      <DAI name="stVal" valKind="RO" valImport="true"><Val>true</Val><Val sGroup="2">false</Val></DAI>
+      <DAI name="arr" ix="1"><Val>11</Val><Val sGroup="2">21</Val></DAI>
+      <DAI name="arr" ix="3"><Val>33</Val></DAI>
+      <SDI name="cfg"><DAI name="enabled"><Val><![CDATA[false]]></Val></DAI><DAI name="limit"><Val>15</Val></DAI>
+        <DAI name="sample" ix="0"><Val>5</Val></DAI><DAI name="sample" ix="1"><Val>6</Val></DAI>
+      </SDI>
+      <SDI name="child" ix="0"><DAI name="mag"><Val>10</Val></DAI></SDI>
+      <SDI name="child" ix="1"><DAI name="mag"><Val>20</Val></DAI></SDI>
+      <Private type="authored"><DAI name="stVal"><Val>invalid opaque</Val></DAI></Private>
+      <v:DAI name="stVal"><Val>invalid foreign</Val></v:DAI>
+    </DOI>
+  </LN0></LDevice></Server></AccessPoint></IED>
+  <DataTypeTemplates>
+    <LNodeType id="LN" lnClass="LLN0"><DO name="Mod" type="ModType"/></LNodeType>
+    <DOType id="ModType" cdc="SPS">
+      <DA name="stVal" bType="BOOLEAN" fc="ST" valKind="Conf" valImport="false"><Val>false</Val></DA>
+      <DA name="desc" bType="VisString64" fc="ST"><Val>default &amp; literal</Val></DA>
+      <DA name="absent" bType="INT32" fc="ST"/>
+      <DA name="arr" bType="INT32" fc="MX" count="1000000"><Val>7</Val></DA>
+      <DA name="cfg" bType="Struct" type="Detail" fc="ST"/>
+      <SDO name="child" type="Child" count="2"/>
+    </DOType>
+    <DOType id="Child" cdc="MV"><DA name="mag" bType="INT32" fc="MX"/></DOType>
+    <DAType id="Detail"><BDA name="enabled" bType="BOOLEAN"><Val>true</Val></BDA><BDA name="limit" bType="INT32"/>
+      <BDA name="sample" bType="INT32" count="2"/>
+    </DAType>
+  </DataTypeTemplates>
+</SCL>

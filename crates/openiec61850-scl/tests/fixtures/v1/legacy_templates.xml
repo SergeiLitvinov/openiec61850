@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Authored unverified template fixture; MIT OR Apache-2.0. Not an IEC SCL document. -->
+<SCL version="future-legacy" revision="" release="Z&amp;1" xmlns:v="urn:vendor">
+  <IED name="I"><AccessPoint name="A"><Server><LDevice inst="D"><LN0 lnClass="LLN0" inst="" lnType="LN"><Inputs><ExtRef iedName="I" ldInst="D" lnClass="LLN0" doName="Mod.child" daName="magnitude.more.flag"/></Inputs></LN0></LDevice></Server></AccessPoint></IED>
+  <DataTypeTemplates>
+    <LNodeType id="LN" lnClass="LLN0"><DO name="Mod" type="top"/></LNodeType>
+    <DOType id="top" cdc="SPS"><DA name="stVal" bType="BOOLEAN" fc="ST"/><SDO name="child" type="child" count="2"/><DA name="measurements" bType="Struct" type="record" fc="MX"/></DOType>
+    <DOType id="child" cdc="INS"><DA name="magnitude" bType="Struct" type="record" fc="MX"/></DOType>
+    <DAType id="record"><BDA name="value" bType="FLOAT32"/><BDA name="quality" bType="Quality"/><BDA name="more" bType="Struct" type="detail" count="3"/></DAType>
+    <DAType id="detail"><BDA name="flag" bType="BOOLEAN"/><BDA name="unit" bType="Enum" type="enum"/></DAType>
+    <EnumType id="enum"><EnumVal ord="0">off</EnumVal><EnumVal ord="1">on</EnumVal></EnumType>
+  </DataTypeTemplates>
+  <Private type="opaque"><DataTypeTemplates><LNodeType id="LN" lnClass="fake"/></DataTypeTemplates><IED name="hidden"/></Private>
+  <v:wrapper><DataTypeTemplates><DOType id="hidden" cdc="fake"/></DataTypeTemplates><SCL xmlns="http://www.iec.ch/61850/2003/SCL"><DataTypeTemplates><LNodeType id="hidden" lnClass="fake"/></DataTypeTemplates></SCL></v:wrapper>
+</SCL>

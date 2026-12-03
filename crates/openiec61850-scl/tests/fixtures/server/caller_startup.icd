@@ -1,0 +1,42 @@
+<!-- Original project-authored structural fixture, MIT OR Apache-2.0; not IEC code. -->
+<SCL xmlns="http://www.iec.ch/61850/2003/SCL" version="2007" revision="A">
+<Header id="caller-startup"/>
+<IED name="I"><AccessPoint name="A"><Server><LDevice inst="D" ldName="GRID">
+<LN0 lnClass="LLN0" inst="" lnType="L">
+<DataSet name="values"><FCDA ldInst="D" lnClass="LLN0" doName="Mod" daName="stVal" fc="ST"/></DataSet>
+<ReportControl name="r" datSet="values" confRev="11" bufTime="17" intgPd="100" rptID="unbuffered" buffered="false" indexed="false"><TrgOps dchg="true" period="true" gi="true"/><OptFields seqNum="true" reasonCode="true"/></ReportControl>
+<ReportControl name="b" datSet="values" confRev="12" bufTime="19" intgPd="200" rptID="buffered" buffered="true" indexed="false"><TrgOps qchg="true" dupd="true" gi="true"/><OptFields seqNum="true" reasonCode="true" entryID="true"/></ReportControl>
+<Log name="events"/>
+<LogControl name="logger" datSet="values" logName="events" logEna="false" intgPd="100"><TrgOps dchg="true" period="true"/></LogControl>
+</LN0><LN lnClass="CSWI" inst="1" prefix="P" lnType="C"><DOI name="Pos"><DAI name="ctlModel"><Val>4</Val></DAI></DOI></LN><LN lnClass="CSWI" inst="2" prefix="P" lnType="C"><DOI name="Pos"><DAI name="ctlModel"><Val>2</Val></DAI></DOI></LN></LDevice><LDevice inst="A" ldName="A"><LN0 lnClass="LLN0" inst="" lnType="SG_L"><SettingControl numOfSGs="2" actSG="1"/></LN0></LDevice>
+<LDevice inst="B" ldName="B"><LN0 lnClass="LLN0" inst="" lnType="SG_M"><SettingControl numOfSGs="3" actSG="1"/></LN0></LDevice>
+</Server></AccessPoint></IED>
+<DataTypeTemplates><LNodeType id="L" lnClass="LLN0"><DO name="Mod" type="S"/></LNodeType><DOType id="S" cdc="SPS"><DA name="stVal" bType="BOOLEAN" fc="ST"><Val>true</Val></DA></DOType><LNodeType id="C" lnClass="CSWI"><DO name="Pos" type="P"/></LNodeType>
+
+<DOType id="P" cdc="SPC">
+<DA name="stVal" bType="BOOLEAN" fc="ST"/>
+<DA name="ctlModel" bType="INT8" fc="CF"><Val>1</Val></DA>
+<DA name="Oper" bType="Struct" type="O" fc="CO"/>
+<DA name="SBO" bType="VisString129" fc="CO"/>
+<DA name="SBOw" bType="Struct" type="O" fc="CO"/>
+<DA name="Cancel" bType="Struct" type="X" fc="CO"/>
+</DOType>
+<DAType id="R"><BDA name="orCat" bType="INT8"/><BDA name="orIdent" bType="Octet64"/></DAType>
+<DAType id="O">
+<BDA name="ctlVal" bType="BOOLEAN"/><BDA name="operTm" bType="Timestamp"/>
+<BDA name="origin" bType="Struct" type="R"/><BDA name="ctlNum" bType="INT8U"/>
+<BDA name="T" bType="Timestamp"/><BDA name="Test" bType="BOOLEAN"/><BDA name="Check" bType="Check"/>
+</DAType>
+<DAType id="X">
+<BDA name="ctlVal" bType="BOOLEAN"/><BDA name="operTm" bType="Timestamp"/>
+<BDA name="origin" bType="Struct" type="R"/><BDA name="ctlNum" bType="INT8U"/>
+<BDA name="T" bType="Timestamp"/><BDA name="Test" bType="BOOLEAN"/>
+</DAType>
+
+<LNodeType id="SG_L" lnClass="LLN0"><DO name="Setting" type="SG_S"/></LNodeType>
+<LNodeType id="SG_M" lnClass="LLN0"><DO name="Setting" type="SG_T"/><DO name="Other" type="SG_U"/></LNodeType>
+<DOType id="SG_S" cdc="ING"><DA name="setVal" bType="INT32" fc="SG"><Val sGroup="1">11</Val><Val sGroup="2">22</Val></DA></DOType>
+<DOType id="SG_T" cdc="ING"><DA name="setVal" bType="INT32" fc="SG"><Val sGroup="1">110</Val><Val sGroup="2">120</Val><Val sGroup="3">130</Val></DA></DOType>
+<DOType id="SG_U" cdc="ING"><DA name="setVal" bType="INT32" fc="SG"><Val sGroup="1">210</Val><Val sGroup="2">220</Val><Val sGroup="3">230</Val></DA></DOType>
+</DataTypeTemplates>
+</SCL>

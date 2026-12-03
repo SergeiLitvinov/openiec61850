@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project-authored value-shape fixture: IEC 61850-6:2009 Ed.2.0, PROVISIONAL.
+     Synthetic Cfg object; not a complete normative LLN0/CDC definition. -->
+<SCL xmlns="http://www.iec.ch/61850/2003/SCL" version="2007" revision="A">
+  <Header id="openiec61850-read-values"/>
+  <IED name="ReaderIED"><AccessPoint name="AP1"><Server>
+    <LDevice inst="LD1"><LN0 lnClass="LLN0" inst="" lnType="ReadLLN0"/></LDevice>
+  </Server></AccessPoint></IED>
+  <DataTypeTemplates>
+    <LNodeType id="ReadLLN0" lnClass="LLN0"><DO name="Cfg" type="ReadING"/></LNodeType>
+    <DOType id="ReadING" cdc="ING">
+      <DA name="setVal" bType="INT32" fc="CF"><Val>42</Val></DA>
+      <DA name="pair" bType="Struct" type="ReadPair" fc="CF"/>
+    </DOType>
+    <DAType id="ReadPair">
+      <BDA name="first" bType="INT32"><Val>1</Val></BDA>
+      <BDA name="second" bType="INT32"><Val>2</Val></BDA>
+    </DAType>
+  </DataTypeTemplates>
+</SCL>

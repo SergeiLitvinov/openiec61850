@@ -1,0 +1,120 @@
+[package]
+name = "openiec61850-server"
+version = "0.0.1"
+description = "Runtime-independent IEC 61850 server behavior"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+getrandom = { version = "=0.2.17", optional = true }
+sha2 = { version = "=0.10.9", default-features = false, optional = true }
+openiec61850-ethernet = { path = "../openiec61850-ethernet", version = "=0.0.1", default-features = false, features = ["alloc"] }
+openiec61850-mms = { path = "../openiec61850-mms", version = "=0.0.1", default-features = false, features = ["alloc", "scl"] }
+openiec61850-platform = { path = "../openiec61850-platform", version = "=0.0.1", default-features = false, features = ["alloc"] }
+openiec61850-scl = { path = "../openiec61850-scl", version = "=0.0.1", default-features = false }
+openiec61850-acse = { path = "../openiec61850-acse", version = "=0.0.1", default-features = false, features = ["alloc"] }
+openiec61850-ber = { path = "../openiec61850-ber", version = "=0.0.1", default-features = false, features = ["alloc"] }
+openiec61850-presentation = { path = "../openiec61850-presentation", version = "=0.0.1", default-features = false, features = ["alloc"] }
+
+[target.'cfg(any(windows, unix))'.dependencies]
+rusqlite = { version = "=0.41.1", default-features = false, features = ["bundled", "fallible_uint"], optional = true }
+
+[dev-dependencies]
+openiec61850-alloc-profile = { path = "../../tools/alloc-profile", version = "=0.0.0" }
+openiec61850-mms = { path = "../openiec61850-mms", version = "=0.0.1", default-features = false, features = ["scl"] }
+openiec61850-osi = { path = "../openiec61850-osi", version = "=0.0.1", default-features = false, features = ["alloc"] }
+
+[lints]
+workspace = true
+
+
+[features]
+default = ["std"]
+journal-epochs = ["dep:getrandom"]
+sqlite-journal-handoff = ["std", "journal-epochs", "dep:rusqlite", "dep:sha2"]
+sqlite-files = ["std", "dep:rusqlite"]
+std = ["openiec61850-ethernet/std", "openiec61850-mms/std", "openiec61850-platform/std", "openiec61850-scl/std", "openiec61850-acse/std", "openiec61850-ber/std", "openiec61850-presentation/std"]
+pcap-backend = ["std", "openiec61850-platform/pcap-backend"]
+
+[[example]]
+name = "scl_multicast_publish"
+required-features = ["pcap-backend"]
+
+[[example]]
+name = "ied_application"
+required-features = ["std"]
+
+[[example]]
+name = "ied_async"
+required-features = ["std"]
+
+[[example]]
+name = "ied_client"
+required-features = ["std"]
+
+[[example]]
+name = "mms_abort"
+required-features = ["std"]
+
+[[example]]
+name = "mms_browse"
+required-features = ["std"]
+
+[[example]]
+name = "mms_dataset"
+required-features = ["std"]
+
+[[example]]
+name = "mms_discover"
+required-features = ["std"]
+
+[[example]]
+name = "mms_read"
+required-features = ["std"]
+
+[[example]]
+name = "mms_report_close"
+required-features = ["std"]
+
+[[example]]
+name = "mms_types"
+required-features = ["std"]
+
+[[example]]
+name = "scl_client"
+required-features = ["std"]
+
+[[example]]
+name = "scl_conclude_compat_server"
+required-features = ["std"]
+
+[[example]]
+name = "scl_conclude_server"
+required-features = ["std"]
+
+[[example]]
+name = "scl_multi_server"
+required-features = ["std"]
+
+[[example]]
+name = "scl_observer"
+required-features = ["std"]
+
+[[example]]
+name = "scl_server"
+required-features = ["std"]
+
+[[example]]
+name = "static_process_codegen"
+required-features = ["std"]
+
+[[example]]
+name = "mms_dataset_errors"
+required-features = ["std"]
+
+[[example]]
+name = "caller_ied_codegen"
+required-features = ["std"]

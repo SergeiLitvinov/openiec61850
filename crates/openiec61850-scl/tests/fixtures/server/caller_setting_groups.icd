@@ -1,0 +1,12 @@
+<!-- Original project-authored structural fixture, MIT OR Apache-2.0; not IEC code. -->
+<SCL xmlns="http://www.iec.ch/61850/2003/SCL" version="2007" revision="A"><Header id="caller-setting-groups"/>
+<IED name="I"><AccessPoint name="A"><Server>
+<LDevice inst="A" ldName="A"><LN0 lnClass="LLN0" inst="" lnType="L"><SettingControl numOfSGs="2" actSG="1"/></LN0></LDevice>
+<LDevice inst="B" ldName="B"><LN0 lnClass="LLN0" inst="" lnType="M"><SettingControl numOfSGs="3" actSG="1"/></LN0></LDevice>
+</Server></AccessPoint></IED><DataTypeTemplates>
+<LNodeType id="L" lnClass="LLN0"><DO name="Setting" type="S"/></LNodeType>
+<LNodeType id="M" lnClass="LLN0"><DO name="Setting" type="T"/><DO name="Other" type="U"/></LNodeType>
+<DOType id="S" cdc="ING"><DA name="setVal" bType="INT32" fc="SG"><Val sGroup="1">11</Val><Val sGroup="2">22</Val></DA></DOType>
+<DOType id="T" cdc="ING"><DA name="setVal" bType="INT32" fc="SG"><Val sGroup="1">110</Val><Val sGroup="2">120</Val><Val sGroup="3">130</Val></DA></DOType>
+<DOType id="U" cdc="ING"><DA name="setVal" bType="INT32" fc="SG"><Val sGroup="1">210</Val><Val sGroup="2">220</Val><Val sGroup="3">230</Val></DA></DOType>
+</DataTypeTemplates></SCL>

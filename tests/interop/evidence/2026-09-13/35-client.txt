@@ -1,0 +1,2 @@
+TLS Tls13 generation 1 peer sha256:7c08db266a14be6342456a60d747bd47777fbf989680d5f07981f263c2bc6bb3
+TLS MMS CLIENT COMPLETE: Identify, devices, nodes, Read/Write/Read, release, close-notify, EOF

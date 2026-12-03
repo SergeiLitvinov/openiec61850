@@ -1,0 +1,4 @@
+<!-- Original project-authored structural fixture, MIT OR Apache-2.0; not IEC code. -->
+<SCL xmlns="http://www.iec.ch/61850/2003/SCL" version="2007" revision="A"><Header id="caller-settings"/>
+<IED name="I"><AccessPoint name="A"><Server><LDevice inst="D" ldName="GRID"><LN0 lnClass="LLN0" inst="" lnType="L"><SettingControl numOfSGs="2" actSG="2"/></LN0></LDevice></Server></AccessPoint></IED>
+<DataTypeTemplates><LNodeType id="L" lnClass="LLN0"><DO name="Setting" type="S"/></LNodeType><DOType id="S" cdc="ING"><DA name="setVal" bType="INT32" fc="SG"><Val sGroup="1">11</Val><Val sGroup="2">22</Val></DA></DOType></DataTypeTemplates></SCL>

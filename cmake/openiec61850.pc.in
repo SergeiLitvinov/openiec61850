@@ -1,0 +1,11 @@
+prefix=${pcfiledir}/@OPENIEC61850_PC_PREFIX@
+exec_prefix=${prefix}
+libdir=${prefix}/@CMAKE_INSTALL_LIBDIR@
+includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
+
+Name: openiec61850
+Description: Owned IEC 61850 application API (experimental P5 extensions)
+Version: @PROJECT_VERSION@
+Libs: -L${libdir} -lopeniec61850_ffi
+Libs.private: @OPENIEC61850_PRIVATE_LIBS@
+Cflags: -I${includedir}

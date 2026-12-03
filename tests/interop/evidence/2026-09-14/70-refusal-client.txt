@@ -1,0 +1,3 @@
+READ simpleIOGenericIO/GGIO1$ST$SPCSO1$stVal = Boolean(false)
+MMS CONCLUDE COMPLETE: positive response before ACSE release
+READ COMPLETE: no writes, ACSE release, TCP EOF

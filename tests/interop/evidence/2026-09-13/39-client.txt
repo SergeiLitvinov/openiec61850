@@ -1,0 +1,2 @@
+IDENTIFY libiec61850.com / LIBIEC61850
+ABORT OUTPUT DRAINED: local transport closed; no peer acknowledgement implied

@@ -1,0 +1,56 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/openiec61850-ber",
+    "crates/openiec61850-acse",
+    "crates/openiec61850-mms",
+    "crates/openiec61850-osi",
+    "crates/openiec61850-presentation",
+    "crates/openiec61850-scl",
+    "crates/openiec61850-server",
+    "crates/openiec61850-ethernet",
+    "crates/openiec61850-platform",
+    "crates/openiec61850-security",
+    "crates/openiec61850-sntp",
+    "crates/openiec61850-r-session",
+    "crates/openiec61850-ffi",
+]
+exclude = ["fuzz", "tools/alloc-profile"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.88"
+license = "MIT OR Apache-2.0"
+authors = ["open-libiec61850 contributors"]
+repository = "https://github.com/SergeiLitvinov/openiec61850"
+
+[workspace.lints.rust]
+missing_docs = "warn"
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+# Type-inferred defaults and local helper items are intentional coding conventions.
+default_trait_access = "allow"
+items_after_statements = "allow"
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+alloc_instead_of_core = "warn"
+allow_attributes_without_reason = "warn"
+cast_possible_truncation = "warn"
+doc_markdown = "allow"
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+
+[profile.dev]
+debug = "line-tables-only"
+incremental = false
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+overflow-checks = true
+panic = "abort"
+strip = "symbols"

@@ -1,0 +1,961 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_TEST_DEBUG: "0"
+  RUST_BACKTRACE: "1"
+  # Allocation-counted suites observe a process-global allocator.
+  RUST_TEST_THREADS: "1"
+
+jobs:
+  linux-candidate:
+    name: Linux x64 SDK candidate
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/codex/release-candidate' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - run: sudo apt-get update && sudo apt-get install --yes libpcap-dev
+      - run: python3 tools/reproduce-release-sdk.py "$GITHUB_SHA" target/sdk-reproduction --repository "$GITHUB_REPOSITORY" --check-consumers
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-sdk-verification
+          if-no-files-found: error
+          path: |
+            target/sdk-reproduction/comparison.json
+            target/sdk-reproduction/audit/
+
+      - name: Retain verified public evaluation packages
+        if: github.repository == 'SergeiLitvinov/openiec61850' && github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir target/evaluation
+          git archive --format=tar --prefix=open-libiec61850/ "$GITHUB_SHA" | gzip -n >target/evaluation/source.tar.gz
+          cd target/sdk-reproduction
+          for sdk in 1-*.tar.gz; do cp "$sdk" "../evaluation/${sdk#1-}"; done
+          cp comparison.json audit/sdk.cdx.json audit/inventory.json ../evaluation/
+          cd ../evaluation
+          sha256sum ./*.tar.gz ./*.json >SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: github.repository == 'SergeiLitvinov/openiec61850' && github.ref == 'refs/heads/main'
+        with:
+          name: evaluation-packages
+          path: target/evaluation/
+          if-no-files-found: error
+
+  attest-evaluation:
+    needs: linux-candidate
+    if: github.repository == 'SergeiLitvinov/openiec61850' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: evaluation-packages
+          path: evaluation
+      - run: cd evaluation && sha256sum --check SHA256SUMS
+      - uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26
+        with:
+          subject-path: evaluation/*
+      - name: Verify provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for file in evaluation/*; do
+            gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --source-digest "$GITHUB_SHA"
+          done
+
+  portable-driver:
+    name: Portable C driver (${{ matrix.os }}, ${{ matrix.build_type }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15, windows-latest]
+        build_type: [Debug, Release]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Configure without Rust
+        run: cmake -S drivers -B target/driver -DOPENIEC61850_DRIVER_TESTS=ON -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+      - name: Build
+        run: cmake --build target/driver --config ${{ matrix.build_type }}
+      - name: Test
+        run: ctest --test-dir target/driver -C ${{ matrix.build_type }} --output-on-failure
+      - name: Check freestanding object
+        if: runner.os == 'Linux' && matrix.build_type == 'Debug'
+        run: |
+          cc -std=c11 -ffreestanding -fno-builtin -Wall -Wextra -Werror -Wconversion -pedantic -Idrivers/include -c drivers/src/openiec61850_driver.c -o target/driver/freestanding.o
+          nm -u target/driver/freestanding.o
+          test -z "$(nm -u target/driver/freestanding.o | awk '{print $NF}' | grep -Ev '^(memcpy|memmove)$')"
+      - name: Sanitizers
+        if: runner.os == 'Linux' && matrix.build_type == 'Debug'
+        env:
+          ASAN_OPTIONS: halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1
+        run: |
+          cc -std=c11 -g -Wall -Wextra -Werror -Wconversion -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -Idrivers/include drivers/src/openiec61850_driver.c drivers/tests/driver_test.c -o target/driver/sanitized
+          target/driver/sanitized
+
+  binding-packages:
+    name: Installed binding packages (${{ matrix.os }}, Python ${{ matrix.python }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            library: lib/libopeniec61850_ffi.so
+            architecture: X64
+            python: '3.10'
+          - os: ubuntu-latest
+            library: lib/libopeniec61850_ffi.so
+            architecture: X64
+            python: '3.12'
+          - os: macos-15
+            library: lib/libopeniec61850_ffi.dylib
+            architecture: Arm64
+            python: '3.12'
+          - os: windows-latest
+            library: bin/openiec61850_ffi.dll
+            architecture: X64
+            python: '3.12'
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      OPENIEC61850_LIBRARY: ${{ github.workspace }}/target/installed-consumers/relocated prefix/${{ matrix.library }}
+      OPENIEC61850_HEADER: target/installed-consumers/relocated prefix/include/openiec61850.h
+      OPENIEC61850_RLIB: target/installed-consumers/library/cargo/debug/libopeniec61850_ffi.rlib
+      NUGET_PACKAGES: ${{ github.workspace }}/target/binding-packages/nuget-cache
+      SMOKE_PACKAGE_VERSION: 0.0.1-package-smoke
+      OPENIEC61850_EXPECTED_ARCH: ${{ matrix.architecture }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Build and relocate native package
+        if: runner.os != 'Windows'
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          cmake -P cmake/check-installed-consumers.cmake
+          cargo build --locked -p openiec61850-server --example scl_conclude_server --example scl_conclude_compat_server --target-dir target/conclude-peer
+      - name: Verify relocated SDK ABI on Unix
+        if: runner.os != 'Windows'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ($env:RUNNER_ARCH -ne $env:OPENIEC61850_EXPECTED_ARCH) {
+            throw "SDK ABI requires $env:OPENIEC61850_EXPECTED_ARCH, got $env:RUNNER_ARCH"
+          }
+          if ($IsMacOS) {
+            $architectures = lipo -archs $env:OPENIEC61850_LIBRARY
+            if ($architectures.Trim() -ne 'arm64') {
+              throw "Expected an ARM64 dylib, got $architectures"
+            }
+          }
+          $nmOption = if ($IsMacOS) { '--macho-nm' } else { '--elf-nm' }
+          $sdkOptions = if ($IsLinux) { @('--gnu-x64-sdk-nm', 'nm') } else { @() }
+          python tools/check-hosted-ffi.py $env:OPENIEC61850_HEADER $env:OPENIEC61850_LIBRARY --check-baseline --check-guide --rust-rlib $env:OPENIEC61850_RLIB $nmOption nm @sdkOptions |
+            Tee-Object -FilePath target/installed-consumers/hosted-abi.txt
+      - name: Install GNU Rust toolchain
+        if: runner.os == 'Windows'
+        run: rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal
+      - uses: msys2/setup-msys2@v2
+        if: runner.os == 'Windows'
+        with:
+          msystem: MINGW64
+          install: mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja mingw-w64-x86_64-pkgconf
+          path-type: inherit
+      - name: Build and relocate Windows GNU native package
+        if: runner.os == 'Windows'
+        shell: msys2 {0}
+        env:
+          RUSTUP_TOOLCHAIN: stable-x86_64-pc-windows-gnu
+        run: |
+          set -eo pipefail
+          CC=gcc CXX=g++ cmake -P cmake/check-installed-consumers.cmake
+          cargo build --locked -p openiec61850-server --example scl_conclude_server --example scl_conclude_compat_server --target-dir target/conclude-peer
+          python tools/check-hosted-ffi.py "$OPENIEC61850_HEADER" "$OPENIEC61850_LIBRARY" \
+            --cc gcc --cxx g++ --pe-objdump objdump --gnu-x64-sdk-nm nm --check-baseline --check-guide --rust-rlib "$OPENIEC61850_RLIB" \
+            | tee target/installed-consumers/hosted-abi.txt
+      - name: Record hosted C ABI verification
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @(
+            '### Hosted C ABI verification'
+            ''
+            "- Commit: $env:GITHUB_SHA"
+            "- Run: $env:GITHUB_RUN_ID (attempt $env:GITHUB_RUN_ATTEMPT)"
+            "- Platform: $env:RUNNER_OS $env:RUNNER_ARCH"
+            "- Library SHA-256: $((Get-FileHash -LiteralPath $env:OPENIEC61850_LIBRARY).Hash)"
+            ''
+            '~~~text'
+            (Get-Content -LiteralPath target/installed-consumers/hosted-abi.txt)
+            '~~~'
+          ) | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8
+      - name: Run C and C++ consumers before and after moving the SDK
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $env:PYTHONPATH = Join-Path $PWD 'bindings/python'
+          $consumers = Join-Path $PWD 'target/installed-consumers'
+          $executable = if ($IsWindows) { 'consumer.exe' } else { 'consumer' }
+          $sntp = if ($IsWindows) { 'sntp_driver.exe' } else { 'sntp_driver' }
+          $env:OPENIEC61850_INSTALLED_CONSUMERS = @(
+            "$consumers/shared/$executable"
+            "$consumers/static/$executable"
+            "$consumers/pkg-config/$executable"
+            "$consumers/cpp/$executable"
+          ) -join [IO.Path]::PathSeparator
+          $original = Join-Path $consumers 'relocated prefix'
+          $moved = Join-Path $consumers 'moved after linking'
+          $library = $env:OPENIEC61850_LIBRARY
+          $originalPath = $env:PATH
+          if ($IsWindows) {
+            $env:PATH = "$(Split-Path $library);$originalPath"
+          }
+          python -m unittest discover -s bindings/python/tests -p test_native.py -k test_installed_c_consumers -v
+          foreach ($linkage in 'shared', 'static', 'pkg-config') {
+            & "$consumers/$linkage/$sntp"
+          }
+          Move-Item -LiteralPath $original -Destination $moved
+          try {
+            $env:OPENIEC61850_LIBRARY = Join-Path $moved '${{ matrix.library }}'
+            $loaderDirectory = Split-Path $env:OPENIEC61850_LIBRARY
+            if ($IsWindows) {
+              $env:PATH = "$loaderDirectory;$originalPath"
+            } elseif ($IsMacOS) {
+              $env:DYLD_LIBRARY_PATH = $loaderDirectory
+            } else {
+              $env:LD_LIBRARY_PATH = $loaderDirectory
+            }
+            python -m unittest discover -s bindings/python/tests -p test_native.py -k test_installed_c_consumers -v
+            foreach ($linkage in 'shared', 'static', 'pkg-config') {
+              & "$consumers/$linkage/$sntp"
+            }
+          } finally {
+            Move-Item -LiteralPath $moved -Destination $original
+          }
+      - name: Reconfigure consumers from the moved SDK on Unix
+        if: runner.os != 'Windows'
+        run: |
+          $consumers = Join-Path $PWD 'target/installed-consumers'
+          $original = Join-Path $consumers 'relocated prefix'
+          $moved = Join-Path $consumers 'moved after linking'
+          Move-Item -LiteralPath $original -Destination $moved
+          try {
+            cmake "-Dinstalled_prefix=$moved" "-Dwork=$consumers/reconfigured" -P cmake/check-installed-consumers.cmake
+            if ($LASTEXITCODE -ne 0) { throw 'Moved SDK consumer check failed' }
+          } finally {
+            Move-Item -LiteralPath $moved -Destination $original
+          }
+      - name: Reconfigure consumers from the moved SDK on Windows GNU
+        if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: |
+          set -e
+          consumers="$PWD/target/installed-consumers"
+          original="$consumers/relocated prefix"
+          moved="$consumers/moved after linking"
+          mv -- "$original" "$moved"
+          trap 'mv -- "$moved" "$original"' EXIT
+          CC=gcc CXX=g++ cmake "-Dinstalled_prefix=$(cygpath -m "$moved")" \
+            "-Dwork=$(cygpath -m "$consumers/reconfigured")" \
+            -P cmake/check-installed-consumers.cmake
+      - name: Record relocated SDK verification
+        shell: pwsh
+        run: |
+          @(
+            '### Relocated SDK verification'
+            ''
+            "- Commit: $env:GITHUB_SHA"
+            "- Platform: $env:RUNNER_OS $env:RUNNER_ARCH"
+            '- C and C++ consumers completed live MMS reads before and after moving the SDK.'
+            '- CMake and pkg-config resolved the moved SDK from fresh build directories.'
+            '- The installed portable C driver passed its runtime test.'
+          ) | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8
+      - name: Build and test the installed Python wheel
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $packages = Join-Path $PWD 'target/binding-packages'
+          python -m pip wheel --no-deps --wheel-dir "$packages/wheels" ./bindings/python
+          python -m venv "$packages/venv"
+          $python = if ($IsWindows) { "$packages/venv/Scripts/python.exe" } else { "$packages/venv/bin/python" }
+          @'
+          import os, platform, struct
+
+          machine = platform.machine().lower()
+          architecture = {"x86_64": "X64", "amd64": "X64", "arm64": "Arm64", "aarch64": "Arm64"}.get(machine, machine)
+          expected = os.environ["OPENIEC61850_EXPECTED_ARCH"]
+          print(platform.python_version(), architecture)
+          if struct.calcsize("P") != 8 or architecture != expected:
+              raise SystemExit(f"Expected a 64-bit {expected} Python process, got {architecture}")
+          '@ | & $python -I -
+          $wheel = (Get-ChildItem "$packages/wheels" -Filter '*.whl').FullName
+          & $python -m pip install --no-index --no-deps $wheel
+          & $python -I -c "from pathlib import Path; import openiec61850_sntp, sysconfig; assert Path(openiec61850_sntp.__file__).resolve().parent == Path(sysconfig.get_path('purelib')).resolve()"
+          foreach ($suite in 'test_sv.py', 'test_r_session.py', 'test_sntp.py') {
+            & $python -I -m unittest discover -s bindings/python/tests -p $suite
+          }
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "8.0.x"
+      - name: Build and test the installed NuGet package
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $packages = Join-Path $PWD 'target/binding-packages'
+          python tests/interop/check-release-nuget.py --version $env:SMOKE_PACKAGE_VERSION --ied-output "$packages/ied-smoke"
+      - name: Test installed bindings against the live IED server
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $packages = Join-Path $PWD 'target/binding-packages'
+          $python = if ($IsWindows) { "$packages/venv/Scripts/python.exe" } else { "$packages/venv/bin/python" }
+          $env:OPENIEC61850_DOTNET = (Get-Command dotnet -CommandType Application).Source | Select-Object -First 1
+          $env:OPENIEC61850_DOTNET_SMOKE = "$packages/ied-smoke/Smoke.dll"
+          $peer = if ($IsWindows) { 'scl_conclude_server.exe' } else { 'scl_conclude_server' }
+          $env:OPENIEC61850_CONCLUDE_SERVER = (Resolve-Path "target/conclude-peer/debug/examples/$peer").Path
+          $compat = if ($IsWindows) { 'scl_conclude_compat_server.exe' } else { 'scl_conclude_compat_server' }
+          $env:OPENIEC61850_CONCLUDE_COMPAT_SERVER = (Resolve-Path "target/conclude-peer/debug/examples/$compat").Path
+          if ($IsWindows) {
+            $env:PATH = "$(Split-Path $env:OPENIEC61850_LIBRARY);$env:PATH"
+          }
+          if ($IsWindows -or $IsLinux) {
+            & $python -I tests/interop/check-installed-binding-loader.py
+            & $python -I tests/interop/check-sv-mms-load.py
+          }
+          & $python -I -m unittest discover -s bindings/python/tests -p test_native.py
+
+  portable-rust:
+    name: Rust portable protocol profiles
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: thumbv6m-none-eabi, thumbv7em-none-eabihf
+          components: clippy
+      - run: cargo check --locked -p openiec61850-sntp --no-default-features --target thumbv6m-none-eabi
+      - run: cargo check --locked -p openiec61850-sntp --no-default-features --target thumbv7em-none-eabihf
+      - run: cargo test --locked -p openiec61850-sntp --no-default-features
+      - run: cargo clippy --locked -p openiec61850-sntp --no-default-features --all-targets -- -D warnings
+      - run: cargo check --locked -p openiec61850-platform --no-default-features --target thumbv6m-none-eabi
+      - run: cargo check --locked -p openiec61850-platform --no-default-features --target thumbv7em-none-eabihf
+      - run: cargo test --locked -p openiec61850-platform --no-default-features
+      - run: cargo check --locked -p openiec61850-platform --no-default-features --features alloc --target thumbv6m-none-eabi
+      - run: cargo check --locked -p openiec61850-platform --no-default-features --features alloc --target thumbv7em-none-eabihf
+      - run: cargo test --locked -p openiec61850-platform --no-default-features --features alloc
+      - run: cargo clippy --locked -p openiec61850-platform --no-default-features --features alloc --all-targets -- -D warnings
+      - run: cargo check --locked -p openiec61850-platform --no-default-features --features embedded-ip --target thumbv6m-none-eabi
+      - run: cargo check --locked -p openiec61850-platform --no-default-features --features embedded-ip --target thumbv7em-none-eabihf
+      - run: cargo test --locked -p openiec61850-platform --no-default-features --features embedded-ip
+      - run: cargo check --locked -p openiec61850-ethernet --no-default-features --target thumbv6m-none-eabi
+      - run: cargo check --locked -p openiec61850-ethernet --no-default-features --target thumbv7em-none-eabihf
+      - run: cargo check --locked -p openiec61850-ethernet --no-default-features --features alloc --target thumbv6m-none-eabi
+      - run: cargo check --locked -p openiec61850-ethernet --no-default-features --features alloc --target thumbv7em-none-eabihf
+      - run: cargo test --locked -p openiec61850-ethernet --no-default-features
+      - run: cargo test --locked -p openiec61850-ethernet --no-default-features --features alloc
+      - run: cargo clippy --locked -p openiec61850-ethernet --no-default-features --all-targets -- -D warnings
+      - run: cargo clippy --locked -p openiec61850-ethernet --no-default-features --features alloc --all-targets -- -D warnings
+      - run: cargo check --locked -p openiec61850-ber --no-default-features --target thumbv6m-none-eabi
+      - run: cargo check --locked -p openiec61850-ber --no-default-features --target thumbv7em-none-eabihf
+      - run: cargo check --locked -p openiec61850-ber --no-default-features --features alloc --target thumbv6m-none-eabi
+      - run: cargo check --locked -p openiec61850-ber --no-default-features --features alloc --target thumbv7em-none-eabihf
+      - run: cargo test --locked -p openiec61850-ber --no-default-features
+      - run: cargo test --locked -p openiec61850-ber --no-default-features --features alloc
+      - run: cargo check --locked -p openiec61850-osi --no-default-features --target thumbv6m-none-eabi
+      - run: cargo check --locked -p openiec61850-osi --no-default-features --target thumbv7em-none-eabihf
+      - run: cargo check --locked -p openiec61850-osi --no-default-features --features alloc --target thumbv6m-none-eabi
+      - run: cargo check --locked -p openiec61850-osi --no-default-features --features alloc --target thumbv7em-none-eabihf
+      - run: cargo test --locked -p openiec61850-osi --no-default-features
+      - run: cargo test --locked -p openiec61850-osi --no-default-features --features alloc
+      - run: cargo check --locked -p openiec61850-presentation --no-default-features --target thumbv6m-none-eabi
+      - run: cargo check --locked -p openiec61850-presentation --no-default-features --target thumbv7em-none-eabihf
+      - run: cargo test --locked -p openiec61850-presentation --no-default-features
+      - run: cargo clippy --locked -p openiec61850-presentation --no-default-features --all-targets -- -D warnings
+      - run: cargo check --locked -p openiec61850-acse --no-default-features --target thumbv6m-none-eabi
+      - run: cargo check --locked -p openiec61850-acse --no-default-features --target thumbv7em-none-eabihf
+      - run: cargo test --locked -p openiec61850-acse --no-default-features
+      - run: cargo clippy --locked -p openiec61850-acse --no-default-features --all-targets -- -D warnings
+      - run: cargo check --locked -p openiec61850-presentation -p openiec61850-acse --no-default-features --features alloc --target thumbv6m-none-eabi
+      - run: cargo check --locked -p openiec61850-presentation -p openiec61850-acse --no-default-features --features alloc --target thumbv7em-none-eabihf
+      - run: cargo test --locked -p openiec61850-presentation -p openiec61850-acse --no-default-features --features alloc
+      - run: cargo clippy --locked -p openiec61850-presentation -p openiec61850-acse --no-default-features --features alloc --all-targets -- -D warnings
+      - run: cargo check --locked -p openiec61850-mms --no-default-features --target thumbv6m-none-eabi
+      - run: cargo check --locked -p openiec61850-mms --no-default-features --target thumbv7em-none-eabihf
+      - run: cargo test --locked -p openiec61850-mms --no-default-features
+      - run: cargo clippy --locked -p openiec61850-mms --no-default-features --all-targets -- -D warnings
+      - run: cargo check --locked -p openiec61850-mms --no-default-features --features alloc --target thumbv6m-none-eabi
+      - run: cargo check --locked -p openiec61850-mms --no-default-features --features alloc --target thumbv7em-none-eabihf
+      - run: cargo test --locked -p openiec61850-mms --no-default-features --features alloc
+      - run: cargo clippy --locked -p openiec61850-mms --no-default-features --features alloc --all-targets -- -D warnings
+      - run: cargo check --locked -p openiec61850-scl -p openiec61850-server --no-default-features --target thumbv6m-none-eabi
+      - run: cargo check --locked -p openiec61850-scl -p openiec61850-server --no-default-features --target thumbv7em-none-eabihf
+      - run: cargo check --locked -p openiec61850-scl --no-default-features --features nsd --target thumbv7em-none-eabihf
+      - run: cargo check --locked -p openiec61850-scl --no-default-features --features nsd --target thumbv6m-none-eabi
+      - run: cargo test --locked -p openiec61850-scl --no-default-features --features nsd --lib
+      - run: cargo clippy --locked -p openiec61850-scl --no-default-features --features nsd --lib --tests -- -D warnings
+      - run: cargo test --locked -p openiec61850-scl -p openiec61850-server --no-default-features
+      - run: cargo clippy --locked -p openiec61850-scl -p openiec61850-server --no-default-features --all-targets -- -D warnings
+      - name: Caller-only FFI lifecycle and strict profile
+        run: |
+          cargo test --locked -p openiec61850-ffi --no-default-features --test sntp_arena
+          cargo clippy --locked -p openiec61850-ffi --no-default-features --all-targets -- -D warnings
+          cargo test --locked -p openiec61850-ffi --no-default-features --features caller-mms --test caller_mms
+          cargo clippy --locked -p openiec61850-ffi --no-default-features --features caller-mms --all-targets -- -D warnings
+          cargo test --locked -p openiec61850-ffi --no-default-features --features caller-server --test caller_server
+          cargo clippy --locked -p openiec61850-ffi --no-default-features --features caller-server --all-targets -- -D warnings
+          cargo test --locked -p openiec61850-ffi --no-default-features --features caller-r-session --test r_session
+          cargo clippy --locked -p openiec61850-ffi --no-default-features --features caller-r-session --all-targets -- -D warnings
+          cargo test --locked -p openiec61850-ffi --no-default-features --features caller-server,caller-r-session --test caller_server --test r_session
+          cargo clippy --locked -p openiec61850-ffi --no-default-features --features caller-server,caller-r-session --all-targets -- -D warnings
+      - name: Check minimal and caller-owned API documentation
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: |
+          cargo doc --locked --workspace --no-default-features --no-deps
+          cargo doc --locked -p openiec61850-ffi --no-default-features --features caller-server,caller-r-session --no-deps
+      - name: Execute caller MMS C consumer
+        run: |
+          cargo build --locked -p openiec61850-ffi --no-default-features --features caller-mms --lib
+          cc -std=c11 -Wall -Wextra -Werror -DOPENIEC61850_CALLER_MMS -DOPENIEC61850_CALLER_PROBE_MAIN \
+            -Icrates/openiec61850-ffi/include crates/openiec61850-ffi/tests/caller_profile.c \
+            crates/openiec61850-ffi/tests/caller_mms_profile.c -Ltarget/debug -lopeniec61850_ffi \
+            -Wl,-rpath,"$PWD/target/debug" -o target/caller-mms-probe
+          target/caller-mms-probe
+      - name: Execute caller IED server C consumer
+        run: |
+          cargo build --locked -p openiec61850-ffi --no-default-features --features caller-server --lib
+          cc -std=c11 -Wall -Wextra -Werror -DOPENIEC61850_CALLER_SERVER -DOPENIEC61850_CALLER_PROBE_MAIN \
+            -Icrates/openiec61850-ffi/include crates/openiec61850-ffi/tests/caller_profile.c \
+            crates/openiec61850-ffi/tests/caller_mms_profile.c crates/openiec61850-ffi/tests/caller_server_profile.c \
+            -Ltarget/debug -lopeniec61850_ffi -Wl,-rpath,"$PWD/target/debug" -o target/caller-server-probe
+          target/caller-server-probe
+      - name: Execute caller routed-session and combined IED C consumers
+        run: |
+          cargo build --locked -p openiec61850-ffi --no-default-features --features caller-r-session --lib
+          cc -std=c11 -Wall -Wextra -Werror -DOPENIEC61850_CALLER_R_SESSION -DOPENIEC61850_R_SESSION_LINK_PROBE -DOPENIEC61850_CALLER_PROBE_MAIN \
+            -Icrates/openiec61850-ffi/include crates/openiec61850-ffi/tests/caller_profile.c tests/interop/native_r_session.c \
+            -Ltarget/debug -lopeniec61850_ffi -Wl,-rpath,"$PWD/target/debug" -o target/caller-r-session-probe
+          target/caller-r-session-probe
+          cargo build --locked -p openiec61850-ffi --no-default-features --features caller-server,caller-r-session --lib
+          cc -std=c11 -Wall -Wextra -Werror -DOPENIEC61850_CALLER_SERVER -DOPENIEC61850_CALLER_R_SESSION -DOPENIEC61850_R_SESSION_LINK_PROBE -DOPENIEC61850_CALLER_PROBE_MAIN \
+            -Icrates/openiec61850-ffi/include crates/openiec61850-ffi/tests/caller_profile.c crates/openiec61850-ffi/tests/caller_mms_profile.c \
+            crates/openiec61850-ffi/tests/caller_server_profile.c tests/interop/native_r_session.c \
+            -Ltarget/debug -lopeniec61850_ffi -Wl,-rpath,"$PWD/target/debug" -o target/caller-ied-r-session-probe
+          target/caller-ied-r-session-probe
+      - name: Install ARM C link tools
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi
+      - name: Audit caller-only ARM archives and C links
+        run: python3 tools/check-caller-ffi.py --cc arm-none-eabi-gcc
+
+  msrv:
+    name: Library MSRV (Rust 1.88/1.89, ${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@1.88.0
+      - name: Install platform dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install --yes libpcap-dev
+      - name: Record actual compiler and Cargo versions
+        run: |
+          rustc --version --verbose
+          cargo --version
+      - run: rustup toolchain install 1.89.0 --profile minimal
+      - name: Check minimum supported Rust library profiles
+        run: bash tools/test-workspace-profiles.sh msrv
+
+  workflow-policy:
+    name: GitHub Actions policy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Install pinned workflow validator
+        run: go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+
+      - name: Validate workflows
+        run: |
+          "$(go env GOPATH)/bin/actionlint"
+
+  unix:
+    name: Linux GNU
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@v6
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Install libpcap development files
+        run: sudo apt-get update && sudo apt-get install --yes libpcap-dev
+        id: linux-workspace-setup
+
+      - name: Reproduce the Linux SDK from two clean builds
+        if: github.event_name == 'workflow_dispatch'
+        run: python3 tools/reproduce-release-sdk.py "$GITHUB_SHA" target/sdk-reproduction --repository "$GITHUB_REPOSITORY" --check-consumers
+
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name == 'workflow_dispatch'
+        with:
+          name: sdk-reproduction-linux-gnu
+          path: |
+            target/sdk-reproduction/comparison.json
+            target/sdk-reproduction/audit/
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Lint all targets
+        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+
+      - name: Test workspace
+        if: ${{ !cancelled() && steps.linux-workspace-setup.outcome == 'success' }}
+        run: |
+          printf 'Run: %s (attempt %s)\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+          git rev-parse HEAD
+          rustc --version --verbose
+          bash tools/test-workspace-profiles.sh
+
+      - name: Check documentation
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --workspace --all-features --no-deps
+
+      - name: Compile and run generated SCL consumers
+        # Vendor CID files are external inputs and are not redistributed.
+        run: cargo test --locked -p openiec61850-scl --test engineering_corpus -- --ignored --skip external_vendor_cid_consumers_match_source_and_inventory
+
+  macos:
+    name: macOS
+    runs-on: macos-15
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@v6
+
+      - name: Record macOS acceptance environment
+        run: |
+          printf 'Run: %s (attempt %s)\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+          git rev-parse HEAD
+          sw_vers
+          uname -m
+          test "$(uname -m)" = arm64
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+        id: macos-workspace-setup
+        with:
+          components: clippy, rustfmt
+
+      - name: Lint all targets
+        run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+
+      - name: Test workspace
+        if: ${{ !cancelled() && steps.macos-workspace-setup.outcome == 'success' }}
+        run: |
+          rustc --version --verbose
+          bash tools/test-workspace-profiles.sh
+
+      - name: Check documentation
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --locked --workspace --all-features --no-deps
+
+      - name: Compile and run generated SCL consumers
+        # Vendor CID files are external inputs and are not redistributed.
+        run: cargo test --locked -p openiec61850-scl --test engineering_corpus -- --ignored --skip external_vendor_cid_consumers_match_source_and_inventory
+
+  windows-gnu:
+    name: Windows GNU (MSYS2)
+    runs-on: windows-latest
+    steps:
+      - name: Disable automatic CRLF conversion
+        shell: pwsh
+        run: git config --global core.autocrlf input
+
+      - name: Check out sources
+        uses: actions/checkout@v6
+
+      - name: Install GNU Rust toolchain
+        shell: pwsh
+        run: >-
+          rustup toolchain install stable-x86_64-pc-windows-gnu
+          --profile minimal
+          --component clippy,rustfmt
+
+      - name: Set up MinGW64 and the UCRT64 capture DLL
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: mingw-w64-x86_64-gcc mingw-w64-ucrt-x86_64-libpcap
+          path-type: inherit
+
+      - name: Configure libpcap linking for Rust on Windows
+        id: windows-workspace-setup
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          # Rust links -lwpcap. The MSYS2 import archive still loads libpcap.dll.
+          pcap_link_dir="$(cygpath -u "$RUNNER_TEMP")/openiec61850-pcap"
+          mkdir -p "$pcap_link_dir"
+          cp /ucrt64/lib/libpcap.dll.a "$pcap_link_dir/libwpcap.dll.a"
+          # Keep Rust GNU and GCC on MSVCRT. Only libpcap crosses the DLL boundary.
+          cp /ucrt64/bin/libpcap.dll "$pcap_link_dir/"
+          cygpath -m "$pcap_link_dir" >> "$(cygpath -u "$GITHUB_PATH")"
+          pcap_version="$(/ucrt64/bin/pcap-config --version)"
+          printf 'LIBPCAP_LIBDIR=%s\nLIBPCAP_VER=%s\n' \
+            "$(cygpath -m "$pcap_link_dir")" "$pcap_version" >> "$(cygpath -u "$GITHUB_ENV")"
+
+      - uses: actions/setup-python@v5
+        if: github.event_name == 'workflow_dispatch'
+        id: sdk-python
+        with:
+          python-version: '3.12'
+      - name: Reproduce the Windows GNU SDK from two clean builds
+        if: github.event_name == 'workflow_dispatch'
+        shell: msys2 {0}
+        env:
+          SDK_PYTHON: ${{ steps.sdk-python.outputs.python-path }}
+          RUSTUP_TOOLCHAIN: stable-x86_64-pc-windows-gnu
+        run: |
+          export LIBRARY_PATH="$(cygpath -m "$LIBPCAP_LIBDIR")"
+          "$(cygpath -u "$SDK_PYTHON")" tools/reproduce-release-sdk.py "$GITHUB_SHA" target/sdk-reproduction --repository "$GITHUB_REPOSITORY" --check-consumers
+
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name == 'workflow_dispatch'
+        with:
+          name: sdk-reproduction-windows-gnu
+          path: |
+            target/sdk-reproduction/comparison.json
+            target/sdk-reproduction/audit/
+
+      - name: Install minimum GNU Rust toolchain
+        shell: pwsh
+        run: >-
+          rustup toolchain install 1.89.0-x86_64-pc-windows-gnu
+          1.88.0-x86_64-pc-windows-gnu
+          --profile minimal --no-self-update
+
+      - name: Check minimum supported Rust library profiles
+        shell: msys2 {0}
+        env:
+          RUSTUP_TOOLCHAIN: 1.88.0-x86_64-pc-windows-gnu
+        run: |
+          rustc --version --verbose
+          cargo --version
+          bash tools/test-workspace-profiles.sh msrv
+
+      - name: Check formatting
+        shell: msys2 {0}
+        env:
+          RUSTUP_TOOLCHAIN: stable-x86_64-pc-windows-gnu
+        run: cargo fmt --all -- --check
+
+      - name: Lint all targets
+        shell: msys2 {0}
+        env:
+          RUSTUP_TOOLCHAIN: stable-x86_64-pc-windows-gnu
+        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+
+      - name: Test workspace
+        if: ${{ !cancelled() && steps.windows-workspace-setup.outcome == 'success' }}
+        shell: msys2 {0}
+        env:
+          RUSTUP_TOOLCHAIN: stable-x86_64-pc-windows-gnu
+        run: |
+          set -euo pipefail
+          printf 'Run: %s (attempt %s)\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+          git rev-parse HEAD
+          rustc --version --verbose
+          bash tools/test-workspace-profiles.sh
+
+      - name: Check documentation
+        shell: msys2 {0}
+        env:
+          RUSTUP_TOOLCHAIN: stable-x86_64-pc-windows-gnu
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --workspace --all-features --no-deps
+
+      - name: Compile and run generated SCL consumers
+        shell: msys2 {0}
+        env:
+          RUSTUP_TOOLCHAIN: stable-x86_64-pc-windows-gnu
+          CC: gcc
+        # Vendor CID files are external inputs and are not redistributed.
+        run: cargo test --locked -p openiec61850-scl --test engineering_corpus -- --include-ignored --skip external_vendor_cid_consumers_match_source_and_inventory
+
+  fuzz-smoke:
+    name: Linux fuzz smoke (ASan)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@v6
+
+      - name: Install nightly Rust
+        uses: dtolnay/rust-toolchain@nightly
+
+      - name: Install cargo-fuzz
+        run: cargo install cargo-fuzz --locked --version 0.13.2
+
+      - name: Exercise BER TLV target
+        run: cargo fuzz run ber_tlv -- -runs=1000
+
+      - name: Exercise BER primitive target
+        run: cargo fuzz run ber_primitives -- -runs=1000
+
+      - name: Exercise OSI transport target
+        run: cargo fuzz run osi_transport -- -runs=1000
+
+      - name: Exercise application protocol target
+        run: cargo fuzz run application_protocols -- -runs=1000
+
+      - name: Exercise Ethernet protocol target
+        run: cargo fuzz run ethernet_protocols -- -runs=1000
+
+      - name: Exercise SCL XML target
+        run: cargo fuzz run scl_xml -- -runs=1000
+
+  dependency-policy:
+    name: Dependency policy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@v6
+
+      - name: Test release validation tools
+        run: python3 -m unittest discover -s tools/tests -p test_release.py -v
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install pinned unused-dependency checker
+        run: cargo install cargo-machete --locked --version 0.9.1
+
+      - name: Reject unused source dependencies
+        run: cargo machete crates fuzz
+
+      - name: Audit dependencies, licenses, and sources
+        uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check
+
+  c-abi:
+    name: Generated C ABI
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install pinned cbindgen
+        run: cargo install cbindgen --locked --version 0.29.4
+
+      - name: Regenerate C header
+        run: >-
+          cbindgen --config crates/openiec61850-ffi/cbindgen.toml
+          --crate openiec61850-ffi
+          --output crates/openiec61850-ffi/include/openiec61850.h
+
+      - name: Reject stale generated declarations
+        run: git diff --exit-code -- crates/openiec61850-ffi/include/openiec61850.h
+
+      - name: Build shared library
+        run: cargo build --release --locked -p openiec61850-ffi
+
+      - name: Compare hosted declarations with dynamic exports
+        run: >-
+          python3 tools/check-hosted-ffi.py crates/openiec61850-ffi/include/openiec61850.h
+          target/release/libopeniec61850_ffi.so --elf-nm nm --check-baseline
+          --rust-rlib target/release/libopeniec61850_ffi.rlib
+
+      - name: Compile and run strict C11 consumer
+        run: >-
+          cc -std=c11 -Wall -Wextra -Werror -Wconversion -pedantic
+          -DOPENIEC61850_SMOKE_MAIN
+          -I crates/openiec61850-ffi/include
+          crates/openiec61850-ffi/tests/ffi_smoke.c
+          -L target/release -lopeniec61850_ffi
+          -Wl,-rpath,"$PWD/target/release"
+          -o target/ffi_smoke
+          && target/ffi_smoke
+
+      - name: Compile and run SNTP C driver consumer
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -Wconversion -pedantic -I crates/openiec61850-ffi/include crates/openiec61850-ffi/tests/sntp_driver.c -L target/release -lopeniec61850_ffi -Wl,-rpath,"$PWD/target/release" -o target/sntp_driver
+          target/sntp_driver
+
+      - name: Compile and run allocation-free GOOSE C decoder
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -Wconversion -pedantic -I crates/openiec61850-ffi/include examples/c/goose_decode.c -L target/release -lopeniec61850_ffi -Wl,-rpath,"$PWD/target/release" -o target/goose_decode
+          target/goose_decode
+          cc -std=c11 -Wall -Wextra -Werror -Wconversion -pedantic -I crates/openiec61850-ffi/include examples/c/multicast_codec.c -L target/release -lopeniec61850_ffi -Wl,-rpath,"$PWD/target/release" -o target/multicast_codec
+          target/multicast_codec
+          cc -std=c11 -Wall -Wextra -Werror -Wconversion -pedantic -I crates/openiec61850-ffi/include examples/c/scl_runtime.c -L target/release -lopeniec61850_ffi -Wl,-rpath,"$PWD/target/release" -o target/scl_runtime
+          target/scl_runtime
+          cc -std=c11 -Wall -Wextra -Werror -Wconversion -pedantic -I crates/openiec61850-ffi/include examples/c/static_process.c -L target/release -lopeniec61850_ffi -Wl,-rpath,"$PWD/target/release" -o target/static_process
+          target/static_process
+
+      - name: Compile and run one-loop C IED client and server
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -Wconversion -pedantic -I crates/openiec61850-ffi/include examples/c/polling_pair.c -L target/release -lopeniec61850_ffi -Wl,-rpath,"$PWD/target/release" -o target/polling_pair
+          target/polling_pair crates/openiec61850-scl/tests/fixtures/v1/ed2_1.cid TestIED AP1 TestIEDLD0/LLN0.Mod.stVal ST
+          target/polling_pair crates/openiec61850-scl/tests/fixtures/v1/ed2_1.cid TestIED AP1 TestIEDLD0/LLN0.Mod.stVal ST TestIEDLD0/LLN0.events
+
+      - name: Exercise callback transport lifecycle through C ABI
+        env:
+          OPENIEC61850_LIBRARY: ${{ github.workspace }}/target/release/libopeniec61850_ffi.so
+          PYTHONPATH: bindings/python:bindings/python/tests
+        run: python3 -m unittest test_polling -v
+
+  coverage:
+    name: Linux coverage
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@v6
+
+      - name: Install libpcap development files
+        run: sudo apt-get update && sudo apt-get install --yes libpcap-dev
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
+
+      - name: Install cargo-llvm-cov
+        uses: taiki-e/install-action@cargo-llvm-cov
+
+      - name: Measure workspace coverage
+        run: >-
+          cargo llvm-cov --locked --workspace --all-features --all-targets --lcov
+          --output-path target/coverage.lcov
+
+      - name: Preserve coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-lcov
+          path: target/coverage.lcov
+          if-no-files-found: error
+
+  miri:
+    name: Linux Miri (${{ matrix.suite }})
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [ber-osi, caller-mms, caller-server, control-publication, datagrams]
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@v6
+
+      - name: Install nightly Rust with Miri
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: nightly-2026-11-14
+          components: miri
+
+      - name: Record Miri run identity
+        env:
+          MIRI_SUITE: ${{ matrix.suite }}
+        run: |
+          {
+            printf '### Miri %s\n\n' "$MIRI_SUITE"
+            printf 'Commit %s, run %s, attempt %s on %s %s.\n\n' \
+              "$(git rev-parse HEAD)" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" \
+              "$RUNNER_OS" "$RUNNER_ARCH"
+            cargo miri --version
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check BER and OSI framing and in-memory transports with Miri
+        if: matrix.suite == 'ber-osi'
+        run: cargo miri test --locked -p openiec61850-ber -p openiec61850-osi
+
+      - name: Check MMS caller-memory client with Miri
+        if: matrix.suite == 'caller-mms'
+        run: >-
+          cargo miri test --locked -p openiec61850-ffi --no-default-features
+          --features caller-goose,caller-server,caller-r-session --test caller_mms
+
+      - name: Check MMS caller-memory server with Miri
+        if: matrix.suite == 'caller-server'
+        run: >-
+          cargo miri test --locked -p openiec61850-ffi --no-default-features
+          --features caller-goose,caller-server,caller-r-session --test caller_server
+          -- --skip server_arena::control_plans::plain_co_publication_all_modes_refuses_aliases_and_reuses_original_banks --exact
+
+      - name: Check CO publication with strict pointer provenance
+        if: matrix.suite == 'control-publication'
+        env:
+          MIRIFLAGS: -Zmiri-strict-provenance
+        run: >-
+          cargo miri test --locked -p openiec61850-ffi --no-default-features
+          --features caller-goose,caller-server,caller-r-session --test caller_server
+          -- server_arena::control_plans::plain_co_publication_all_modes_refuses_aliases_and_reuses_original_banks --exact
+
+      - name: Check caller-memory datagram APIs with Miri
+        if: matrix.suite == 'datagrams'
+        run: >-
+          cargo miri test --locked --no-fail-fast -p openiec61850-ffi --no-default-features
+          --features caller-goose,caller-server,caller-r-session
+          --test caller_goose --test r_session --test sntp_arena
+
+  address-sanitizer:
+    name: Linux AddressSanitizer
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@v6
+
+      - name: Install libpcap development files
+        run: sudo apt-get update && sudo apt-get install --yes libpcap-dev
+
+      - name: Install nightly Rust with standard-library sources
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: nightly-2026-11-14
+          components: rust-src
+
+      - name: Test workspace with AddressSanitizer
+        env:
+          RUSTFLAGS: -Zsanitizer=address
+          ASAN_OPTIONS: halt_on_error=1
+        run: >-
+          cargo test --locked --workspace --all-features --all-targets --no-fail-fast -Zbuild-std
+          --target x86_64-unknown-linux-gnu

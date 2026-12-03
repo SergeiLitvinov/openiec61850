@@ -1,0 +1,106 @@
+[package]
+name = "openiec61850-ffi"
+version = "0.0.1"
+description = "Stable C ABI for selected open-libiec61850 APIs"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[lib]
+crate-type = ["rlib", "staticlib", "cdylib"]
+
+[features]
+default = ["hosted"]
+# Existing complete std/alloc API. Disable only for the declared caller-only subset.
+hosted = [
+    "caller-goose",
+    "caller-server",
+    "caller-r-session",
+    "dep:openiec61850-server",
+    "openiec61850-server/std",
+    "dep:openiec61850-ber",
+    "openiec61850-ber/std",
+    "dep:openiec61850-acse",
+    "openiec61850-acse/std",
+    "dep:openiec61850-osi",
+    "openiec61850-osi/std",
+    "dep:openiec61850-presentation",
+    "openiec61850-presentation/std",
+    "dep:openiec61850-ethernet",
+    "openiec61850-ethernet/std",
+    "dep:openiec61850-mms",
+    "openiec61850-mms/std",
+    "dep:openiec61850-scl",
+    "openiec61850-scl/std",
+    "openiec61850-mms/scl",
+    "openiec61850-platform/std",
+]
+# C staticlib panic policy is supplied by the application's non-returning C hook.
+c-runtime = []
+# Caller-owned IED/MMS server runtime; offline SCL engineering requires hosted.
+caller-server = ["caller-mms"]
+# Caller-owned GOOSE publication and frame codecs, using the original allocation-free engines.
+caller-goose = ["dep:openiec61850-ethernet", "dep:openiec61850-ber"]
+# The existing borrowed routed-session lifecycle and software crypto, without hosted owners.
+caller-r-session = ["dep:openiec61850-r-session"]
+# Existing caller-region MMS client/services; no allocator or OS dependency.
+caller-mms = [
+    "dep:openiec61850-ber",
+    "dep:openiec61850-acse",
+    "dep:openiec61850-osi",
+    "dep:openiec61850-presentation",
+    "dep:openiec61850-mms",
+]
+
+[dependencies]
+openiec61850-server = { path = "../openiec61850-server", version = "=0.0.1", optional = true, default-features = false }
+openiec61850-sntp = { path = "../openiec61850-sntp", version = "=0.0.1", default-features = false }
+openiec61850-r-session = { path = "../openiec61850-r-session", version = "=0.0.1", default-features = false, features = ["rustcrypto"], optional = true }
+openiec61850-platform = { path = "../openiec61850-platform", version = "=0.0.1", default-features = false }
+openiec61850-ber = { path = "../openiec61850-ber", version = "=0.0.1", optional = true, default-features = false }
+openiec61850-acse = { path = "../openiec61850-acse", version = "=0.0.1", optional = true, default-features = false }
+openiec61850-osi = { path = "../openiec61850-osi", version = "=0.0.1", optional = true, default-features = false }
+openiec61850-presentation = { path = "../openiec61850-presentation", version = "=0.0.1", optional = true, default-features = false }
+openiec61850-ethernet = { path = "../openiec61850-ethernet", version = "=0.0.1", optional = true, default-features = false }
+openiec61850-mms = { path = "../openiec61850-mms", version = "=0.0.1", optional = true, default-features = false }
+openiec61850-scl = { path = "../openiec61850-scl", version = "=0.0.1", optional = true, default-features = false }
+
+# This crate is the reviewed exception to the workspace-wide unsafe prohibition. See docs/DEVELOPMENT.md.
+[lints.rust]
+missing_docs = "warn"
+unsafe_code = "allow"
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+default_trait_access = "allow"
+items_after_statements = "allow"
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+alloc_instead_of_core = "warn"
+allow_attributes_without_reason = "warn"
+cast_possible_truncation = "warn"
+doc_markdown = "allow"
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+
+[[test]]
+name = "arena_client"
+required-features = ["hosted"]
+
+[[test]]
+name = "r_session"
+required-features = ["caller-r-session"]
+
+[[test]]
+name = "caller_mms"
+required-features = ["caller-mms"]
+
+[[test]]
+name = "caller_server"
+required-features = ["caller-server"]
+
+[[test]]
+name = "caller_goose"
+required-features = ["caller-goose"]

@@ -1,0 +1,86 @@
+[book]
+title = "open-libiec61850"
+authors = ["open-libiec61850 contributors"]
+description = "Guides, protocol contracts, Rust API and interoperability evidence"
+language = "en"
+src = "target/docs-src"
+
+[build]
+build-dir = "target/site"
+create-missing = false
+use-default-preprocessors = false
+
+[preprocessor.links]
+
+[rust]
+edition = "2024"
+
+[output.html]
+theme = "docs/theme"
+default-theme = "light"
+preferred-dark-theme = "navy"
+smart-punctuation = true
+site-url = './'
+git-repository-url = "https://github.com/SergeiLitvinov/openiec61850"
+additional-css = ["docs/theme/custom.css"]
+
+[output.html.playground]
+editable = false
+runnable = false
+
+[output.html.search]
+limit-results = 25
+use-boolean-and = true
+
+# Preserve published guide URLs after documentation consolidation.
+[output.html.redirect]
+"SUPPORT.html" = "docs/DEVELOPMENT.html#support-and-compatibility"
+"TODO.html" = "ROADMAP.html"
+"docs/ALTERNATE_ACCESS.html" = "USER_GUIDE.html#read-write-discovery-and-data-sets"
+"docs/APPLICATION_API.html" = "USER_GUIDE.html#choose-an-interface"
+"docs/ARCHITECTURE.html" = "DEVELOPMENT.html#architecture-and-ownership"
+"docs/ARCHIVE.html" = "STANDARDS_AND_VERIFICATION.html#historical-evidence"
+"docs/CLIENT_ABORT.html" = "USER_GUIDE.html#close-conclude-and-abort"
+"docs/CLIENT_CONCLUDE.html" = "USER_GUIDE.html#close-conclude-and-abort"
+"docs/CLIENT_REPORT_CONTROL.html" = "USER_GUIDE.html#reports-and-recovery"
+"docs/CODING_STANDARDS.html" = "DEVELOPMENT.html#code-and-review-rules"
+"docs/DOCUMENTATION.html" = "DEVELOPMENT.html#documentation-maintenance"
+"docs/GETTING_STARTED.html" = "USER_GUIDE.html#build-and-first-connection"
+"docs/INTEROPERABILITY_PLAN.html" = "STANDARDS_AND_VERIFICATION.html#release-and-conformance-acceptance"
+"docs/MODEL_DISCOVERY.html" = "USER_GUIDE.html#read-write-discovery-and-data-sets"
+"docs/MULTICAST_RUNTIME.html" = "USER_GUIDE.html#goose-and-sampled-values"
+"docs/OWNED_MMS_SERVER.html" = "USER_GUIDE.html#server-lifecycle-and-application-model"
+"docs/RELEASE_POLICY.html" = "DEVELOPMENT.html#release-procedure"
+"docs/RESOURCE_LIMITS.html" = "DEVELOPMENT.html#resource-and-trust-boundaries"
+"docs/SCL_FLOATS.html" = "USER_GUIDE.html#scl-parsing-and-engineering"
+"docs/SCL_OCTETS.html" = "USER_GUIDE.html#scl-parsing-and-engineering"
+"docs/SCL_TYPE_METADATA.html" = "USER_GUIDE.html#scl-parsing-and-engineering"
+"docs/STANDARDS_ACQUISITION.html" = "STANDARDS_AND_VERIFICATION.html#iec-code-components"
+"docs/STANDARDS_BASELINE.html" = "STANDARDS_AND_VERIFICATION.html#baseline-registry"
+"docs/THREAT_MODEL.html" = "DEVELOPMENT.html#resource-and-trust-boundaries"
+"docs/TLS_BACKEND.html" = "USER_GUIDE.html#tls-and-authorization"
+"docs/UPSTREAM_PARITY_ROADMAP.html" = "../ROADMAP.html"
+"docs/VARIABLE_TYPE_ATTRIBUTES.html" = "USER_GUIDE.html#read-write-discovery-and-data-sets"
+"docs/adr/0001-language-license-and-clean-room.html" = "../STANDARDS_AND_VERIFICATION.html#licensing-and-clean-room"
+"docs/adr/0002-c-abi-unsafe-boundary.html" = "../DEVELOPMENT.html#code-and-review-rules"
+"docs/interop/2026-09-13/CLIENT_ABORT.html" = "../../STANDARDS_AND_VERIFICATION.html#historical-evidence"
+"docs/interop/2026-09-13/CLIENT_CLOSE.html" = "../../STANDARDS_AND_VERIFICATION.html#historical-evidence"
+"docs/interop/2026-09-13/CLIENT_CONNECT.html" = "../../STANDARDS_AND_VERIFICATION.html#historical-evidence"
+"docs/interop/2026-09-13/CLIENT_FACADE.html" = "../../STANDARDS_AND_VERIFICATION.html#historical-evidence"
+"docs/interop/2026-09-13/DATA_SET_FIX.html" = "../../STANDARDS_AND_VERIFICATION.html#historical-evidence"
+"docs/interop/2026-09-13/MODEL_DISCOVERY.html" = "../../STANDARDS_AND_VERIFICATION.html#historical-evidence"
+"docs/interop/2026-09-13/OWNED_SERVER.html" = "../../STANDARDS_AND_VERIFICATION.html#historical-evidence"
+"docs/interop/2026-09-13/P0_P1_PROGRESS.html" = "../../STANDARDS_AND_VERIFICATION.html#historical-evidence"
+"docs/interop/2026-09-13/README.html" = "../../STANDARDS_AND_VERIFICATION.html#historical-evidence"
+"docs/interop/2026-09-13/RELEASE_FIX.html" = "../../STANDARDS_AND_VERIFICATION.html#historical-evidence"
+"docs/interop/2026-09-13/REVERSE_ROLE.html" = "../../STANDARDS_AND_VERIFICATION.html#historical-evidence"
+"docs/interop/2026-09-13/SCL_FLOATS.html" = "../../STANDARDS_AND_VERIFICATION.html#historical-evidence"
+"docs/interop/2026-09-13/SCL_TYPES.html" = "../../STANDARDS_AND_VERIFICATION.html#historical-evidence"
+"docs/interop/2026-09-13/VARIABLE_TYPES.html" = "../../STANDARDS_AND_VERIFICATION.html#historical-evidence"
+"docs/interop/2026-09-14/CLIENT_CONCLUDE.html" = "../../STANDARDS_AND_VERIFICATION.html#historical-evidence"
+"docs/interop/2026-09-14/CONCLUDE_INFLIGHT_REPORTS.html" = "../../STANDARDS_AND_VERIFICATION.html#historical-evidence"
+"docs/interop/2026-09-14/CONCLUDE_REFUSAL.html" = "../../STANDARDS_AND_VERIFICATION.html#historical-evidence"
+"docs/interop/2026-09-14/CONCLUDE_TAG_DIAGNOSIS.html" = "../../STANDARDS_AND_VERIFICATION.html#historical-evidence"
+"docs/interop/2026-09-14/SCL_OCTETS.html" = "../../STANDARDS_AND_VERIFICATION.html#historical-evidence"
+"docs/interop/2026-09-15/INDEPENDENT_REPORT_CLOSE.html" = "../../STANDARDS_AND_VERIFICATION.html#historical-evidence"
+"docs/interop/2026-09-16/CLIENT_URCB.html" = "../../STANDARDS_AND_VERIFICATION.html#historical-evidence"

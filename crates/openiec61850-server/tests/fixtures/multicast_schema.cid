@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Original project fixture, MIT OR Apache-2.0; no normative CDC/edition claim. -->
+<SCL xmlns="http://www.iec.ch/61850/2003/SCL" version="2007" revision="B" release="4">
+  <Header id="original-multicast-schema-peer"/>
+  <Communication><SubNetwork name="local" type="8-MMS"><ConnectedAP iedName="Peer" apName="AP1">
+    <GSE ldInst="LD0" cbName="gcb"><Address><P type="MAC-Address">01-0C-CD-01-00-01</P><P type="APPID">1000</P><P type="VLAN-ID">0000</P><P type="VLAN-PRIORITY">4</P></Address></GSE>
+    <SMV ldInst="LD0" cbName="svcb"><Address><P type="MAC-Address">01-0C-CD-04-00-01</P><P type="APPID">4000</P><P type="VLAN-ID">0000</P><P type="VLAN-PRIORITY">4</P></Address></SMV>
+  </ConnectedAP></SubNetwork></Communication>
+  <IED name="Peer"><AccessPoint name="AP1"><Server><Authentication/><LDevice inst="LD0"><LN0 lnClass="LLN0" inst="" lnType="ln0">
+    <Inputs>
+      <ExtRef iedName="Peer" ldInst="LD0" lnClass="LLN0" doName="Mod" daName="stVal" serviceType="GOOSE" srcCBName="gcb"/>
+      <ExtRef iedName="Peer" ldInst="LD0" lnClass="LLN0" doName="Samples" daName="values" serviceType="GOOSE" srcCBName="gcb"/>
+      <ExtRef iedName="Peer" ldInst="LD0" lnClass="LLN0" doName="Mod" daName="stVal" serviceType="SMV" srcCBName="svcb"/>
+      <ExtRef iedName="Peer" ldInst="LD0" lnClass="LLN0" doName="Samples" daName="values" serviceType="SMV" srcCBName="svcb"/>
+    </Inputs>
+    <DataSet name="inputs"><FCDA ldInst="LD0" lnClass="LLN0" doName="Mod" daName="stVal" fc="ST"/><FCDA ldInst="LD0" lnClass="LLN0" doName="Samples" daName="values" fc="MX" ix="1"/></DataSet>
+    <GSEControl name="gcb" type="GOOSE" appID="native-goose" datSet="inputs" confRev="7"/>
+    <SampledValueControl name="svcb" smvID="native-sv" datSet="inputs" confRev="11" nofASDU="1" smpRate="4000" smpMod="SmpPerPeriod" multicast="true"/>
+  </LN0></LDevice></Server></AccessPoint></IED>
+  <DataTypeTemplates>
+    <LNodeType id="ln0" lnClass="LLN0"><DO name="Mod" type="status"/><DO name="Samples" type="samples"/></LNodeType>
+    <DOType id="status" cdc="SPS"><DA name="stVal" bType="BOOLEAN" fc="ST"/></DOType>
+    <DOType id="samples" cdc="MV"><DA name="values" bType="INT32" fc="MX" count="3"/></DOType>
+  </DataTypeTemplates>
+</SCL>

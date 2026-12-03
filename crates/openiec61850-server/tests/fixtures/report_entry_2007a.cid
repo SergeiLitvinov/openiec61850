@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project-authored interoperability fixture. -->
+<SCL xmlns="http://www.iec.ch/61850/2003/SCL" version="2007" revision="A">
+  <Header id="report-entry"/>
+  <IED name="TestIED"><AccessPoint name="AP1"><Server><Authentication/><LDevice inst="LD0">
+    <LN0 lnClass="LLN0" inst="" lnType="ln0"/>
+  </LDevice></Server></AccessPoint></IED>
+  <DataTypeTemplates>
+    <LNodeType id="ln0" lnClass="LLN0"><DO name="Probe" type="probe"/></LNodeType>
+    <DOType id="probe" cdc="BTS">
+      <DA name="timeOfEntry" fc="SR" bType="EntryTime"><Val>1984-01-02T01:00:00.001999+01:00</Val></DA>
+      <DA name="entryID" fc="SR" bType="EntryID"><Val>AP8BAgMEBQY=</Val></DA>
+    </DOType>
+  </DataTypeTemplates>
+</SCL>
