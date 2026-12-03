@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/theme/favicon.svg" width="96" height="96" alt="Разомкнутый контакт между шинами подстанции">
+<img src="docs/theme/favicon.svg" width="96" height="96" alt="Опора ЛЭП с двумя узлами связи">
 
 # open-libiec61850
 

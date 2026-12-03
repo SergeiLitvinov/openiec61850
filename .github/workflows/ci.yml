@@ -637,12 +637,12 @@ jobs:
             "$(cygpath -m "$pcap_link_dir")" "$pcap_version" >> "$(cygpath -u "$GITHUB_ENV")"
 
       - uses: actions/setup-python@v5
-        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main'
         id: sdk-python
         with:
           python-version: '3.12'
       - name: Reproduce the Windows GNU SDK from two clean builds
-        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main'
         shell: msys2 {0}
         env:
           SDK_PYTHON: ${{ steps.sdk-python.outputs.python-path }}
@@ -652,7 +652,7 @@ jobs:
           "$(cygpath -u "$SDK_PYTHON")" tools/reproduce-release-sdk.py "$GITHUB_SHA" target/sdk-reproduction --repository "$GITHUB_REPOSITORY" --check-consumers
 
       - uses: actions/upload-artifact@v4
-        if: always() && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v'))
+        if: always() && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main')
         with:
           name: sdk-reproduction-windows-gnu
           path: |
