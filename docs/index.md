@@ -1,5 +1,5 @@
 <section class="doc-hero" aria-labelledby="documentation">
-<img class="doc-logo" src="theme/favicon.svg" alt="open-libiec61850: transmission tower with two communication nodes" width="96" height="96">
+<img class="doc-logo" src="theme/favicon.svg" alt="open-libiec61850: AC waveform and digital pulse inside a microchip" width="96" height="96">
 <div class="doc-eyebrow">Rust · C ABI · IEC 61850</div>
 <h1 id="documentation">open-libiec61850</h1>
 <p class="doc-lead">Build connected IED applications.</p>

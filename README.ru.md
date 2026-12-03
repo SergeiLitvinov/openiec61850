@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/theme/favicon.svg" width="96" height="96" alt="Опора ЛЭП с двумя узлами связи">
+<img src="docs/theme/favicon.svg" width="96" height="96" alt="Синусоида переменного тока и цифровой импульс в контуре микросхемы">
 
 # open-libiec61850
 

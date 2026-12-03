@@ -155,7 +155,7 @@ if (typeof window !== "undefined" && document.currentScript) {
             document.documentElement.lang = "ru";
             const home = current.pathname === new URL("docs/index.html",base).pathname;
             label.textContent = overview || home ? "" : "Автоперевод · оригинал EN";
-            if (home) document.querySelector(".doc-logo").alt = "Опора ЛЭП с двумя узлами связи";
+            if (home) document.querySelector(".doc-logo").alt = "Синусоида переменного тока и цифровой импульс в контуре микросхемы";
             const search = document.querySelector("#mdbook-searchbar");
             if (search) search.placeholder = "Поиск по английскому оригиналу";
             if (!api) {

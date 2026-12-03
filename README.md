@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/theme/favicon.svg" width="96" height="96" alt="Transmission tower with two communication nodes">
+<img src="docs/theme/favicon.svg" width="96" height="96" alt="AC waveform and digital pulse inside a microchip">
 
 # open-libiec61850
 
