@@ -44,7 +44,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
 a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--library-accent); outline-offset: 4px; }
 .doc-hero { position: relative; padding: 42px 0 34px; margin-bottom: 24px; }
 .doc-logo { display: block; margin-bottom: 24px; width: 96px; height: 96px; }
-.menu-title::before { content: ""; display: inline-block; width: 24px; height: 24px; margin-right: 10px; vertical-align: middle; background: url("docs/theme/favicon.svg") center / contain no-repeat; }
+.menu-title::before { content: ""; display: inline-block; width: 24px; height: 24px; margin-right: 10px; vertical-align: middle; background: url("favicon.svg") center / contain no-repeat; }
 .doc-hero h1 { font-size: clamp(3.4rem, 5vw, 5.8rem); background: linear-gradient(115deg, var(--library-accent), var(--library-accent-alt)); background-clip: text; color: transparent; margin: 14px 0; overflow-wrap: anywhere; }
 .doc-hero .doc-lead { font-size: clamp(2rem, 3vw, 2.9rem); font-weight: 650; line-height: 1.3; letter-spacing: -.025em; max-width: 28ch; margin: 20px 0; }
 .doc-eyebrow { color: var(--library-accent); font-size: 1.2rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; }
@@ -74,3 +74,41 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 .content h2[id], .content h3[id] { scroll-margin-top: 24px; }
 @media (max-width: 650px) { .doc-contents ul { columns: 1; } }
 @media print { .doc-contents { display: none; } }
+
+/* Substation diagram / handbook cover */
+.doc-hero {
+  isolation:isolate; overflow:hidden; border-radius:22px; color:#f5f9ff;
+  background-color:#102c42;
+  background-image:linear-gradient(90deg,#102c42 15%,transparent),
+    linear-gradient(#5bd8c614 1px, transparent 1px),
+    linear-gradient(90deg,#5bd8c614 1px,transparent 1px);
+  background-size:auto,32px 32px,32px 32px;
+  padding:clamp(24px,5vw,56px); margin:20px 0;
+}
+.doc-hero .doc-logo {position:absolute;right:6%;top:42px;width:14%;height:auto;max-width:140px}
+.doc-hero h1 {color:#fff;background:none;font-size:clamp(2.7rem,4vw,5rem);letter-spacing:-.05em}
+.doc-hero .doc-eyebrow {color:#5bd8c6;letter-spacing:.13em}
+.doc-hero .doc-lead {color:#fff;max-width:24ch}
+.doc-hero .doc-description {color:#cbdde7;max-width:58ch}
+.doc-hero .doc-actions a {color:#fff!important;background:#193d54;border:1px solid #72a3b5;border-radius:9px}
+.doc-hero .doc-actions p:first-child a {background:#5bd8c6;color:#102c42!important;border-color:#5bd8c6}
+.doc-grid {counter-reset:section}
+.doc-grid>div {counter-increment:section;border-top:3px solid var(--library-accent)}
+.doc-grid>div::before {content:"0" counter(section);font:600 1.4rem monospace;color:var(--library-accent)}
+main :is(h1,h2,h3) {scroll-margin-top:90px}
+main p {line-height:1.7}
+main td {vertical-align:top}
+@media(max-width:780px) {
+ .doc-hero .doc-logo {position:static;width:60px;margin-bottom:18px}
+ .doc-hero .doc-lead {font-size:2rem}
+ .doc-grid {grid-template-columns:1fr}
+}
+
+.section-picker {margin:8px 12px 8px 0;font:600 14px system-ui}
+.section-picker:not([open]) {float:left}
+.section-picker summary {cursor:pointer;color:var(--links);padding:6px}
+.section-picker input {padding:8px;width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--links);border-radius:6px}
+.section-picker li {margin:8px 0;overflow-wrap:anywhere}
+@media print { .doc-hero {background:white!important;color:black!important}
+.doc-hero :is(h1,p,.doc-eyebrow) {color:black!important}
+.section-picker,[data-language] {display:none!important} }

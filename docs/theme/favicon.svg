@@ -1,22 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
   <title id="title">open-libiec61850</title>
-  <desc id="desc">Connected IED nodes and a sampled signal inside an open network contour.</desc>
-  <defs>
-    <linearGradient id="surface" x2="1" y2="1">
-      <stop stop-color="#102d42"/>
-      <stop offset="1" stop-color="#202b58"/>
-    </linearGradient>
-    <linearGradient id="signal" x2="1" y2="0">
-      <stop stop-color="#62ded0"/>
-      <stop offset="1" stop-color="#a8b7ff"/>
-    </linearGradient>
-  </defs>
-  <rect width="128" height="128" rx="28" fill="url(#surface)"/>
-  <path d="M94 30 64 14 25 36v56l39 22 30-17" fill="none" stroke="#62ded0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M27 65h20l10-20 14 39 11-19h20" fill="none" stroke="url(#signal)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-  <g fill="#a8b7ff">
-    <circle cx="96" cy="30" r="7"/>
-    <circle cx="104" cy="65" r="7"/>
-    <circle cx="96" cy="97" r="7"/>
+  <rect x="1" y="1" width="62" height="62" rx="15" fill="#102c42" stroke="#5bd8c6" stroke-width="2"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="5">
+    <path stroke="#5bd8c6" d="M14 13h36M14 51h36"/>
+    <path stroke="#f3f7fc" d="M32 14v8m0 28v-9l13-17"/>
   </g>
+  <circle cx="32" cy="22" r="4" fill="#ffc96c"/>
+  <circle cx="32" cy="41" r="4" fill="#f3f7fc"/>
 </svg>

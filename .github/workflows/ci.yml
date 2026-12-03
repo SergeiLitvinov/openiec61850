@@ -521,11 +521,11 @@ jobs:
         id: linux-workspace-setup
 
       - name: Reproduce the Linux SDK from two clean builds
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
         run: python3 tools/reproduce-release-sdk.py "$GITHUB_SHA" target/sdk-reproduction --repository "$GITHUB_REPOSITORY" --check-consumers
 
       - uses: actions/upload-artifact@v4
-        if: always() && github.event_name == 'workflow_dispatch'
+        if: always() && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v'))
         with:
           name: sdk-reproduction-linux-gnu
           path: |
@@ -637,12 +637,12 @@ jobs:
             "$(cygpath -m "$pcap_link_dir")" "$pcap_version" >> "$(cygpath -u "$GITHUB_ENV")"
 
       - uses: actions/setup-python@v5
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
         id: sdk-python
         with:
           python-version: '3.12'
       - name: Reproduce the Windows GNU SDK from two clean builds
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
         shell: msys2 {0}
         env:
           SDK_PYTHON: ${{ steps.sdk-python.outputs.python-path }}
@@ -652,7 +652,7 @@ jobs:
           "$(cygpath -u "$SDK_PYTHON")" tools/reproduce-release-sdk.py "$GITHUB_SHA" target/sdk-reproduction --repository "$GITHUB_REPOSITORY" --check-consumers
 
       - uses: actions/upload-artifact@v4
-        if: always() && github.event_name == 'workflow_dispatch'
+        if: always() && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v'))
         with:
           name: sdk-reproduction-windows-gnu
           path: |
@@ -716,7 +716,7 @@ jobs:
 
   fuzz-smoke:
     name: Linux fuzz smoke (ASan)
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
       - name: Check out sources
@@ -843,7 +843,7 @@ jobs:
 
   coverage:
     name: Linux coverage
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
       - name: Check out sources
@@ -874,7 +874,7 @@ jobs:
 
   miri:
     name: Linux Miri (${{ matrix.suite }})
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -937,7 +937,7 @@ jobs:
 
   address-sanitizer:
     name: Linux AddressSanitizer
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
       - name: Check out sources

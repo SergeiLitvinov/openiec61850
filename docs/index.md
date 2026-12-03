@@ -1,5 +1,5 @@
 <section class="doc-hero" aria-labelledby="documentation">
-<img class="doc-logo" src="theme/favicon.svg" alt="open-libiec61850: connected IED nodes and a sampled signal" width="96" height="96">
+<img class="doc-logo" src="theme/favicon.svg" alt="open-libiec61850: substation switch" width="96" height="96">
 <div class="doc-eyebrow">Rust · C ABI · IEC 61850</div>
 <h1 id="documentation">open-libiec61850</h1>
 <p class="doc-lead">Build connected IED applications.</p>
@@ -47,7 +47,7 @@ Use C handles, language bindings and a portable C transport driver with caller-o
 
 <div class="doc-note">
 
-**Pre-alpha library.** Supported profiles and local test results are documented explicitly. Full upstream parity, independent conformance and release acceptance remain in the roadmap.
+**Evaluation release · 0.0.1.** Supported profiles and local test results are documented explicitly. Full upstream parity, independent conformance and release acceptance remain in the roadmap.
 
 </div>
 
@@ -74,7 +74,7 @@ criteria in dependency order. Source and verification limits are stated separate
 
 ## Documentation beside the code
 
-The handbook and all 12 Rust crate APIs build together. Search the handbook from the
+The handbook and all 13 Rust crate APIs build together. Search the handbook from the
 navigation bar; each Rust API includes its own type and method search. Existing guide
 URLs redirect to consolidated chapters, and historical evidence retains its original
 bytes. [Build and preview instructions](DEVELOPMENT.md#documentation-maintenance)

@@ -13,6 +13,26 @@ SPEC.loader.exec_module(DOCS)
 
 
 class SiteLinks(unittest.TestCase):
+    def test_locale_assets_and_inline_references(self):
+        self.write('docs/ru/reviewed.json', '{"Read ⟦0⟧":"Прочитать ⟦0⟧"}')
+        self.write('docs/ru/book.json', '{"Read ⟦0⟧":"Чтение ⟦0⟧"}')
+        self.write('docs/ru/api.json', '{}')
+        self.write('docs/theme/language.js', '// test')
+        content = '<head></head><main><h1 id="read">Read</h1></main>'
+        self.write('site/docs/example.html', content)
+        self.write('site/api/src/file.html', content)
+        with patch.object(DOCS, 'ROOT', self.site):
+            site = self.site / 'site'
+            DOCS.install_languages(site)
+            self.assertIn('../language.js', (site / 'docs/example.html').read_text())
+            self.assertEqual(content, (site / 'api/src/file.html').read_text())
+            catalog = (site / 'ru-book.js').read_text(encoding='utf-8')
+            self.assertIn('Прочитать ⟦0⟧', catalog)
+            self.assertIn('docs/example.html#read', catalog)
+            self.write('docs/ru/reviewed.json', '{"Read ⟦0⟧":"Прочитать"}')
+            with self.assertRaisesRegex(ValueError, 'inline references'):
+                DOCS.install_languages(site)
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)

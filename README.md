@@ -1,8 +1,10 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/SergeiLitvinov/openiec61850/main/docs/theme/favicon.svg" width="96" height="96" alt="Connected IED nodes and a sampled signal">
+<img src="docs/theme/favicon.svg" width="96" height="96" alt="Substation switch">
 
 # open-libiec61850
+
+**English** · [Русский](README.ru.md)
 
 **Build IEC 61850 clients and servers in Rust or C.**
 
@@ -78,6 +80,8 @@ Directory ownership and placement rules are in
 [workspace layout](docs/DEVELOPMENT.md#workspace-layout-and-cleanup).
 
 ## Documentation
+
+Use EN or RU in the handbook and Rust API. RU + EN shows the source text alongside translated paragraphs. The Russian technical reference uses machine translation. English defines API behavior. The Russian section finder searches both sets of headings. Full-text and identifier search use the original text.
 
 - [User guide](docs/USER_GUIDE.md): implemented behavior and practical workflows.
 - [Documentation portal](docs/index.md): handbook, examples and generated Rust API.

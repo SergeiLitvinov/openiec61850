@@ -943,7 +943,9 @@ Panics or Safety sections only where applicable. Prefer intra-doc links.
 Executable examples belong in rustdoc or example targets; use `no_run` for examples
 that compile but need external resources, not `ignore` to hide failures.
 
-The web site combines mdBook 0.5.4 with all 12 crate APIs. Long chapters receive a
+The offline language selector uses exact English phrases in `docs/ru/book.json` and `docs/ru/api.json`. Edited translations in `docs/ru/reviewed.json` take precedence. Keep every numbered inline reference exactly once. Updated or missing phrases stay in English until translated. The build checks references and loads Russian text only on request. No external translation service runs in the browser.
+
+The web site combines mdBook 0.5.4 with all 13 crate APIs. Long chapters receive a
 collapsible section navigator generated from rendered heading IDs; headings remain
 the single source for that navigation. Python 3.11+ is required.
 
@@ -1119,6 +1121,8 @@ them. The full upstream target and the caller-owned embedded acceptance gates
 remain in the [roadmap](../ROADMAP.md).
 
 ### Candidate verification and publication
+
+Version tags trigger coverage, AddressSanitizer, fuzz smoke, five Miri suites and two clean SDK builds on Linux and Windows. Before protected publication, CI and documentation must pass for the same tag and commit. The release check rejects skipped required jobs and incomplete results.
 
 Before enabling `RELEASE_ENVIRONMENT_CONFIGURED=true`, configure the `release`
 environment for version tags, independent review, prevention of self-review/admin

@@ -8,6 +8,7 @@ import html
 import html.parser
 import http.server
 import io
+import json
 import os
 from pathlib import Path
 import platform
@@ -338,7 +339,7 @@ def add_chapter_navigation(site: Path) -> None:
         if main is None:
             continue
         headings = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', main[1], re.S)
-        if len(headings) < 6:
+        if len(headings) < 6 or 'class="doc-hero"' in main[1]:
             continue
         links = []
         for anchor, label in headings:
@@ -352,6 +353,47 @@ def add_chapter_navigation(site: Path) -> None:
                          main[1], count=1)
         page.write_text(source[:main.start(1)] + content + source[main.end(1):],
                         encoding='utf-8')
+
+
+def install_languages(site: Path) -> None:
+    """Share one set of anchors and examples across both reading languages."""
+    folder = ROOT / 'docs/ru'
+    reviewed = json.loads((folder / 'reviewed.json').read_text(encoding='utf-8'))
+    for kind in ('book', 'api'):
+        entries = json.loads((folder / f'{kind}.json').read_text(encoding='utf-8'))
+        entries.update(reviewed)
+        for key, value in entries.items():
+            slots = r'⟦\d+⟧'
+            if sorted(re.findall(slots, key)) != sorted(re.findall(slots, value)):
+                raise ValueError(f'Broken Russian inline references: {key[:80]}')
+            if key not in reviewed:
+                before = re.findall(r'\d+', re.sub(slots, '', key))
+                after = re.findall(r'\d+', re.sub(slots, '', value))
+                if before != after:
+                    raise ValueError(f'Unreviewed numeric change: {key[:80]}')
+        payload = json.dumps(entries, ensure_ascii=False, separators=(',', ':'))
+        if kind == 'book':
+            headings = []
+            for page in site.rglob('*.html'):
+                if page.name in ('print.html', 'README.ru.html') or page.is_relative_to(site / 'api'):
+                    continue
+                content = page.read_text(encoding='utf-8')
+                for anchor, body in re.findall(r'<h[1-4] id="([^"]+)">(.*?)</h[1-4]>', content, re.S):
+                    name = html.unescape(re.sub(r'<[^>]+>', '', body))
+                    href = page.relative_to(site).as_posix() + '#' + html.unescape(anchor)
+                    headings.append((name, href))
+            payload += ';window.iecSections=' + json.dumps(sorted(headings), ensure_ascii=False)
+        (site / f'ru-{kind}.js').write_text('window.iecRussian=' + payload + ';', encoding='utf-8')
+    shutil.copyfile(ROOT / 'docs/theme/language.js', site / 'language.js')
+    for page in site.rglob('*.html'):
+        if page.is_relative_to(site / 'api/src'):
+            continue
+        source = page.read_bytes()
+        if b'<main' not in source or b'</head>' not in source:
+            continue
+        prefix = '../' * (len(page.relative_to(site).parts) - 1)
+        tag = f'<script defer src="{prefix}language.js"></script>'.encode()
+        page.write_bytes(source.replace(b'</head>', tag + b'</head>', 1))
 
 
 def build(skip_api: bool) -> None:
@@ -384,6 +426,7 @@ def build(skip_api: bool) -> None:
             '<title>open-libiec61850 documentation</title>'
             f'<meta http-equiv="refresh" content="0; url={target}">'
             f'<a href="{target}">Open documentation</a></html>', encoding='utf-8')
+    install_languages(SITE)
     (SITE / '.nojekyll').touch()
     check(include_source=True)
     print(f'Built {count} handbook chapters plus Rust API: {SITE}', flush=True)

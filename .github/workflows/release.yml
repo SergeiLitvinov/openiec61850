@@ -32,6 +32,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
+      actions: read
       id-token: write
       attestations: write
     outputs:
@@ -130,6 +131,13 @@ jobs:
           [[ $(jq -r '.object.sha' <<<"$tag_json") == $(git rev-parse HEAD) ]]
           [[ $(jq -r '.verification.verified' <<<"$tag_json") == true ]]
           echo "tag_object=$tag_sha" >> "$GITHUB_OUTPUT"
+
+      - name: Require successful extended checks for the release tag
+        if: inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: python3 tools/check_release_ci.py
 
       - name: Require committed release notes for a tagged candidate
         if: steps.identity.outputs.tagged == 'true'

@@ -30,6 +30,9 @@ def tracked_paths(commit):
 
 
 def pin_links(document, text, tracked, base, commit):
+    if document == "README.md" and "docs/theme/favicon.svg" in tracked:
+        raw = base.replace("https://github.com/", "https://raw.githubusercontent.com/")
+        text = text.replace('src="docs/theme/favicon.svg"', f'src="{raw}/{commit}/docs/theme/favicon.svg"')
     def pin(match):
         target = match[2]
         url = urlsplit(target.removeprefix("<").removesuffix(">"))
