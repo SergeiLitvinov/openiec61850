@@ -22,7 +22,7 @@ def run(command, env=None):
     return result.stdout
 
 
-def hosted_c_editions(peer, windows):
+def hosted_c_editions(peer, windows, independent=False):
     run(["cargo", "build", "--locked", "-p", "openiec61850-ffi"])
     library = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")) / "debug"
     server = peer.with_name("native_report_edition_server" + (".exe" if windows else ""))
@@ -37,6 +37,15 @@ def hosted_c_editions(peer, windows):
     profiles += [(source, edition, flags) for source in ("static", "scl")
                  for edition in (1, 2, 3) for flags in range(1 if edition == 1 else 4)]
     profiles.append(("scl", 0, 0))
+    peers = [(peer, "UPSTREAM")]
+    if independent:
+        from independent_mms import build_peer
+        peers.append((build_peer("edition-client"), "INDEPENDENT"))
+    for client, label in peers:
+        check_editions(client, label, profiles, server, env)
+
+
+def check_editions(peer, label, profiles, server, env):
     for source, edition, flags in profiles:
         with socket.socket() as reservation:
             reservation.bind(("127.0.0.1", 0))
@@ -50,14 +59,14 @@ def hosted_c_editions(peer, windows):
                 if source not in ("static", "scl"):
                     mode = "--indexed-1" if source == "ed1" else "--indexed-2"
                 result = subprocess.run([peer, str(port), mode], capture_output=True, text=True, timeout=60)
-                if result.returncode or "UPSTREAM REPORT EDITION PASS" not in result.stdout:
+                if result.returncode or f"{label} REPORT EDITION PASS" not in result.stdout.splitlines():
                     raise RuntimeError(f"{source} report edition {edition}, flags {flags}: {result.stderr}")
                 if process.wait(timeout=10):
                     raise RuntimeError("C server failed after disconnect")
             finally:
                 if process.poll() is None:
                     process.kill()
-    print("PASS hosted C server / pinned upstream: 9 static + 9 SCL schemas + default + 5 indexed XML profiles", flush=True)
+    print(f"PASS hosted C server / pinned {label.lower()}: 9 static + 9 SCL schemas + default + 5 indexed XML profiles", flush=True)
 
 
 def main():
@@ -67,11 +76,20 @@ def main():
     workload.add_argument("--load", action="store_true", help="Full 3x3 TCP drain/second-client/cancellation matrix")
     workload.add_argument("--pressure", action="store_true", help="Deterministic driver WouldBlock/short-write tests with the real TCP peer")
     workload.add_argument("--disconnect", action="store_true", help="Real process/socket loss with a held frame and replacement consumer")
-    workload.add_argument("--kernel", action="store_true", help="Observe actual kernel WouldBlock while the peer holds its first callback")
+    workload.add_argument("--kernel", action="store_true", help="Drain and reconnect after actual kernel WouldBlock during BRCB replay")
     workload.add_argument("--wire-pdu", action="store_true", help="Verify Initiate local detail and report PDU lengths with upstream raw MMS callbacks")
     parser.add_argument("--repetitions", type=int, choices=range(1,11), default=3)
     parser.add_argument("--release", action="store_true")
+    parser.add_argument("--independent-editions", action="store_true", help="Repeat hosted report profiles with pinned csp0924")
+    parser.add_argument("--independent-delivery", action="store_true", help="Run paired URCB/BRCB delivery and interrupted segment replay")
+    parser.add_argument("--paired-journal", action="store_true", help="Compare hosted ReadJournal pages with both pinned clients")
     args = parser.parse_args()
+    if args.paired_journal and len(sys.argv) != 2:
+        parser.error("--paired-journal must be used alone")
+    if args.independent_delivery and len(sys.argv) != 2:
+        parser.error("--independent-delivery must be used alone")
+    if args.independent_editions and not args.wire_pdu:
+        parser.error("--independent-editions requires --wire-pdu")
     if sys.platform not in ("win32", "linux"):
         parser.error("The pinned peer harness supports Windows GNU and Linux")
     if args.budgets and not args.release:
@@ -89,6 +107,7 @@ def main():
     source = ROOT / ".standards/upstream/libiec61850"
     if run(["git", "-C", source, "rev-parse", "HEAD"]).strip() != PIN or run(["git", "-C", source, "status", "--porcelain"]).strip():
         raise RuntimeError("Unexpected or dirty comparison source")
+    args.wire_pdu |= args.independent_delivery
     profile = "wire" if args.wire_pdu else "quiet"
     build = ROOT / f"target/upstream-report-{profile}-build{suffix}"
     # Report clients are polled to completion before reading stdout. The shared peer
@@ -106,17 +125,44 @@ def main():
         raise RuntimeError("Wrong independent build identity")
     run(["cmake", "--build", build, "--target", "iec61850", "--parallel", "2"])
     peer_name = "upstream_owned_report_wire_client" if args.wire_pdu else "upstream_owned_report_client"
+    if args.paired_journal:
+        peer_name = "upstream_journal_pages"
     peer = ROOT / "target/interop" / (peer_name + (".exe" if windows else ""))
     peer.parent.mkdir(parents=True, exist_ok=True)
     includes = ("hal/inc", "src/common/inc", "src/mms/inc", "src/iec61850/inc", "src/tls", "src/logging")
     platform_libs = ["-lws2_32", "-lwinmm"] if windows else ["-pthread", "-lpcap"]
     run(["gcc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-I" + str(build / "config")]
         + ["-I" + str(source / item) for item in includes]
-        + [ROOT / "tests/interop/upstream_owned_report_client.c", build / "src/libiec61850.a",
+        + [ROOT / "tests/interop" / ("upstream_journal_pages.c" if args.paired_journal else "upstream_owned_report_client.c"), build / "src/libiec61850.a",
            build / "hal/libhal.a"] + platform_libs + ["-o", peer])
     print("PEER", PIN, "SHA256", hashlib.sha256(peer.read_bytes()).hexdigest(), flush=True)
+    if args.paired_journal:
+        from independent_mms import build_peer
+        clients = dict(OPENIEC61850_UPSTREAM_JOURNAL=str(peer),
+                       OPENIEC61850_INDEPENDENT_JOURNAL=build_peer("journal-client"))
+        output = run(["cargo", "test", "--locked", "-p", "openiec61850-server", "--lib",
+                      "paired_journal_pages", "--", "--ignored", "--nocapture"], dict(os.environ, **clients))
+        if any(name + " JOURNAL PAGES PASS" not in output for name in clients):
+            raise RuntimeError("Missing journal checks")
+        print(output)
+        return
+    if args.independent_delivery:
+        from independent_mms import build_peer
+        clients = dict(OPENIEC61850_OWNED_REPORT_CLIENT=str(peer),
+                       OPENIEC61850_INDEPENDENT_REPORT_CLIENT=build_peer("delivery-client"))
+        output = run(["cargo", "test", "--locked", "-p", "openiec61850-server", "--lib",
+                      "independent_report_delivery", "--", "--ignored", "--nocapture", "--test-threads=1"],
+                     dict(os.environ, **clients))
+        if any(name + " REPORT DELIVERY PASS" not in output for name in clients):
+            raise RuntimeError("Missing delivery checks")
+        if any(label + " INTERRUPTED REPLAY PASS" not in output for label in ("UPSTREAM", "INDEPENDENT")):
+            raise RuntimeError("Missing interrupted replay checks")
+        if output.splitlines().count("BRCB TCP CUT admitted=3 connections=0 replayed=2") != 2:
+            raise RuntimeError("Missing server-side TCP cut evidence")
+        print(output)
+        return
     if args.wire_pdu:
-        hosted_c_editions(peer, windows)
+        hosted_c_editions(peer, windows, args.independent_editions)
     output = run(["cargo", "test", "--locked", *(["--release"] if args.release else []), "-p", "openiec61850-server", "--lib",
                   "--", "--ignored", "--nocapture", "--test-threads=1",
                   *(["pinned_upstream_owned_report_budgets"] if args.budgets else
@@ -139,7 +185,8 @@ def main():
         raise RuntimeError("Missing independent reconnect after an incomplete segmented report")
     if args.kernel:
         print(output, flush=True)
-        if "OWNED KERNEL PASS" not in output:
+        if any(output.count(f"OWNED KERNEL PASS reconnect={mode} ") != 1
+               for mode in ("false", "true")):
             raise RuntimeError("Kernel saturation profile did not run")
         return
     if args.budgets:

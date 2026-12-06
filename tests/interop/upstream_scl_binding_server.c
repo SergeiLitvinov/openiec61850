@@ -106,10 +106,12 @@ int main(int argc,char **argv)
     IedServer_setLocalIpAddress(server,"127.0.0.1"); IedServer_start(server,(int)port);
     if(!IedServer_isRunning(server)) return 4;
     printf("LISTENING %ld\n",port);fflush(stdout);
-    (void)getchar();
+    int stop = getchar();
     IedServer_stop(server); IedServer_destroy(server); IedModel_destroy(model);
+    if (stop != '\n') return 6;
     printf("PEER PASS reads=%u writes=%u observer_writes=%u denied=%u delayed=%u directories=%u directory_denied=%u definitions=%u\n",
         atomic_load(&reads),atomic_load(&writes),atomic_load(&observer_writes),atomic_load(&denied),atomic_load(&delayed),atomic_load(&directories),atomic_load(&directory_denied),atomic_load(&definitions));
+    if (fflush(stdout) != 0 || ferror(stdout)) return 7;
     unsigned expected=(mode>=24&&mode<=26)?(buffered?1u:2u):0u;
     return atomic_load(&observer_writes)||atomic_load(&writes)!=expected?5:0;
 }

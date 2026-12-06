@@ -1,21 +1,8 @@
 //! Certificate-authenticated GDOI with an independent push-capable authority.
 use super::*;
-use openiec61850_scl::{
-    engineering::{EngineeringDocument, EngineeringLimits, RoutedRole, RoutedService},
-    model::DocumentKind,
-    version::{CompatibilityPolicy, SclEdition},
-};
+use crate::groups::{SCL, document};
+use openiec61850_scl::engineering::{RoutedRole, RoutedService};
 use std::io::Read;
-const SCL: &str = include_str!("routed.scd");
-fn document(xml: &str) -> EngineeringDocument {
-    EngineeringDocument::parse(
-        xml.as_bytes(),
-        DocumentKind::Scd,
-        CompatibilityPolicy::Exact(SclEdition::Edition2_1),
-        EngineeringLimits::default(),
-    )
-    .unwrap()
-}
 
 pub(super) fn delivered(input: &mut impl Read, receipt: u64) -> ScheduledTrafficKey<Delivered> {
     let mut bytes = [0; 44];
@@ -235,39 +222,4 @@ pub(super) fn read_push(input: &mut impl std::io::Read) -> Vec<u8> {
     let mut packet = vec![0; usize::from(u16::from_be_bytes(len))];
     input.read_exact(&mut packet).unwrap();
     packet
-}
-
-#[test]
-fn scl_group_policy_refusals() {
-    let limits = Default::default();
-    let graph = document(SCL);
-    let resolve = |ied, role| graph.routed_group_floors::<2>(ied, role, limits, |_| Some(0));
-    assert!(resolve("publisher", RoutedRole::Subscriber).is_err());
-    assert!(resolve("subscriber", RoutedRole::Publisher).is_err());
-    assert!(
-        graph
-            .routed_group_floors::<1>("subscriber", RoutedRole::Subscriber, limits, |_| Some(0))
-            .is_err()
-    );
-    assert!(
-        graph
-            .routed_group_floors::<2>("subscriber", RoutedRole::Subscriber, limits, |_| None)
-            .is_err()
-    );
-    for xml in [
-        SCL.replace("239.192.0.1", "192.0.2.1"),
-        SCL.replace(">subscriber</IEDName>", ">missing</IEDName>"),
-        SCL.replace("srcCBName=\"sv\"", "srcCBName=\"absent\""),
-        SCL.replace(
-            "smvID=\"stream\"/>",
-            "smvID=\"stream\"><IEDName>publisher</IEDName></SampledValueControl>",
-        ),
-    ] {
-        assert!(document(&xml).routed_groups(limits).is_err());
-    }
-    let l2 = document(&SCL.replace(
-        "<P type=\"IP\">239.192.0.1</P>",
-        "<P type=\"APPID\">1001</P>",
-    ));
-    assert!(l2.routed_groups(limits).unwrap().is_empty());
 }

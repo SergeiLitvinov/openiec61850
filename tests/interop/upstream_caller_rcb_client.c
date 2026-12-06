@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT OR Apache-2.0
  * Original public-API comparison fixture, separately linked to pinned upstream. */
+#include "upstream_control_block_profile.h"
 #include "iec61850_client.h"
 #include "mms_client_connection.h"
 #include <stdio.h>
@@ -225,6 +226,7 @@ int main(int argc,char **argv)
     IedConnection connection=IedConnection_create();IedClientError error=IED_ERROR_OK;
     IedConnection_connect(connection,&error,"127.0.0.1",atoi(argv[1]));
     int ok=error==IED_ERROR_OK;MmsConnection c=IedConnection_getMmsConnection(connection);
+    if(ok) ok=check_control_block_profile(c,argv[2],0,4);
     if(ok && !strcmp(argv[2],"cycle")) ok=bit_fields(c);
     if(ok && !strcmp(argv[2],"attributes")) ok=attribute_refusals(c);
     if(ok) ok=!strcmp(argv[2],"joint-producers")?joint_producers(c):!strncmp(argv[2],"mixed-",6)?mixed(c,!strcmp(argv[2],"mixed-partial")):!strcmp(argv[2],"rollback")?rollback(c):commands(c,argv[2])&&status(c,argv[2],1);

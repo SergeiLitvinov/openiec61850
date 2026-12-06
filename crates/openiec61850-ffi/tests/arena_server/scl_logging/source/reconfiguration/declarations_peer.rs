@@ -296,6 +296,14 @@ pub(super) fn run_profile(
         };
         let mut config = crate::server_arena::config();
         config.deadline_ms = 60_000;
+        config.policy.services_supported_unused_bits = 3;
+        let advertised = if graph.is_some() {
+            // Status, Identify, Read, Write, attributes, DefineNamedVariableList,
+            // ReadJournal, FileOpen/Read/Close and InformationReport.
+            [0xae, 0x10, 0, 0, 0, 0, 0, 0, 0x40, 0xe1, 0]
+        } else {
+            [0x0e, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        };
         let mut required = OpenIec61850ArenaServerLayout::default();
         assert_eq!(
             no_alloc(|| unsafe { openiec61850_arena_server_layout(config, &raw mut required) }),
@@ -306,7 +314,13 @@ pub(super) fn run_profile(
         let length = required.bytes;
         assert_eq!(
             no_alloc(|| unsafe {
-                openiec61850_arena_server_init(server, length, config, span(&[0xff]), span(&[0xff]))
+                openiec61850_arena_server_init(
+                    server,
+                    length,
+                    config,
+                    span(&[0xff]),
+                    span(&advertised),
+                )
             }),
             0
         );

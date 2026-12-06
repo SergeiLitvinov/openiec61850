@@ -47,11 +47,18 @@ static void committed(MmsConnection c,int domain,int changed)
     integer(c,domain,"LLN0$SG$Setting$setVal",changed?(domain?44:33):(domain?110:11));
     if(domain) integer(c,domain,"LLN0$SG$Other$setVal",changed?55:210);
 }
-static IedConnection connect_to(int port)
+static IedConnection connect_to(int port,int graph)
 {
     IedConnection c=IedConnection_create(); IedClientError error=IED_ERROR_OK;
     IedConnection_setConnectTimeout(c,5000); IedConnection_setRequestTimeout(c,5000);
-    IedConnection_connect(c,&error,"127.0.0.1",port); require(error==IED_ERROR_OK,"connect"); return c;
+    IedConnection_connect(c,&error,"127.0.0.1",port); require(error==IED_ERROR_OK,"connect");
+    MmsConnectionParameters params=MmsConnection_getMmsConnectionParameters(IedConnection_getMmsConnection(c));
+    unsigned char expected[11]={0x0e};
+    if(graph) { expected[0]=0xae; expected[1]=0x10; expected[8]=0x40; expected[9]=0xe1; }
+    require(!memcmp(params.servicesSupported,expected,sizeof expected),"advertised services");
+    require(params.maxPduSize==1024 && params.dataStructureNestingLevel==4 &&
+        params.maxServOutstandingCalling==4 && params.maxServOutstandingCalled==4,"association limits");
+    return c;
 }
 static void close_connection(IedConnection c) { IedConnection_close(c); IedConnection_destroy(c); }
 static void schema(MmsConnection c,int domain)
@@ -73,7 +80,7 @@ int main(int argc,char **argv)
     int graph=argc==4; if(graph && strcmp(argv[3],"--graph") && strcmp(argv[3],"--live-graph")) return 2;
     graph_live=graph && !strcmp(argv[3],"--live-graph");
     int port=atoi(argv[1]); if(port<1024 || port>65535) return 2;
-    IedConnection connection=connect_to(port); MmsConnection c=IedConnection_getMmsConnection(connection);
+    IedConnection connection=connect_to(port,graph); MmsConnection c=IedConnection_getMmsConnection(connection);
     if(graph) graph_cycle(c,0);
     for(int d=0;d<2;d++) {
         schema(c,d); scalar(c,d,"LLN0$SP$SGCB$NumOfSG",d?3:2);
@@ -92,7 +99,7 @@ int main(int argc,char **argv)
         MmsValue_delete(utc);
     }
     close_connection(connection);
-    connection=connect_to(port); c=IedConnection_getMmsConnection(connection);
+    connection=connect_to(port,graph); c=IedConnection_getMmsConnection(connection);
     if(graph) graph_cycle(c,1);
     for(int d=0;d<2;d++) {
         scalar(c,d,"LLN0$SP$SGCB$ActSG",2); committed(c,d,1);
@@ -101,7 +108,7 @@ int main(int argc,char **argv)
         write_value(c,d,"LLN0$SE$Setting$setVal",MmsValue_newIntegerFromInt32(999),1);
     }
     close_connection(connection);
-    connection=connect_to(port); c=IedConnection_getMmsConnection(connection);
+    connection=connect_to(port,graph); c=IedConnection_getMmsConnection(connection);
     if(graph) graph_cycle(c,2);
     for(int d=0;d<2;d++) {
         scalar(c,d,"LLN0$SP$SGCB$EditSG",0); scalar(c,d,"LLN0$SP$SGCB$ActSG",2); committed(c,d,1);

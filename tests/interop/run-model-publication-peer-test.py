@@ -61,6 +61,7 @@ def execute(arguments, timeout=240):
 
 
 class Acceptance:
+    peer = "UPSTREAM"
     """Only release a paused peer after its exact next original model was committed."""
     def __init__(self):
         self.phase = 0
@@ -70,12 +71,17 @@ class Acceptance:
         self.complete = False
 
     def observe(self, owner, line):
-        client = re.fullmatch(r"CLIENT PHASE ([1-4]) PASS domains=([12]) variables=([12])", line)
-        publication = re.fullmatch(r"SERVER PUBLISHED generation=([2-4]) rows=([12]) dataset_generation=(\d+)", line)
+        client = re.fullmatch(r"CLIENT PHASE ([1-4]) PASS domains=([12]) variables=([23])", line)
+        publication = re.fullmatch(r"SERVER PUBLISHED generation=([2-4]) rows=([23]) dataset_generation=(\d+)", line)
+        branches = self.peer == "INDEPENDENT BRANCH"
+        if branches:
+            client = re.fullmatch(r"CLIENT BRANCH ([1-4]) PASS", line)
         if owner == "client" and client:
-            phase, domains, variables = map(int, client.groups())
-            if (phase != self.phase + 1 or self.pending is not None or self.server_done
-                    or domains != (2 if phase == 4 else 1) or variables != (2 if phase <= 2 else 1)):
+            phase = int(client[1])
+            if phase != self.phase + 1 or self.pending is not None or self.server_done:
+                raise RuntimeError("Unexpected client phase " + line)
+            if not branches and (int(client[2]) != (2 if phase == 4 else 1)
+                                 or int(client[3]) != (3 if phase <= 2 else 2)):
                 raise RuntimeError("Unexpected client observation " + line)
             self.phase = phase
             if phase == 4:
@@ -85,7 +91,7 @@ class Acceptance:
         if owner == "server" and publication:
             generation, rows, definition = map(int, publication.groups())
             if (generation != self.pending or generation != self.phase + 1 or definition != 1
-                    or rows != (2 if generation in (2, 4) else 1)):
+                    or rows != (3 if generation in (2, 4) else 2)):
                 raise RuntimeError("Unexpected server publication " + line)
             self.publications += 1
             self.pending = None
@@ -95,7 +101,7 @@ class Acceptance:
                 raise RuntimeError("Premature server completion")
             self.server_done = True
             return "client", "\n"
-        if owner == "client" and line == "UPSTREAM PUBLICATION PASS connections=1 phases=4":
+        if owner == "client" and line == self.peer + " PUBLICATION PASS connections=1 phases=4":
             if not self.server_done or self.phase != 4 or self.complete:
                 raise RuntimeError("Premature client completion")
             self.complete = True
@@ -104,7 +110,7 @@ class Acceptance:
         return None
 
 
-def supervise(server_path, client_path, env, *, default_selection=False):
+def supervise(server_path, client_path, env, *, default_selection=False, independent=False, branches=False):
     from discovery_mutation_proxy import ChangingDiscoveryProxy
 
     with socket.socket() as reservation:
@@ -116,6 +122,8 @@ def supervise(server_path, client_path, env, *, default_selection=False):
 
     def start(owner, path, endpoint):
         arguments = [str(path), str(endpoint)]
+        if branches and owner == "client":
+            arguments.append("--branches")
         if default_selection:
             arguments.append("--default-selection")
         process = subprocess.Popen(arguments, cwd=ROOT, env=env,
@@ -140,10 +148,14 @@ def supervise(server_path, client_path, env, *, default_selection=False):
         if events.get(timeout=15) != ("server", f"LISTENING {port}"):
             raise RuntimeError("Comparison listener failed")
         branch = BranchDefinition()
-        proxy = ChangingDiscoveryProxy(port, oracle=branch)
-        proxy.__enter__()
-        start("client", client_path, proxy.port)
         acceptance = Acceptance()
+        if independent:
+            acceptance.peer = "INDEPENDENT BRANCH" if branches else "INDEPENDENT"
+            start("client", client_path, port)
+        else:
+            proxy = ChangingDiscoveryProxy(port, oracle=branch)
+            proxy.__enter__()
+            start("client", client_path, proxy.port)
         while not acceptance.complete:
             owner, line = events.get(timeout=20)
             if line is None:
@@ -165,7 +177,7 @@ def supervise(server_path, client_path, env, *, default_selection=False):
         expected = {b"LLN0$branch"}
         if not default_selection:
             expected.add(b"LLN0$branchOverlap")
-        if branch.replacements != expected:
+        if not independent and branch.replacements != expected:
             raise RuntimeError("Missing authored branch definitions")
     except Exception as error:
         raise RuntimeError(str(error) + "\n" + "\n".join(
@@ -185,14 +197,19 @@ def supervise(server_path, client_path, env, *, default_selection=False):
 
 
 def main():
-    if os.name != "nt":
-        raise RuntimeError("This comparison uses the pinned Windows GNU build")
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--paired", action="store_true")
+    args = parser.parse_args()
+    windows = os.name == "nt"
+    suffix = ".exe" if windows else ""
+    target = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
     source = ROOT / ".standards/upstream/libiec61850"
     if execute(["git", "-C", str(source), "rev-parse", "HEAD"]).strip() != PIN:
         raise RuntimeError("Unexpected comparison revision")
     if execute(["git", "-C", str(source), "status", "--porcelain"]).strip():
         raise RuntimeError("Comparison checkout must be clean")
-    build = ROOT / "target/upstream-peer-build"
+    build = ROOT / ("target/upstream-report-quiet-build" if windows else "target/upstream-report-quiet-build-linux")
     home = "CMAKE_HOME_DIRECTORY:INTERNAL=" + source.as_posix()
     if home.casefold() not in (build / "CMakeCache.txt").read_text(encoding="utf-8").casefold():
         raise RuntimeError("Comparison build has the wrong source identity")
@@ -201,26 +218,32 @@ def main():
              "-DDEBUG_COTP=OFF", "-DDEBUG_ISO_SERVER=OFF"])
     execute(["cmake", "--build", str(build), "--target", "iec61850", "--parallel", "2"])
     execute(["cargo", "build", "--locked", "--offline", "-p", "openiec61850-ffi", "--all-features"])
-    destination = ROOT / "target/interop"
+    destination = target / "interop"
     destination.mkdir(parents=True, exist_ok=True)
-    server = destination / "native_model_publication_server.exe"
-    client = destination / "upstream_model_publication_client.exe"
-    library = ROOT / "target/debug/openiec61850_ffi.dll"
+    server = destination / ("native_model_publication_server" + suffix)
+    client = destination / ("upstream_model_publication_client" + suffix)
+    library = target / "debug" / ("openiec61850_ffi.dll" if windows else "libopeniec61850_ffi.so")
     flags = ["gcc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror"]
     execute(flags + ["-I" + str(ROOT / "crates/openiec61850-ffi/include"),
                      str(ROOT / "tests/interop/native_model_publication_server.c"), str(library),
-                     "-lws2_32", "-o", str(server)])
+                     *(["-lws2_32"] if windows else []), "-o", str(server)])
     includes = ["hal/inc", "src/common/inc", "src/mms/inc", "src/iec61850/inc", "src/tls", "src/logging"]
     execute(flags + ["-I" + str(build / "config")]
             + ["-I" + str(source / item) for item in includes]
             + [str(ROOT / "tests/interop/upstream_model_publication_client.c"),
                str(build / "src/libiec61850.a"), str(build / "hal/libhal.a"),
-               "-lws2_32", "-lwinmm", "-o", str(client)])
+               *(["-lws2_32", "-lwinmm"] if windows else ["-pthread", "-lpcap"]), "-o", str(client)])
     for label, path in (("PEER " + PIN, client), ("NATIVE", server), ("LIBRARY", library)):
         print(f"{label} SHA256 {hashlib.sha256(path.read_bytes()).hexdigest()}", flush=True)
-    env = dict(os.environ, PATH=str(library.parent) + os.pathsep + os.environ.get("PATH", ""))
+    env = dict(os.environ, LD_LIBRARY_PATH=str(library.parent), PATH=str(library.parent) + os.pathsep + os.environ.get("PATH", ""))
     supervise(server, client, env)
     supervise(server, client, env, default_selection=True)
+    if args.paired:
+        from independent_mms import build_peer
+        peer = build_peer("publication-client")
+        for default in (False, True):
+            for branches in (False, True):
+                supervise(server, peer, env, default_selection=default, independent=True, branches=branches)
     print("PASS opt-in and default AlternateAccess write policies", flush=True)
 
 

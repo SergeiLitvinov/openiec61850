@@ -13745,7 +13745,7 @@ typedef struct {
   uint32_t source_state;
   /**
    * 0=success,1..10=existing type-path diagnostics,11=work/depth (global refusal),
-   * 12=source unavailable,13=reserved,14=invalid DO/DA shape,
+   * 12=source unavailable,13=missing LD,14=invalid DO/DA shape,
    * 15=invalid intermediate choices. Semantic failures publish no partial trace.
    */
   uint32_t diagnostic;
@@ -15880,6 +15880,63 @@ typedef struct {
    */
   uint32_t metadata_origin;
 } OpenIec61850SclPhysicalDefinition;
+#endif
+
+#if defined(OPENIEC61850_HOSTED)
+/**
+ * Optional operator declarations about the final physical value. Zero means unknown.
+ */
+typedef struct {
+  /**
+   * 1 current, 2 voltage, 3 active power, 4 reactive power, 5 apparent power,
+   * 6 frequency, 7 angle, 8 resistance, 9 temperature, 10 dimensionless ratio.
+   */
+  uint32_t quantity;
+  /**
+   * 1 instantaneous, 2 RMS. Supported for current and voltage only.
+   */
+  uint32_t form;
+  /**
+   * 1 phase-neutral, 2 line-line. Voltage only.
+   */
+  uint32_t connection;
+  /**
+   * 1 A, 2 B, 3 C, 4 AB, 5 BC, 6 CA, 7 BA, 8 CB, 9 AC.
+   * Voltage requires matching connection, current permits A/B/C only.
+   */
+  uint32_t phase;
+  /**
+   * Positive final active/reactive power means 1 import, 2 export.
+   */
+  uint32_t direction;
+} OpenIec61850PhysicalMeaning;
+#endif
+
+#if defined(OPENIEC61850_HOSTED)
+/**
+ * Historical, scoped to the exact queried owner and row. No live admission.
+ * Edition, instance and template context are those of the retained original XML.
+ * Mask bits 0..6: quantity, form, connection, phase, direction, local output unit,
+ * arithmetic sign (configuration.flags bit 1). Neither mask set means unknown.
+ */
+typedef struct {
+  /**
+   * Exact role proofs, revision and conversion policy.
+   */
+  OpenIec61850SclPhysicalDefinition definition;
+  /**
+   * Validated declarations supplied for this query only.
+   */
+  OpenIec61850PhysicalMeaning meaning;
+  /**
+   * Fields declared by the operator.
+   */
+  uint32_t declared;
+  /**
+   * Fields confirmed by the source. Currently always zero, even for SCL scale.
+   */
+  uint32_t confirmed;
+} OpenIec61850PhysicalEvidence;
 #endif
 
 #if defined(OPENIEC61850_HOSTED)
@@ -33961,6 +34018,19 @@ void openiec61850_scl_physical_binding_destroy(OpenIec61850SclPhysicalBinding *b
 
 #if defined(OPENIEC61850_HOSTED)
 /**
+ * Check operator declarations against one historical binding row.
+ * Invalid declarations or row leave output unchanged. No source inference or I/O.
+ * # Safety
+ * Live serialized owner and aligned writable disjoint output. No concurrent destruction.
+ */
+int32_t openiec61850_scl_physical_binding_evidence(OpenIec61850SclPhysicalBinding *owner,
+                                                   size_t index,
+                                                   OpenIec61850PhysicalMeaning meaning,
+                                                   OpenIec61850PhysicalEvidence *out);
+#endif
+
+#if defined(OPENIEC61850_HOSTED)
+/**
  * Copy local applicability and historical source summary without I/O. Same-owner invalidation
  * is irreversible. Wrong stream/client leaves the original binding usable.
  * # Safety
@@ -34129,6 +34199,19 @@ int32_t openiec61850_scl_physical_mapping_definition(OpenIec61850SclPhysicalMapp
  * Null or exclusive unreleased mapping, outside callbacks.
  */
 void openiec61850_scl_physical_mapping_destroy(OpenIec61850SclPhysicalMapping *mapping);
+#endif
+
+#if defined(OPENIEC61850_HOSTED)
+/**
+ * Check operator declarations against one historical mapping row.
+ * Invalid declarations or row leave output unchanged. No source inference or I/O.
+ * # Safety
+ * Live serialized owner and aligned writable disjoint output. No concurrent destruction.
+ */
+int32_t openiec61850_scl_physical_mapping_evidence(OpenIec61850SclPhysicalMapping *owner,
+                                                   size_t index,
+                                                   OpenIec61850PhysicalMeaning meaning,
+                                                   OpenIec61850PhysicalEvidence *out);
 #endif
 
 #if defined(OPENIEC61850_HOSTED)

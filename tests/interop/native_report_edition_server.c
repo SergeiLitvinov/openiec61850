@@ -85,6 +85,13 @@ int main(int argc, char **argv)
     OpenIec61850IedServer *server = NULL;
     if (declared && edition) {
         OpenIec61850IedServer *sentinel = (void *)&input;
+        /* Reject unknown schemas and option bits before binding the listener. */
+        assert(openiec61850_ied_server_create_unsecured_with_report_edition(input, span(argv[1]), 1,
+            callbacks, UINT8_MAX, 0, &sentinel) == OPENIEC61850_STATUS_INVALID_ARGUMENT);
+        assert(sentinel == (void *)&input);
+        assert(openiec61850_ied_server_create_unsecured_with_report_edition(input, span(argv[1]), 1,
+            callbacks, edition, 0x80, &sentinel) == OPENIEC61850_STATUS_INVALID_ARGUMENT);
+        assert(sentinel == (void *)&input);
         if (indexed) {
             OpenIec61850ModelInput wrong = input;
             wrong.edition = xml_edition == 21 ? 20 : 21;
@@ -99,8 +106,15 @@ int main(int argc, char **argv)
             callbacks, edition, flags, &server) == 0);
     } else {
         assert(openiec61850_ied_server_create_unsecured(input, span(argv[1]), 1, callbacks, &server) == 0);
-        if (!declared) install_static(server, edition, flags);
     }
+    /* A refused poll must not seal configuration or corrupt the server. */
+    uint32_t untouched = UINT32_MAX;
+    assert(openiec61850_ied_server_poll(NULL, &untouched) == OPENIEC61850_STATUS_INVALID_ARGUMENT);
+    assert(untouched == UINT32_MAX);
+    assert(openiec61850_ied_server_poll(server, NULL) == OPENIEC61850_STATUS_INVALID_ARGUMENT);
+    assert(openiec61850_ied_server_poll(server, (uint32_t *)(void *)server)
+        == OPENIEC61850_STATUS_INVALID_ARGUMENT);
+    if (!declared) install_static(server, edition, flags);
     assert(openiec61850_ied_server_set_report_edition(server, OPENIEC61850_SCL_EDITION_1, 0)
         == OPENIEC61850_STATUS_INVALID_STATE);
     puts("LISTENING");

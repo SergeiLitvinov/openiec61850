@@ -16,27 +16,34 @@ def run(command,env=None,input=None):
     return result.stdout
 
 def historical_publisher(version, revision, sdk_source, includes, wrapped_hal):
+    windows = os.name == "nt"
     root = ROOT / "target/interop"
+    root.mkdir(parents=True, exist_ok=True)
     source = root / f"source-{version}"
     if not source.exists():
         run(["git", "clone", "--depth", "1", "--branch", f"v{version}",
              "https://github.com/mz-automation/libiec61850.git", source])
     if run(["git", "-C", source, "rev-parse", "HEAD"]).strip() != revision:
         raise RuntimeError(f"Unexpected publisher revision for {version}")
-    for directory in ("Include","Lib"):
-        shutil.copytree(sdk_source / directory, source / "third_party/winpcap" / directory, dirs_exist_ok=True)
+    if windows:
+        for directory in ("Include","Lib"):
+            shutil.copytree(sdk_source / directory, source / "third_party/winpcap" / directory, dirs_exist_ok=True)
     if run(["git","-C",source,"status","--porcelain","--untracked-files=no"]).strip():
         raise RuntimeError(f"Modified publisher sources for {version}")
-    build = root / f"build-{version}"
-    run(["cmake","-S",source,"-B",build,"-G","MinGW Makefiles","-DBUILD_EXAMPLES=OFF"])
+    output = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve() / "interop"
+    build = output / (f"build-{version}" if windows else f"build-{version}-linux")
+    generator = "MinGW Makefiles" if windows else "Unix Makefiles"
+    run(["cmake","-S",source,"-B",build,"-G",generator,"-DBUILD_EXAMPLES=OFF"])
     run(["cmake","--build",build,"--target","iec61850","--parallel","6"])
-    publisher = root / f"publisher-{version}.exe"
+    publisher = output / (f"publisher-{version}.exe" if windows else f"publisher-{version}")
+    libs = ([sdk_source/"Lib/wpcap.lib",sdk_source/"Lib/Packet.lib",
+             "-lws2_32","-lwinmm","-liphlpapi","-lbcrypt"] if windows else ["-pthread","-lpcap"])
     run(["gcc","-std=c11","-O2","-DPUBLISH_ONLY","-I"+str(build/"config")]
         + ["-I"+str(source/item) for item in includes]
         + ["-Wl,--wrap=Ethernet_"+function for function in wrapped_hal]
         + [ROOT/"tests/interop/upstream_publisher_transactions.c",build/"src/libiec61850.a",
-           build/"hal/libhal.a",sdk_source/"Lib/wpcap.lib",sdk_source/"Lib/Packet.lib",
-           "-lws2_32","-lwinmm","-liphlpapi","-lbcrypt","-o",publisher])
+           build/"hal/libhal.a"] + libs + ["-o",publisher])
+    print("PUBLISHER", version, revision, "SHA256", hashlib.sha256(publisher.read_bytes()).hexdigest(), flush=True)
     return publisher
 
 def main():
@@ -44,8 +51,6 @@ def main():
     parser.add_argument("--pinned-only", action="store_true", help="Run R5 timing/load and wire acceptance against the pinned revision")
     args = parser.parse_args()
     windows = os.name == "nt"
-    if not windows and not args.pinned_only:
-        parser.error("Historical Windows SDK comparisons require Windows; use --pinned-only on Linux")
     target = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
     source=ROOT/".standards/upstream/libiec61850"
     mbed=ROOT/".standards/mbedtls-3.6.7"

@@ -110,6 +110,39 @@ impl<G: Eq, K, const N: usize> GroupKeyProvider<G, K, N> {
         self.update(group, revision, None)
     }
 
+    /// Withdraw active and scheduled keys together for an authenticated batch.
+    /// Uses one stack index per requested group. Persist the resulting floors
+    /// together before relying on the withdrawal across restarts.
+    ///
+    /// # Errors
+    /// Empty, oversized, duplicate, unknown or stale entries reject the entire
+    /// batch without changing any floor or schedule.
+    pub fn withdraw_batch<const M: usize>(
+        &mut self,
+        updates: &[(&G, u64); M],
+    ) -> Result<(), SessionError> {
+        if M == 0 || M > N {
+            return Err(SessionError::Key);
+        }
+        let mut indices = [0; M];
+        for (n, &(group, revision)) in updates.iter().enumerate() {
+            let i = self
+                .floors
+                .iter()
+                .position(|(id, _)| id == group)
+                .ok_or(SessionError::Key)?;
+            if revision <= self.floors[i].1 || indices[..n].contains(&i) {
+                return Err(SessionError::Key);
+            }
+            indices[n] = i;
+        }
+        for (i, &(_, revision)) in indices.into_iter().zip(updates) {
+            self.floors[i].1 = revision;
+            self.schedules[i] = None;
+        }
+        Ok(())
+    }
+
     fn update(
         &mut self,
         group: &G,

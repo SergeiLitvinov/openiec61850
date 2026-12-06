@@ -865,6 +865,9 @@ jobs:
           cargo llvm-cov --locked --workspace --all-features --all-targets --lcov
           --output-path target/coverage.lcov
 
+      - name: Review source coverage
+        run: python3 tools/review_coverage.py target/coverage.lcov >> "$GITHUB_STEP_SUMMARY"
+
       - name: Preserve coverage report
         uses: actions/upload-artifact@v4
         with:

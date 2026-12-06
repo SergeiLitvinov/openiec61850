@@ -17,6 +17,12 @@
 
 </div>
 
+## Download the SDK · [v0.0.1-sdk.2](https://github.com/SergeiLitvinov/openiec61850/releases/tag/v0.0.1-sdk.2)
+
+[Windows x64 · ZIP](https://github.com/SergeiLitvinov/openiec61850/releases/download/v0.0.1-sdk.2/openiec61850-windows-gnu-x64.zip) · [Linux x64 · tar.gz](https://github.com/SergeiLitvinov/openiec61850/releases/download/v0.0.1-sdk.2/openiec61850-linux-gnu-x64.tar.gz) · [Checksums](https://github.com/SergeiLitvinov/openiec61850/releases/download/v0.0.1-sdk.2/SHA256SUMS)
+
+Unsigned evaluation build for GNU x64. Includes shared and static C libraries, headers and CMake targets. Rust sources and prerequisites are on the release page.
+
 ## What you can build
 
 | Application | Implemented capabilities |

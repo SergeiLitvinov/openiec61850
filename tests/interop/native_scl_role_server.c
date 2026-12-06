@@ -20,6 +20,9 @@ static uint8_t check(void *ctx,uint64_t association,uint32_t service,const uint8
     if (!state->association) state->association=association;
     if (!association || association!=state->association) return 0;
     if (service==0) return 1;
+    /* Enable directory lookup. The list and each member still require SCL grants. */
+    if (service==1 && length==sizeof("$MMS/DataSet")-1 && !memcmp(object,"$MMS/DataSet",length))
+        return 1;
     if (service==1 && length==sizeof("$MMS/Identify")-1 && !memcmp(object,"$MMS/Identify",length)) {
         state->refresh=1;return 1;
     }

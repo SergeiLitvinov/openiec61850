@@ -18,6 +18,13 @@ def execute(arguments, env=None, timeout=240):
 
 
 def main():
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--paired-activation", action="store_true", help="Run activation and ownership profiles with both pinned clients")
+    parser.add_argument("--paired-groups", action="store_true", help="Compare grouped settings across all list scopes")
+    args = parser.parse_args()
+    if args.paired_groups and args.paired_activation:
+        parser.error("choose one paired suite")
     source = ROOT / ".standards/upstream/libiec61850"
     windows = os.name == "nt"
     target = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
@@ -45,6 +52,38 @@ def main():
     print(f"PEER {PIN} CLIENT SHA256 {hashlib.sha256(peer.read_bytes()).hexdigest()}", flush=True)
     env = dict(os.environ, OPENIEC61850_CALLER_SETTINGS_CLIENT=str(peer),
                OPENIEC61850_CALLER_SETTINGS_CARDINALITY="exact")
+    if args.paired_groups:
+        from independent_mms import build_peer
+        print(execute(["cargo", "test", "--locked", "-p", "openiec61850-mms", "--all-features",
+                       "--test", "caller_setting_services"], env), flush=True)
+        for label, client in (("CALLER", str(peer)), ("INDEPENDENT", build_peer("settings-client"))):
+            for size in ("exact", "runtime"):
+                output = execute(["cargo", "test", "--locked", "-p", "openiec61850-mms", "--all-features",
+                                  "--test", "caller_setting_services", "pinned_upstream_setting_groups_client",
+                                  "--", "--ignored", "--nocapture"],
+                                 dict(env, OPENIEC61850_PAIRED_GROUPS="1", OPENIEC61850_CALLER_SETTINGS_CLIENT=client,
+                                      OPENIEC61850_CALLER_SETTINGS_CARDINALITY=size))
+                for scope in ("steps", "aa", "domain", "vmd"):
+                    if (output.count(f"{label}-SGCB group-{scope} PASS") != 2 or
+                            f"SGCB group-{scope} REFUSAL AND RETRY PASS" not in output):
+                        raise RuntimeError(f"Missing {label} {size} {scope}")
+                if f"CALLER-SGCB-GROUPS {size}" not in output:
+                    raise RuntimeError(f"Missing {size} settings profile")
+                print(output, flush=True)
+        return
+    if args.paired_activation:
+        from independent_mms import build_peer
+        env["OPENIEC61850_INDEPENDENT_SETTINGS_CLIENT"] = build_peer("settings-client")
+        output = execute(["cargo", "test", "--locked", "-p", "openiec61850-mms", "--all-features",
+                          "--test", "caller_setting_service", "paired_setting_activation",
+                          "--", "--ignored", "--nocapture"], env)
+        for client in ("CALLER", "INDEPENDENT"):
+            for profile in ("model", "history", "application-refusal", "history-pressure",
+                            "owners", "expiry", "reconnect"):
+                if f"{client}-SGCB {profile} PASS" not in output:
+                    raise RuntimeError(f"Missing {client} activation check: {profile}")
+        print(output)
+        return
     output = execute(["cargo", "test", "--locked", "-p", "openiec61850-mms", "--all-features",
                    "--test", "caller_setting_service", "--test", "caller_setting_services", "pinned_upstream_setting", "--",
                    "--ignored", "--nocapture"], env)

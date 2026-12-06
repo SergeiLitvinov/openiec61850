@@ -18,7 +18,16 @@ use std::{
 
 struct Application;
 impl AuthorizationPolicy for Application {
-    fn authorize(&self, _: AuthorizationRequest<'_>) -> AuthorizationDecision {
+    fn authorize(&self, request: AuthorizationRequest<'_>) -> AuthorizationDecision {
+        use crate::authorization::{AuthorizationDenyReason, AuthorizedService};
+        if request.service == AuthorizedService::LogRead
+            && matches!(
+                request.object_reference,
+                "ILD0/LLN0$private" | "restrictedSample"
+            )
+        {
+            return AuthorizationDecision::Deny(AuthorizationDenyReason::ExplicitDeny);
+        }
         AuthorizationDecision::Permit
     }
 }
@@ -34,8 +43,8 @@ impl<S: ByteStream> FixedServerApplication<S> for Application {
                 max_nesting_level: Some(8),
                 version: 1,
                 parameter_cbb: BitString {
-                    unused_bits: 4,
-                    bytes: &[0xf0],
+                    unused_bits: 5,
+                    bytes: &[0xf0, 0],
                 },
                 services_supported: crate::services::ServerServices::fixed_model(false)
                     .bit_string(),
@@ -64,20 +73,25 @@ mod pressure;
 #[test]
 #[ignore = "Independent pinned upstream client; run run-owned-report-peer-test.py --wire-pdu"]
 fn pinned_upstream_owned_report_resegmentation() {
-    segmented_history(false);
+    segmented_history(false, false);
 }
 
 #[test]
 #[ignore = "Independent pinned upstream client; run run-owned-report-peer-test.py --wire-pdu"]
 fn pinned_upstream_owned_segment_disconnect() {
-    segmented_history(true);
+    segmented_history(true, false);
 }
 
 #[allow(clippy::too_many_lines, reason = "Keep the ordered steps together")]
-fn segmented_history(interrupt: bool) {
+fn segmented_history(interrupt: bool, independent: bool) {
     use super::{A, AssociationId, Data, InclusionReason};
     use crate::fixed_model::{FixedMmsModel, FixedModelLimits, FixedVariable};
-    let peer = std::env::var_os("OPENIEC61850_OWNED_REPORT_CLIENT").unwrap();
+    let peer = std::env::var_os(if independent {
+        "OPENIEC61850_INDEPENDENT_REPORT_CLIENT"
+    } else {
+        "OPENIEC61850_OWNED_REPORT_CLIENT"
+    })
+    .unwrap();
     let domain = b"ILD0";
     let items = ["LLN0$ST$a", "LLN0$ST$b", "LLN0$ST$c", "LLN0$ST$d"];
     let mut model = FixedMmsModel::new_variables(
@@ -166,7 +180,22 @@ fn segmented_history(interrupt: bool) {
     )
     .unwrap();
     if interrupt {
+        // Entry 1 takes two PDUs. Admit only segment zero of entry 2.
+        server.model_mut().reports[0].profile_stop_after = Some(3);
         let output = run_report_peer(&mut server, &peer, "--cut-segment", "CHECKPOINT ");
+        let clock = SystemMonotonicClock::new();
+        let context = OperationContext::new(3_000, &clock, &NeverCancel);
+        let deadline = Instant::now() + Duration::from_secs(3);
+        while server.usage().connections != 0 {
+            assert!(Instant::now() < deadline, "old TCP connection still active");
+            server.poll(context, clock.now_ms()).unwrap();
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        let report = &mut server.model_mut().reports[0];
+        assert_eq!(report.profile_emitted, 3);
+        assert!(report.pending.is_none());
+        assert_eq!(report.buffered.profile_records(), 2);
+        report.profile_stop_after = None;
         let resume = output
             .lines()
             .find_map(|line| line.strip_prefix("CHECKPOINT "))
@@ -175,8 +204,14 @@ fn segmented_history(interrupt: bool) {
             &mut server,
             &peer,
             &format!("--resume-segment={resume}"),
-            "UPSTREAM INTERRUPTED REPLAY PASS",
+            if independent {
+                "INDEPENDENT INTERRUPTED REPLAY PASS"
+            } else {
+                "UPSTREAM INTERRUPTED REPLAY PASS"
+            },
         );
+        assert_eq!(server.model().reports[0].profile_emitted, 5);
+        println!("BRCB TCP CUT admitted=3 connections=0 replayed=2");
         return;
     }
     run_report_peer(
@@ -858,4 +893,94 @@ fn run_report_peer(
     }
     print!("{text}");
     text.into_owned()
+}
+
+#[test]
+#[ignore = "requires both pinned report clients"]
+fn independent_report_delivery() {
+    for name in [
+        "OPENIEC61850_OWNED_REPORT_CLIENT",
+        "OPENIEC61850_INDEPENDENT_REPORT_CLIENT",
+    ] {
+        let peer = std::env::var_os(name).expect("missing report peer");
+        let mut server = server(8, 8);
+        let model = server.model_mut();
+        model
+            .add_report_control(
+                b"ILD0",
+                b"LLN0$RP$r",
+                super::ReportConfig {
+                    report_id: "live".into(),
+                    data_set: "ILD0/LLN0$set".into(),
+                    class: super::ReportClass::Unbuffered,
+                    configuration_revision: 1,
+                    buffer_time: 0,
+                    integrity_period: None,
+                    triggers: super::TriggerOptions::all(),
+                },
+                super::ReportLimits::default(),
+            )
+            .unwrap();
+        model.reports[1].options = [0x10, 0];
+        run_report_peer(&mut server, &peer, "--delivery", "REPORT DELIVERY PASS");
+        assert_eq!(server.model().reports[0].buffered.profile_records(), 17);
+        println!("{name} REPORT DELIVERY PASS");
+    }
+}
+
+#[test]
+#[ignore = "requires both pinned report clients"]
+fn independent_report_delivery_segments() {
+    segmented_history(true, false);
+    segmented_history(true, true);
+}
+
+#[test]
+#[ignore = "requires both pinned journal clients"]
+fn paired_journal_pages() {
+    use crate::logging::{LogLimits, LogStore};
+    use openiec61850_mms::journal::JournalLimits;
+    const LOG: &str = "ILD0/LLN0$log";
+    for key in [
+        "OPENIEC61850_UPSTREAM_JOURNAL",
+        "OPENIEC61850_INDEPENDENT_JOURNAL",
+    ] {
+        let peer = std::env::var_os(key).expect("missing journal client");
+        let mut server = server(8, 8);
+        let model = server.model_mut();
+        for (reference, tag, bias, count) in [
+            (LOG, "sample", 0, 5),
+            ("ILD0/LLN0$other", "otherSample", 100, 4),
+            ("ILD0/LLN0$private", "sample", 200, 5),
+            ("ILD0/LLN0$restricted", "restrictedSample", 300, 5),
+        ] {
+            model
+                .add_journal(
+                    reference.into(),
+                    tag.into(),
+                    LogStore::new(LogLimits::default()).unwrap(),
+                    JournalLimits {
+                        max_entries: 2,
+                        encoding: openiec61850_mms::journal::JournalVariableEncoding::ContextTagged,
+                        ..JournalLimits::default()
+                    },
+                )
+                .unwrap();
+            for (id, offset) in (1_u64..).zip([0, 1, 1, 1, 2]).take(count) {
+                assert_eq!(
+                    model
+                        .append_journal(
+                            reference,
+                            1_700_000_000_000 + offset,
+                            0,
+                            &super::Data::Unsigned(id + bias)
+                        )
+                        .unwrap(),
+                    id
+                );
+            }
+        }
+        run_report_peer(&mut server, &peer, "--journal", "JOURNAL PAGES PASS");
+        println!("{key} JOURNAL PAGES PASS");
+    }
 }

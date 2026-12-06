@@ -143,7 +143,11 @@ fn resolve_with_roles<G: DeclarationGraph + ?Sized>(
                 position if position == do_count => 7,
                 _ => 8,
             };
-            if row.path_node().kind != expected {
+            // Without daName some publishers put the entire member path in
+            // doName. Parent/type traversal still constrains every transition.
+            let compact =
+                do_count == path.len() && position > 0 && matches!(row.path_node().kind, 7 | 8);
+            if row.path_node().kind != expected && !compact {
                 result.diagnostic = 14;
                 result.failed_component = position;
                 return result;

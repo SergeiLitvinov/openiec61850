@@ -384,6 +384,8 @@ checks for the Rust dependency SBOMs, binary scan and signed attestations.
 
 ### Installed native SDK consumers
 
+Run `python tests/interop/run-installed-ied.py` with an extracted GNU x64 SDK directory or omit the argument to build and install the all-features release library locally. The test relocates the installation, links two C servers and a TLS adapter through the installed CMake target in shared and static modes, and checks their native imports. Both pinned clients exercise Status, SCL role changes, file access and mutual TLS over loopback. Static linkage applies to OpenIEC61850. System and capture libraries may remain dynamic. This check does not verify release signatures or the identity of published packages.
+
 Independent programs compiled with GCC and rustc exercise the native SDK in
 shared and static configurations. C uses the installed CMake target and checks
 Quality, UTC and BinaryTime. Rust calls the installed C ABI and checks its
@@ -2751,12 +2753,14 @@ continuation markers. Diagnostic tests check redaction of principals and object
 references and omission of request bytes and continuation names from audit records.
 
 The pinned upstream MMS client at `664aa00b447292afdf86330745df1b25328aa98f`
-exercises the public C server in 30 Status profiles. Returning 2 from the native
+exercises the public C server in 41 Status profiles. Returning 2 from the native
 authorization callback produces object-access-denied for both basic and extended
 Status and leaves the status handler invocation count at zero. Identify succeeds
 on the same association. Run `tests/interop/run-status-peer-test.py` for this
-comparison and the two grouped Identify recovery cases. Service-specific
-mutation and audit coverage continues under R3.1–R3.4.
+comparison and the two grouped Identify recovery cases.
+
+Eight cases compare the complete localDetail BIT STRING for basic and extended Status. Payload lengths of 1, 2, 126, 127, 128, 254, 255 and 256 bytes pair respectively with 0 through 7 unused bits. Including the unused-bit count crosses the BER length boundaries at 128 and 256. The source builds were tested on Windows GNU and Debian x64 in WSL2.
+
 The Windows GNU async MMS client suite passed 42 tests with local TCP enabled.
 It covers cancellation and wake-registration cleanup at TCP/ACSE handoff and
 unauthorized reverse upload requests without claiming a destination commit.
@@ -2811,13 +2815,7 @@ in normal and fragmented transport profiles against the same upstream client.
 Each profile used three associations and verified six activations. The live
 profile also verified two URCB reports and two retained journal records.
 
-The owned BRCB loopback profile `python tests/interop/run-owned-report-peer-test.py --kernel`
-uses the pinned libiec61850 client and counts actual nonblocking TCP write refusals.
-In the Windows GNU debug run, a roughly 762 ms hold in the first client callback
-produced 1,239 kernel `WouldBlock` returns. The client verified 17,408 initial reports,
-four resumed reports and one GI snapshot. The harness requires observed kernel pressure
-and complete delivery. This result covers one loopback workload with 16,384 retained
-records and 1,024 pending events.
+The BRCB loopback test `python tests/interop/run-owned-report-peer-test.py --kernel` requires real TCP backpressure on Windows GNU and Linux x64 (Debian WSL2). `StdTcpStream::set_send_buffer_size` requests 16 KiB per connection. The OS reported 16 and 32 KiB respectively. The upstream client pauses for three seconds. One run drains normally. The other terminates the client during replay on the first blocked write and checks release of both connections and BRCB ownership. The replacement verifies 16,384 retained reports and 1,024 pending events, then four resumed reports and one GI snapshot. Replay can repeat reports delivered before disconnection.
 
 The owned report `--wire-pdu` profile enables raw MMS callbacks in a separate
 build of the pinned peer. The Windows GNU run observed Initiate requests with
@@ -4439,8 +4437,7 @@ The C receiver's injection function returns no rejection code. The refusal cases
 are distinguished by varying one input at a time and counting listener calls.
 The fixture passes frames in memory independently of the network adapter.
 
-The same runner builds three publisher releases. Both receivers consume the same
-captured bytes for each comparison. The C receiver stays pinned to v1.6.2.1.
+Run `python tests/interop/run-publisher-transactions-peer-test.py` to compare all three publisher builds on Windows GNU or Linux. The runner checks source revisions and prints executable hashes. Both receivers consume the same frames. The C receiver stays pinned to v1.6.2.1. The full matrix passed on Windows GNU x64 and Debian x64 in WSL2. Use `--pinned-only` to omit the two older publishers.
 
 | Publisher release | Source revision | GOOSE, Rust / pinned C | SV, Rust / pinned C |
 | --- | --- | --- | --- |
@@ -4481,6 +4478,102 @@ peer. They do not close no-heap model/codec integration or physical timing accep
 
 This is offline encoder/scheduler evidence; it does not establish host-driver delivery,
 physical-network timing, external acquisition rollback or the full R5.1 fault matrix.
+
+### IED server software acceptance
+
+The hosted C server advertises an 11-bit MMS ParameterCBB with unchanged capability flags. On Windows and Linux, `python tests/interop/run-status-peer-test.py --independent-status` compares 40 Status profiles with pinned upstream and csp0924/iec61850-rust at `824e96eac2b5aa49061e407d39c67321a9adfc86` in `target/r13-peers/csp0924`. The independent client checks states, errors and localDetail through 128 bits. It rejects longer values in nine profiles, starting at 129 bits. Upstream accepts these responses. Identify succeeds on the original association in all 40 profiles.
+
+On Windows and Linux, `python tests/interop/run-status-peer-test.py --independent-role` checks the hosted SCL role with both pinned clients. Each stays on one association through grant, member revocation, full revocation and restoration. Both check schema visibility, selected reads, DataSet membership and writes. Member revocation returns a per-item denial for DataSet values. Full revocation denies the request. Readback after restoration confirms that denied writes left the value intact. For individual writes, upstream selects the component and the independent client addresses the leaf directly.
+
+On Windows and Linux, `python tests/interop/run-owned-report-peer-test.py --wire-pdu --independent-editions` exercises 24 hosted URCB/BRCB configurations with each pinned client. These include nine static and nine SCL configurations, the default schema and five indexed SCL profiles. Checks cover directory entries, field order, widths, optional Owner and ResvTms, aggregate and selected reads. Only the default directory also lists PurgeBuf and BufOvfl for URCB and Resv and BufOvfl for BRCB outside the aggregate schema. In the 18 explicit configurations, upstream writes selected components and the independent client writes leaf names. The latter compares the entire block before and after rejected writes. This comparison covers configuration access. Report delivery and recovery require separate tests.
+
+On Windows and Linux, `python tests/interop/run-owned-report-peer-test.py --independent-delivery` runs each pinned client against a fresh hosted Rust server. Both receive one URCB general interrogation report per connection and 16 buffered changes. They close TCP with reporting enabled and resume BRCB from EntryID 12 on a new association. Entries 13–16 retain their order, sequence numbers, timestamps and values. A fresh general interrogation produces entry 17. The independent client compares all decoded fields of the four replayed reports. This test uses single-member, unsegmented reports and keeps the server running.
+
+The same command also tests segmented BRCB recovery with a 512-byte MMS limit and four 200-byte members. Each client consumes entry 1 and the first segment of entry 2, then closes TCP. A new client process resumes from EntryID 1 and receives entry 2 from segment zero. The independent client checks both inclusion masks, every payload byte, reasons, timestamps, sequence numbers and the continuation flag. A test-only limit stops the server before it prepares the fourth segment for TCP. The test removes the limit only after the connection count reaches zero, checks that both entries remain in history and requires exactly two further emissions.
+
+On Windows and Linux, `python tests/interop/run-caller-settings-peer-test.py --paired-activation` compares SGCB activation on the caller-owned server with both pinned clients. Four profiles cover activation without and with journal history, application refusal and a full journal. Confirmation ends the edit without changing the active group. Failed activation preserves the original group and values. The server checks journal length and actuator calls. A full journal prevents the call. The independent client also compares the complete structure and nested array after an invalid write and after activation.
+
+The same command checks two competing SGCB associations, a one-second edit lease and TCP reconnection with a reused association ID and a new generation. An outsider cannot read, change, confirm or cancel the private edit. Expiry or disconnect discards the draft. A stale disconnect cannot cancel the new owner’s edit. Upstream probes the association-specific editing list and the independent client probes the domain list. The server checks removal of three association-specific lists and retention of the domain and VMD lists.
+
+On Windows and Linux, `python tests/interop/run-caller-settings-peer-test.py --paired-groups` checks two SGCBs with fixed and runtime group sizes. Both pinned clients execute ten commands individually or through the association, domain or VMD list named group. On success each device activates once. The independent client uses its public MMS transport and codecs to check every write result and read all three state lists on the same connection. Their distinct member orders expose scope mix-ups. When the last activation fails, the test application maps the error to MMS code 9. The first nine commands remain committed. B retains its active values and its confirmed settings for an explicit retry of ActSG alone. The handler runs once for A and twice for B. Local tests additionally cover rejection before callbacks for insufficient workspace or a changed model.
+
+On Windows and Linux, `python tests/interop/run-control-peer-test.py --paired-outcomes` compares 17 single-object control profiles on the caller-owned server. Both clients exercise direct and select-before-operate control, normal and enhanced security, immediate and timed execution, cancellation and refusals. The independent client checks the MMS write result separately from LastApplError and the Oper echo. Immediate actuator refusal returns cause 8 without termination. Negative completion after acceptance carries cause 8 and the original Oper. Positive completion clears operTm in the echo. The server checks actuator counts and that scheduled calls never run early. The independent client also checks for extra notifications during a bounded quiet interval.
+
+Four additional profiles cover concurrent CSWI1 and CSWI2 commands and loss of TCP before scheduled execution. The independent client reuses the same origin and control number for both objects. CSWI2 completes first. CSWI1 then succeeds or reports cause 8. Both handlers run once. For disconnect tests the server verifies socket closure before the deadline, then applies the configured policy. Cancellation prevents execution. Retention executes once at or after the deadline. Both paths return to idle with no notification pending for the departed association.
+
+Seven control profiles cover named MMS lists. A mixed write to an association, domain or VMD list returns one result per member in request order. The setpoint changes even when Oper is denied. The protected input remains unchanged. An authorized Oper executes once and the independent client verifies the termination echo. A denied Oper leaves the command unchanged and produces no termination during the observation interval. Reading the association-specific select list also selects the object for a subsequent normal SBO operation.
+
+On Windows and Linux, `python tests/interop/run-owned-report-peer-test.py --paired-journal` checks hosted MMS ReadJournal with both pinned clients. Both require JournalVariableEncoding::ContextTagged for variable tags and values. The default Untagged profile is incompatible with these clients. Five entries use three consecutive millisecond timestamps and three entries share a timestamp. Both clients verify inclusive time bounds, empty results, entry values and moreFollows. Continuation uses the last returned time and EntryID and yields pages of two, two and one. A mismatched timestamp or unknown ID returns an access error. A valid cursor still works on the same association. Two readable journals in one domain share four time/ID pairs. Each returns its own tags, values and continuation flag. An ID unique to the first journal is rejected in the second. Range and continuation queries distinguish a missing journal (Access 2) from denial on the journal or its variable (Access 3).
+
+On Windows and Linux, `python tests/interop/run-status-peer-test.py --paired-tls` compares direct mutual TLS 1.2 connections from pinned upstream (mbedTLS) and the independent client (rustls). The hosted C server uses an OpenSSL transport adapter. Both trusted identities can query Status and Identify. An untrusted certificate or no client certificate fails the handshake before MMS admission. The independent client checks the server name and trusts the temporary test root. The CPython OpenSSL alert callback and reassembled MMS frames distinguish three shutdown paths on both systems. With upstream close, the server receives and emits close_notify without MMS Conclude. With independent disconnect, the server receives Conclude (8b00), replies (8c00) and emits close_notify but receives none. The independent client drops its transport after release. Only Windows reported an additional socket error during cleanup. Raw TCP close yields neither Conclude nor an incoming close_notify. Successful MMS release alone does not establish mutual TLS shutdown.
+
+On Windows and Linux, `python tests/interop/run-status-peer-test.py --paired-files` tests two concurrent certificate identities on the hosted MMS memory file store. The independent peer uses its own TLS/MMS stack and a test-only file service adapter. The observer cannot upload. A signed CRL delivered over loopback TCP during reverse FileRead revokes the writer. ObtainFile fails with File 6 and the observer gets File 7 for the interrupted destination. The independent observer compares the previously committed 1301 bytes before and after revocation. Reads on a held writer handle, deletion and TLS reconnection are refused. The test checks final storage state and does not cover disk persistence.
+
+Run `python tests/interop/run-model-publication-peer-test.py --paired` and `python tests/interop/run-named-report-group-peer-test.py --paired` to compare upstream with the independent csp0924 MMS client. On one connection the latter checks four model generations, directory and type changes, direct and DataSet reads, and read-only refusals. On another it checks two BRCBs with reversed member order, frozen values, atomic refusal after recreating one list, selective purge, foreign EntryID rejection and isolated replay. With normal and 50 ms server clocks, both clients reconnect after send backpressure and replay 24 changes and two integrity reports per BRCB from zero EntryID. They check sequence numbers, EntryIDs, capture times and values independently for each stream. Both clients keep a DataSet selecting array indices 2 and 0 across three model replacements. They verify the entire array under default denial, explicit permission, revocation and restoration. The independent client also checks selected reads and atomic rejection of duplicate indices in every generation. The independent connection also sends a test-authored BER definition directly, with two named branches on one member. Its typed selector supports only one branch. Standard peer codecs write and read the ordered structure. Full-array reads check atomic refusal for overlapping branches and revoked rights. Default policy rejects the definition. Retaining branches across publication requires allow_branch_structure = 1 in addition to the dispatch policy. Only the upstream branch fixture uses a proxy. The independent server check in R1.3 remains open.
+
+Run `python tests/interop/run-setting-declarations-peer-test.py --all-profiles --paired` for the integrated service transactions over normal and fragmented TCP. A csp0924 MMS connection observes the original model at six checkpoints across a late RCB membership refusal, a journal retention refusal and both successful retries. It compares domains, setting values, the control model and ordered DataSet members and values before and after each refusal. Native assertions cover retained service state. Upstream exercises control, reports, journals and setting groups after publication. An additional refusal occurs with an SBO command pending, private group 2 edits and a buffered report awaiting delivery. The same client receives the matching termination and EntryID 12 once, checks private and committed settings, cancels the edit and disables reporting while retaining the engineering reservation for retry. The fixture serializes these steps at a fixed logical time.
+
+Run `python tests/interop/run-caller-rcb-peer-test.py --paired` to exercise all nine caller-owned RCB group profiles with upstream and csp0924. The server offers an 11-bit ParameterCBB. Both clients check URCB/BRCB sequence widths, option and trigger bits, read-only fields, rollback and ordered lists scoped to an association, domain or VMD. The fixture rejects an invalid RCB-only batch as a whole. In mixed process, report and log batches it returns individual outcomes and retains successful changes. The independent client checks the service error and the exact failing member, then reads back the affected state.
+
+Run `python tests/interop/run-ied-server-matrix.py --paired` for the paired R7.1 software baseline. All eleven jobs must succeed with the pinned upstream and csp0924 (824e96e). The eleven profiles cover live publication, named report groups, Status and files, SCL roles, setting groups, RCB configuration, commands, journals, integrated rollback, report editions and mutual TLS. The clients need not run identical subtests. The journal job covers setting activation, refusal at a full destination, LCB rerouting, URCB/BRCB delivery and reconnect in four variants, including named history and reordered members across model generations. The second client uses eight-byte journal IDs and six-byte times and checks page continuation. Upstream additionally tests two-byte IDs, four-byte times and overlapping journal requests. The paired run does not establish full upstream parity or device conformance.
+
+The R7.1 software baseline is the workspace library at `c04183ae67309eacee03d776cfaa0c517c2dfea6` with the server configurations below. Run `python tests/interop/run-ied-server-matrix.py` on Windows GNU x64 or Linux GNU x64 with the clean upstream checkout at `664aa00b447292afdf86330745df1b25328aa98f`. Prepare the regular and quiet report peer builds, the TLS peer with mbedTLS 3.6.7, OpenSSL and the native SDK build dependencies. A full pass requires all eleven jobs. The `--job` option repeats a subset and cannot produce a full pass.
+
+The hosted profiles cover Status, files, mutual TLS, SCL roles and report editions. The caller-owned profiles cover control, settings, reports, journals, integrated service changes, live model publication and named report groups. The profile descriptions record supported services, model contents and test limits for PICS, MICS and PIXIT review. They do not declare IEC conformance, resolution of technical issues (TICS), physical timing or interoperability with a second independent supplier.
+
+The publication and named-report servers advertise a 1,024-byte receive limit, four outstanding calls each way and nesting depth eight. The client checks the complete service bitmap on connection and reconnect. Only the report server advertises InformationReport. Publication exercises four model states on one association with selected writes enabled or denied. Report recovery checks 26 entries per BRCB and 24 log records with normal and coarse clocks.
+
+### Reference MMS association profile
+
+The reference server uses the library and native_status_server.c from revision 8e0245471aaa1b14ac8f83c75dd9de449651b988. Its authored SCL 2007B4 model contains TestIED, AP1, LD0 and an empty LLN0. The hosted C server accepts one connection on loopback without TLS or a file store.
+
+Run `python tests/interop/run-status-peer-test.py`. The pinned upstream client proposes receive limits of 512 and 65,000 bytes and outstanding calling/called counts of 1/4 and 4/4. Its public API reports 1/1 and 2/1 respectively, nesting depth 10 and a server receive limit of 65,000 bytes in both cases. The two receive limits apply in opposite directions. The service bitmap is `ee1c000000000000400100`. Status and Identify run on each association. Advertisement alone does not verify other services or establish IEC conformance.
+
+Three additional profiles use the same model and the 512-byte client limit. The hosted server accepts a verified stream through `openiec61850_ied_server_create_transport` for mutual TLS 1.2. The upstream MMS client connects over loopback to a test relay. Python SSL handles both TLS endpoints using temporary OpenSSL certificates. This checks the transport callbacks, not the upstream TLS stack or certificate-based MMS roles. Without storage FileOpen fails and Identify still succeeds. With a two-file, 4,096-byte memory store, both TCP and TLS advertise `ee1c00000002000040fd00`. The client opens, verifies and closes a 1,301-byte file in three reads before Identify.
+
+#### Direct upstream TLS and MMS file authorization
+
+Run `python tests/interop/run-status-peer-test.py --native-tls` with the R-Session comparison builds of libiec61850 664aa00 and mbedTLS 3.6.7 (068ff08). The upstream client uses its own TLS 1.2 stack with chain, time and server certificate checks. The Python SSL listener verifies the client against a temporary CA, matches the exact DER certificate and supplies one stream and its policy to a dedicated C server. There is no relay. Identity mapping belongs to the adapter and is scoped to one association.
+
+Windows GNU and Debian WSL2 passed four single-client cases and one shared-server case. Two trusted certificates with the same subject and DNS name received different permissions. Both were denied FileDelete (96). The reader verified 1,301 bytes in three reads. The observer was denied FileOpen (96). Identify succeeded on each original association. Missing and untrusted certificates failed during TLS before MMS admission.
+
+In the fifth case two TLS associations share one C server and file store. The reader cannot upload or delete. The writer uploads 1,301 bytes, renames the file and opens it. During a second ObtainFile (8 MiB), the second reverse FileRead triggers delivery of a signed CRL over a separate loopback TCP connection. MMS polling continues throughout verification. The adapter checks both certificates, prepares the new TLS context and withdraws the live writer grant. ObtainFile fails (MMS 96). The reader confirms the destination is absent (97) and verifies every byte of the earlier file. The writer cannot read the open handle, delete the file or reconnect (OpenSSL 23).
+
+Run `python tests/interop/run-status-peer-test.py --native-tls --crl-series` for 20 fresh server instances per OS. The reader continuously issues Identify during the upload. Each sample requires at least one successful Identify between the CRL publication signal and the return of the upstream client's blocking ObtainFile call. Both processes use the same monotonic clock. Each trial checks the missing destination and the earlier file independently.
+
+Client delay in milliseconds (minimum / median / nearest-rank P95 / maximum) was 82.919 / 96.987 / 116.349 / 118.233 on Windows GNU and 40.103 / 40.828 / 41.061 / 41.230 on Debian WSL2. The reader completed 114 and 81 Identify requests respectively inside the measured intervals. All 40 uploads failed without partial publication. These loopback measurements include OpenSSL process startup and client scheduling. They provide no worst-case bound.
+
+Run `python tests/interop/run-status-peer-test.py --native-tls --parallel-crl` for ten rounds on one server, store and persistent reader association per OS. Each round starts two concurrent 8 MiB ObtainFile calls with fresh writer certificates. Once the server requests a second block from both writers, the adapter publishes a cumulative signed CRL over loopback TCP and checks all revoked certificates and the reader before withdrawing both grants. The test checks that both calls span publication and activation. Each returns MMS 96. The reader checks both destinations immediately (97), compares the 1,301-byte reference file each round and checks all 20 destinations again at the end.
+
+Publication to client return in milliseconds (minimum / median / nearest-rank P95 / maximum) was 82.486 / 95.532 / 131.873 / 131.874 on Windows GNU and 35.470 / 39.897 / 40.389 / 40.464 on Debian WSL2. Each pair shares a publication timestamp. The 20 measurements per OS represent ten revocation events. They include test adapter verification and scheduling and do not bound production latency.
+
+Run `python tests/interop/run-status-peer-test.py --native-tls --selective-crl` for two rounds on one server with a persistent reader. Each writer uploads a distinct random 2 MiB file. The signed cumulative CRL revokes the first writer in round one and the second writer in round two after both transfers have started. Both calls span activation. The revoked writer gets MMS 96. The reader checks the missing destination (97) after the round and again at the end. The other writer completes successfully. The reader compares the full file against that writer's source and checks the size and end of file.
+
+Run `python tests/interop/run-status-peer-test.py --native-tls --late-crl` to test the same two rounds at the commit boundary. The adapter counts the received payload and checks the final FileRead flag on both streams. It publishes the CRL only after both reverse FileClose requests and defers reading their replies until the new permissions apply. On Windows GNU and Debian WSL2 each upload delivered 2,097,152 bytes in 33 blocks. Across both systems four revoked uploads returned MMS 96 and left no destination (97). The four permitted files matched their sources byte for byte. This synchronized test does not measure revocation latency.
+
+#### Reference SGCB server with caller-owned memory
+
+Run `python tests/interop/run-caller-settings-peer-test.py`. On Windows GNU and Debian WSL2 the pinned client verified the first association in all 25 cases (17 single-controller cases and four group cases with each of two capacity policies). The server advertises Read and Write. The two parent profiles also advertise GetVariableAccessAttributes. The 11-byte service bitmap starts with 0x0c or 0x0e respectively and ends in ten zero bytes. The server receive limit is 1,024 bytes, with four outstanding calls in each direction. Negotiated nesting depth is 10 for single controllers and 4 for groups. The parent schema contains three 8-bit unsigned fields (NumOfSG, ActSG, EditSG), Boolean CnfEdit, UTC LActTm and optionally 16-bit unsigned ResvTms. These limits describe the test configuration.
+
+#### Reference URCB and BRCB server with caller-owned memory
+
+Run `python tests/interop/run-caller-rcb-peer-test.py`. The upstream client checks the negotiated profile in nine cases covering enable and disable, attribute refusals, rollback, three named-list scopes, mixed writes, partial failures and coordinated report and log updates. On Windows GNU and Debian WSL2 the server advertised Read and Write only (0x0c followed by ten zero bytes), a 1,024-byte receive limit, four outstanding calls in each direction and nesting depth four. The cycle checks 10-bit OptFlds and 6-bit TrgOps before and after configuration. These limits apply to the test server.
+
+#### Reference control servers
+
+Run `python tests/interop/run-control-peer-test.py`. On Windows GNU and Debian WSL2 the pinned client checked Initiate in 26 caller-owned and eight fixed-model cases. The caller-owned profile covers Boolean direct and select-before-operate commands with normal or enhanced security, including scheduled execution, cancellation and negative termination. Its service bitmap is `4e1c000000000000000100`, including InformationReport for control diagnostics and termination. The negotiated receive limit is 1,024 bytes, outstanding calls are 4/4 and nesting depth is 10.
+
+The fixed-model profile advertises `ee1c000000000000400100`, with 2/1 outstanding calls and depth 8. It omits localDetailCalled. The upstream API therefore reports its default of 65,000 bytes. The fixture limits confirmed PDUs to 1,024 bytes. These are test configurations. Control security modes do not imply transport encryption.
+
+#### Reference setting events and journals
+
+Run `python tests/interop/run-setting-events-peer-test.py --all-profiles` on Windows GNU or Linux. The caller-owned C ABI server combines setting group changes, URCB/BRCB and two journals. The pinned client checks Read, Write, ReadJournal and InformationReport on both associations, a 1,024-byte receive limit, four outstanding calls in each direction and nesting depth four. Normal and fragmented streams cover live events, retained history, named DataSet provenance and model replacement. Each history case checks overlapping journal reads, eight records, six reports and three replayed entries. Buffered reports include BufOvfl (false) before EntryID, including after model replacement.
+
+#### Integrated IED reference profiles
+
+Run `python tests/interop/run-setting-declarations-peer-test.py --all-profiles`. The C ABI server uses application-owned memory. The settings profile advertises Read, Write and GetVariableAccessAttributes. Both integrated profiles also advertise Status, Identify, DefineNamedVariableList, ReadJournal, FileOpen, FileRead, FileClose and InformationReport. The upstream client checks the complete bitmap, a 1,024-byte receive limit, four outstanding calls in each direction and nesting depth four on each of three successive associations.
+
+The integrated GRID model combines PCSWI2.Pos, LLN0 settings, buffered reports, the logger and a mixed association-specific list. The live variant adds unbuffered reports and journal records. On Windows GNU and Debian WSL2 the settings, integrated and live cases dispatched 79, 159 and 208 requests respectively, with identical counts for normal and fragmented streams. These declarations describe the software fixtures. IEC conformance and resolution of technical issues require separate review.
 
 ### Installed MMS Status peer matrix
 
@@ -4857,6 +4950,14 @@ supported profile, but must not erase an unfinished feature or its acceptance ga
 The [release procedure](DEVELOPMENT.md#release-procedure) adds reproducible artifacts,
 SBOM/license audits, signatures, supported targets, review and recovery controls.
 
+### Verification of v0.0.1
+
+R1.1 and R1.2 cover the evaluation commit `fed780b4148091256f07b1ad72cbe1cd5b5a8641`. The [platform run](https://github.com/SergeiLitvinov/openiec61850/actions/runs/47065949206) passed on Linux GNU x64, Windows GNU x64 and macOS ARM64. It included locked default, all-feature and minimal builds, all targets, doctests and isolated library checks with Rust 1.88 and 1.89 for bundled SQLite.
+
+In the [extended run](https://github.com/SergeiLitvinov/openiec61850/actions/runs/47091507192), Linux AddressSanitizer, five Miri suites and six fuzz targets with 1,000 iterations each passed. These exercise malformed input, capacity failures, overlapping native buffers and partial I/O. The run failed on Windows static SDK linking. The [Windows SDK fix](https://github.com/SergeiLitvinov/openiec61850/actions/runs/47102093171) passed on a later revision. The tag is unchanged.
+
+Linux LCOV recorded hits on 194,494 of 227,405 distinct instrumented lines (85.53%) across 13 crates. Run `python tools/review_coverage.py coverage.lcov` on the CI artifact. The count includes tests under `src` and excludes uninstrumented code. Major gaps include SCL calculations, the report profiling peer, native polling and live server APIs. Line hits cannot establish behavior on all error paths or upstream parity.
+
 ### Local caller-only C ABI verification
 
 At `c65ee8d`, the locked caller-only FFI profile with `caller-goose`, `caller-server`
@@ -4952,8 +5053,7 @@ On Debian WSL, cargo-fuzz 0.13.2 with nightly-2026-11-14 and AddressSanitizer
 completed 1,000 iterations each for BER TLV, BER primitives, OSI transport,
 application protocols, Ethernet protocols and SCL XML without a detected failure.
 BER keeps the full explicit boundary set
-under Miri and uses smaller deterministic generated samples there. Record the
-remaining caller-memory results and release CI runs under R1.1–R1.2.
+under Miri and uses smaller deterministic generated samples there.
 
 ### Local Linux GNU SDK reproduction
 

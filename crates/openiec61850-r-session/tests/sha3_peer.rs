@@ -317,3 +317,6 @@ fn independent_sha3_udp_lifecycle() {
 #[cfg(feature = "host-group-keys")]
 #[path = "sha3_peer/gdoi.rs"]
 mod gdoi;
+
+#[path = "sha3_peer/groups.rs"]
+mod groups;

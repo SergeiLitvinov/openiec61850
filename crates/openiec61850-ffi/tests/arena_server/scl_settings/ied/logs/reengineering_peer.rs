@@ -197,7 +197,7 @@ pub(super) fn publish(
             members: 2,
             metadata: OpenIec61850ArenaLcbMetadataConfig {
                 maximum_entry_id: 8,
-                includes_date: 0,
+                includes_date: u32::from(std::env::var_os("OPENIEC_EVENT_OBSERVER").is_some()),
                 permissions: 3,
             },
         });
@@ -236,7 +236,7 @@ pub(super) fn publish(
         },
         members: members.as_ptr(),
         count: 2,
-        options: if i == 0 { [0x50, 0] } else { [0x51, 0] },
+        options: if i == 0 { [0x50, 0] } else { [0x53, 0] },
         configuration_revision: 21 + u32::try_from(i).unwrap(),
         expected: old,
         definition_update: 0,

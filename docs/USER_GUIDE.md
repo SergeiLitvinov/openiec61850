@@ -5560,6 +5560,8 @@ preserves opaque extensions and is unsupported by the13-bit physical assessment 
 | Receive atomic assessment batch | `binding.poll(stream, client, context, callback)` | `scl_physical_poll` |
 | Revoke owners / receipt | `mapping.retire()`, mapping/source Drop, `binding.revoke()` | mapping retire/destroy, source retire/destroy, binding revoke/destroy |
 
+Use `openiec61850_scl_physical_mapping_evidence` or `openiec61850_scl_physical_binding_evidence` with the original owner and measurement index. A zero declaration requests unknown semantics. For example, `{1,2,0,1,0}` declares RMS phase A current and requires local unit 1 (ampere). The returned definition identifies value, quality and UTC roles in the retained XML, including template references and configuration revision. Keep the owner and exact XML for edition and instance identity. Masks distinguish operator declarations from source confirmation. No semantic fields are currently source-confirmed, even when numeric parameters come from SCL. Declarations apply only to this query. Check live admission separately. Output units are library-local, never IEC SIUnit numbers. The conversion is `(raw * base * scale * sign + offset) * 10^exponent`, with absent base equal to one and sign determined by the negate flag. Import/export describes positive output and does not change the calculation.
+
 C names carry the `openiec61850_` prefix. A C role selector is the original
 `EngineeringDocument.inputs` index used by native inventory/preparation, not an LN-local
 ordinal; the returned opaque role carries actual source ownership. C definitions include a
@@ -6216,6 +6218,8 @@ state. Standalone API tests and downstream application integration remain separa
 MSRV, other OS/toolchain/package consumers, independent vendor/normative rule coverage and
 hardware admission require their separate acceptance gates. These tests do not close physical
 measurement semantics or a consumer application's HTTP/GUI integration.
+
+For each original FCDA, check the operation status first, then source_state and diagnostic. Missing sources distinguish an absent LDevice in the owning Server (13) from an absent logical node (12). A resolved source may still have a failed type path. failed_component counts from zero across doName and daName. When daName is absent, a dotted doName may continue into declared DA/BDA members. An explicit split must match the declaration kinds. An omitted ldInst uses the owning LDevice.
 
 `openiec61850_scl_engineering_fcda_path` adds a complete typed declaration trace for one
 original FCDA. It uses the existing native declaration inspector and path resolver, then maps
@@ -8805,6 +8809,8 @@ member for registration and the Rust API for data traffic. See
 
 #### SCL object roles for MMS reads and writes
 
+For DataSet directory lookup, explicitly allow the Read service on `$MMS/DataSet` in the application policy. The server also checks the list and every member. Withdrawing Read on a leaf denies its type description, the enclosing structure description and the list directory without partial metadata. Restoring the grants makes these queries available on the same association. Run `python tests/interop/run-status-peer-test.py --scl-role` to check all three queries across four policy revisions with the pinned upstream client.
+
 Build a role snapshot with `FixedMmsModel::scl_role_policy` on the model
 for the selected IED and access point. Use the SCL-derived domain (including
 an explicit ldName), LN, FC and component names, or the static DataSet name.
@@ -8826,6 +8832,8 @@ their own application policy. Static list and object permissions grant no
 implicit rights to siblings.
 
 #### Fixed-capacity group key provider
+
+After authenticating a multi-group withdrawal, call `provider.withdraw_batch(&[(&goose, rev_g), (&sv, rev_s)])`. Each revision must exceed its own group's floor. Empty or oversized batches, duplicate or unknown identities and stale revisions leave every schedule and floor unchanged. Success removes active and pending keys for the listed groups only. Validation uses one stack index per entry without heap allocation. Persist `provider.revisions()` atomically and restore the trusted floors before accepting grants after restart. This operation does not invalidate keys previously copied out of the provider.
 
 The engineering method `EngineeringDocument::routed_groups` derives the
 publisher and unique subscriber IEDs for each routed control. In this

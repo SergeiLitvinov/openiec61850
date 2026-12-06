@@ -8,7 +8,7 @@
 #include <windows.h>
 #endif
 
-typedef struct { unsigned calls; int denied; unsigned handler_calls; const char *mode; OpenIec61850IedServer *server; uint8_t detail[257]; } Policy;
+typedef struct { uint64_t owners[21]; unsigned bound; int (*revoked)(void); unsigned calls; int denied; unsigned handler_calls; const char *mode; OpenIec61850IedServer *server; uint8_t detail[257]; } Policy;
 static OpenIec61850Bytes span(const char *s)
 { OpenIec61850Bytes result={(const uint8_t*)s,strlen(s)}; return result; }
 static uint8_t admit(void *context,const uint8_t *peer,size_t size)
@@ -16,7 +16,19 @@ static uint8_t admit(void *context,const uint8_t *peer,size_t size)
 static uint8_t authorize(void *context,uint64_t owner,uint32_t service,const uint8_t *name,size_t length)
 {
     Policy *policy=context;
-    (void)owner;
+    if (!strcmp(policy->mode,"direct-parallel-files") || !strcmp(policy->mode,"direct-select-files")) {
+        for (int i=0;i<21;i++)
+            if ((policy->bound & (1u<<i)) && owner==policy->owners[i])
+                return i ? !(policy->revoked() & (1u<<i)) : service!=9;
+        return 0;
+    }
+    if (policy->revoked) {
+        if ((policy->bound & 1) && owner==policy->owners[0])
+            return !policy->revoked();
+        return (policy->bound & 2) && owner==policy->owners[1] && service!=9;
+    }
+    if (!strncmp(policy->mode,"direct-",7) && (service==8 || service==9))
+        return service==8 && !strcmp(policy->mode,"direct-client-files");
     if (service==1 && length==strlen("$MMS/Status") && !memcmp(name,"$MMS/Status",length)) {
         policy->calls++;
         if (!strcmp(policy->mode,"invalid-permit")) return 2;
@@ -106,7 +118,7 @@ static const char xml[]=
 "<Header id=\"authored-status\"/><IED name=\"TestIED\"><AccessPoint name=\"AP1\"><Server><LDevice inst=\"LD0\">"
 "<LN0 lnClass=\"LLN0\" inst=\"\" lnType=\"ln0\"/></LDevice></Server></AccessPoint></IED>"
 "<DataTypeTemplates><LNodeType id=\"ln0\" lnClass=\"LLN0\"/></DataTypeTemplates></SCL>";
-int main(int argc,char **argv)
+int status_server(int argc,char **argv, OpenIec61850Listener *listener, OpenIec61850Clock *clock, int *role, int (*revoked)(void))
 {
     if (argc!=5) return 2;
     char address[64];
@@ -114,10 +126,26 @@ int main(int argc,char **argv)
     Policy policy={0};
     policy.denied=!strcmp(argv[4],"deny") || (!strcmp(argv[4],"deny-handler") || !strcmp(argv[4],"invalid-permit"));
     policy.mode=argv[4];
+    policy.revoked=revoked;
+    int selective=!strcmp(policy.mode,"direct-select-files");
+    int parallel=selective || !strcmp(policy.mode,"direct-parallel-files");
+    int total=selective?5:parallel?21:revoked?2:1;
     OpenIec61850ServerCallbacks callbacks={&policy,admit,authorize};
     OpenIec61850ModelInput input={span(xml),span("cid"),21,span("TestIED"),span("AP1")};
     OpenIec61850IedServer *server=NULL;
-    if (openiec61850_ied_server_create_unsecured(input,span(address),1,callbacks,&server)) return 3;
+    if (listener) {
+        if (openiec61850_ied_server_create_transport(input,*listener,*clock,parallel?3:total,callbacks,&server)) return 3;
+    } else if (openiec61850_ied_server_create_unsecured(input,span(address),1,callbacks,&server)) return 3;
+    if (strstr(argv[4],"files")) {
+        OpenIec61850MemoryFiles *files=NULL;
+        uint8_t data[1301];
+        for (size_t i=0;i<sizeof data;i++) data[i]=(uint8_t)i;
+        int failed=openiec61850_memory_files_create(selective?5:revoked?3:2,revoked?18000000:4096,&files) ||
+            openiec61850_memory_files_put(files,span("sample"),(OpenIec61850Bytes){data,sizeof data}) ||
+            openiec61850_ied_server_attach_files(server,files);
+        if (files) openiec61850_memory_files_destroy(files);
+        if (failed) { openiec61850_ied_server_destroy(server); return 11; }
+    }
     policy.server=server;
     uint8_t detail[256]={0xa0};
     OpenIec61850VmdStatus status={0};
@@ -126,6 +154,19 @@ int main(int argc,char **argv)
         status.has_local_detail=1; status.unused_bits=4;
         status.local_detail.data=detail;
         status.local_detail.length=!strcmp(argv[4],"max-detail") ? sizeof detail:1;
+    }
+    if (!strncmp(argv[4],"wire-",5)) {
+        unsigned length, unused;
+        if (sscanf(argv[4],"wire-%u-%u",&length,&unused)!=2 ||
+            !length || length>sizeof detail || unused>7) {
+            openiec61850_ied_server_destroy(server);
+            return 4;
+        }
+        for (unsigned i=0;i<length;++i) detail[i]=(uint8_t)(i+1);
+        detail[length-1]=(uint8_t)(0xffu << unused);
+        status.has_local_detail=1;
+        status.unused_bits=(uint8_t)unused;
+        status.local_detail=(OpenIec61850Bytes){detail,length};
     }
     if (openiec61850_ied_server_set_vmd_status(server,status)) { openiec61850_ied_server_destroy(server); return 4; }
     int handler=!strcmp(argv[4],"callback") || !strcmp(argv[4],"callback-max-detail")
@@ -142,9 +183,31 @@ int main(int argc,char **argv)
     int changed=0,closed=0,result=0;
     printf("LISTENING %s\n",address); fflush(stdout);
     /* Supervisor bounds the process; this loop uses explicit nonblocking polling. */
-    while (!closed) {
+    while (closed<total) {
         uint32_t event=0;
-        if (openiec61850_ied_server_poll(server,&event)) { result=5; break; }
+        if (revoked) {
+            OpenIec61850ServerEvent detail={0};
+            if (openiec61850_ied_server_poll_event(server,&detail)) { result=5; break; }
+            event=detail.kind;
+            if (event==1) {
+                if (!detail.has_association || *role<0 || *role>=total ||
+                    (policy.bound & (1u<<*role))) { result=12; break; }
+                for (int i=0;i<total;i++)
+                    if ((policy.bound & (1u<<i)) && policy.owners[i]==detail.association) result=13;
+                if (result) break;
+                policy.owners[*role]=detail.association;
+                policy.bound|=1u<<*role;
+                *role=-1;
+
+            }
+            if (event==3) {
+                if (!parallel && !closed && (policy.bound!=3 || !revoked())) { result=14; break; }
+                unsigned before=policy.bound;
+                for (int i=0;i<total;i++)
+                    if (detail.association==policy.owners[i]) policy.bound &= ~(1u<<i);
+                if (!detail.has_association || before==policy.bound) { result=15; break; }
+            }
+        } else if (openiec61850_ied_server_poll(server,&event)) { result=5; break; }
         if (!changed && !strcmp(argv[4],"dynamic") && policy.calls==1) {
             status.logical=2; status.physical=3;
             if (openiec61850_ied_server_set_vmd_status(server,status)) { result=6; break; }
@@ -168,14 +231,16 @@ int main(int argc,char **argv)
             }
             if (result) break;
         }
-        if (event==3) closed=1;
+        if (event==3) ++closed;
 #ifdef _WIN32
-        Sleep(1);
+        if (!revoked) Sleep(1);
 #endif
     }
-    if (!result && policy.calls!=(lifecycle?7u:2u)) result=7;
+    if (!result && !revoked && policy.calls!=(lifecycle?7u:2u)) result=7;
     if (!result && policy.handler_calls!=(handler && !policy.denied ? 2u:0u)) result=9;
     if (lifecycle && (first.calls!=1 || second.calls!=3)) result=10;
     openiec61850_ied_server_destroy(server);
     return result;
 }
+
+int main(int argc,char **argv) { return status_server(argc,argv,NULL,NULL,NULL,NULL); }

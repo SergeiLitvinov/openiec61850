@@ -25,7 +25,7 @@ struct Capture {
     discontinuity: bool,
     rx: u32,
     errors: u32,
-    goose: u32,
+    selected: u32,
     dropped: u32,
     #[cfg(feature = "goose-rx-hardware")]
     missing_timestamps: u32,
@@ -37,6 +37,14 @@ struct Capture {
 }
 
 pub fn initialize() {
+    #[cfg(feature = "sv-rx-hardware")]
+    let channels = rtt_target::rtt_init! {
+        up: {
+            0: { size: 1024, mode: NoBlockSkip, name: "Terminal" }
+            1: { size: 65536, mode: NoBlockSkip, name: "SV-RX" }
+        }
+    };
+    #[cfg(not(feature = "sv-rx-hardware"))]
     let channels = rtt_target::rtt_init! {
         up: {
             0: { size: 1024, mode: NoBlockSkip, name: "Terminal" }
@@ -56,7 +64,7 @@ pub fn initialize() {
             discontinuity: false,
             rx: 0,
             errors: 0,
-            goose: 0,
+            selected: 0,
             dropped: 0,
             #[cfg(feature = "goose-rx-hardware")]
             missing_timestamps: 0,
@@ -93,16 +101,9 @@ pub fn timestamp(ticks: u64) -> Option<CaptureTimestamp> {
     })
 }
 
-fn is_goose(mut header: &[u8]) -> bool {
-    while let Some([a, b, ..]) = header.get(12..) {
-        match [*a, *b] {
-            [0x88, 0xb8] => return true,
-            [0x81, 0x00] | [0x88, 0xa8] => header = &header[4..],
-            _ => return false,
-        }
-    }
-    false
-}
+#[path = "rx_filter.rs"]
+mod filter;
+const SV: bool = cfg!(feature = "sv-rx-hardware");
 
 pub fn observe(
     result: &Result<Option<CapturedFrame<'_>>, crate::port::Error>,
@@ -132,8 +133,8 @@ pub fn observe(
         match result {
             Ok(Some(frame)) => {
                 capture.rx = capture.rx.saturating_add(1);
-                if is_goose(frame.bytes) {
-                    capture.goose = capture.goose.saturating_add(1);
+                if filter::selected(frame.bytes, SV) {
+                    capture.selected = capture.selected.saturating_add(1);
                     #[cfg(feature = "goose-rx-hardware")]
                     if frame.timestamp.is_none() {
                         capture.missing_timestamps = capture.missing_timestamps.saturating_add(1);
@@ -148,7 +149,7 @@ pub fn observe(
                         record[..4].copy_from_slice(b"GRX2");
                         #[cfg(feature = "goose-rx-hardware")]
                         {
-                            record[..4].copy_from_slice(b"GRX3");
+                            record[..4].copy_from_slice(if SV { b"SVX3" } else { b"GRX3" });
                             record[20..24].copy_from_slice(
                                 &dequeue_delay_ns.unwrap_or(u32::MAX).to_le_bytes(),
                             );
@@ -156,7 +157,7 @@ pub fn observe(
                         record[4..8].copy_from_slice(&(frame.bytes.len() as u32).to_le_bytes());
                         let ns = time.seconds() * 1_000_000_000 + u64::from(time.nanoseconds());
                         record[8..16].copy_from_slice(&ns.to_le_bytes());
-                        record[16..20].copy_from_slice(&capture.goose.to_le_bytes());
+                        record[16..20].copy_from_slice(&capture.selected.to_le_bytes());
                         let end = header + frame.bytes.len();
                         record[header..end].copy_from_slice(frame.bytes);
                         if capture.channel.write(&record[..end]) != end {
@@ -180,7 +181,7 @@ pub fn observe(
             record[..4].copy_from_slice(b"GRS3");
             #[cfg(feature = "goose-rx-hardware")]
             {
-                record[..4].copy_from_slice(b"GRS4");
+                record[..4].copy_from_slice(if SV { b"SVS4" } else { b"GRS4" });
                 record[48..52].copy_from_slice(&capture.missing_timestamps.to_le_bytes());
                 let ptp = unsafe { &*stm32_eth::stm32::ETHERNET_PTP::ptr() };
                 record[52..56]
@@ -190,7 +191,7 @@ pub fn observe(
                 CLOCK_HZ as u32,
                 capture.rx,
                 capture.errors,
-                capture.goose,
+                capture.selected,
                 capture.dropped,
                 u32::from(capture.discontinuity),
                 capture.dma_missed,

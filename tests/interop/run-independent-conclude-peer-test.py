@@ -19,20 +19,8 @@ def main():
          "--example", "scl_conclude_server", "--message-format=json"], cwd=ROOT, text=True)
     server, = [a["executable"] for a in map(json.loads, build.splitlines())
                if a.get("executable") and a["target"]["name"] == "scl_conclude_server"]
-    source = ROOT / "target/r13-peers/csp0924"
-    git = ["git", "-c", "core.filemode=false", "-c", "core.autocrlf=true", "-C", str(source)]
-    revision = subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
-    if revision != "824e96eac2b5aa49061e407d39c67321a9adfc86" or subprocess.check_output(
-        [*git, "status", "--porcelain"]
-    ):
-        raise RuntimeError("expected a clean pinned csp0924/iec61850-rust checkout")
-    manifest = ROOT / "tests/interop/conclude-retry-client/Cargo.toml"
-    build = subprocess.check_output(
-        ["cargo", "build", "--locked", "--manifest-path", manifest,
-         "--target-dir", ROOT / "target" / ("conclude-retry-" + system),
-         "--message-format=json"], cwd=ROOT, text=True)
-    retry_client, = [a["executable"] for a in map(json.loads, build.splitlines())
-                     if a.get("executable") and a["target"]["name"] == "conclude-retry-client"]
+    from independent_mms import build_peer
+    retry_client = build_peer("conclude-retry-client")
     print("csp0924", revision, system, flush=True)
     run_profile(server, [peer, "--conclude"], retry=False)
     run_profile(server, [retry_client], retry=True)

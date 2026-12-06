@@ -1,8 +1,6 @@
 /* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /* Original public-C-ABI server. All library protocol/model storage is caller-owned. */
-#include <winsock2.h>
-#include <ws2tcpip.h>
-#include <windows.h>
+#include "server_peer_platform.h"
 #include "openiec61850.h"
 #include <assert.h>
 #include <stdio.h>
@@ -37,7 +35,16 @@ static OpenIec61850ArenaModelConfig model_config(void)
 {
     return (OpenIec61850ArenaModelConfig){4, 4, 64, 256, 128, 512, 8, 1024, 8, 128, 8192};
 }
-static size_t rows(unsigned phase, OpenIec61850ArenaModelVariable output[2])
+static OpenIec61850ArenaModelVariable array_row(const char *item)
+{
+    static const uint8_t array_type[] = {0xa1,8,0x81,1,3,0xa2,3,0x85,1,16};
+    static const uint8_t array_value[] = {0xa1,9,0x85,1,1,0x85,1,2,0x85,1,3};
+    return (OpenIec61850ArenaModelVariable){
+        .scope = 1, .writable = 1, .domain = text("LD"), .item = text(item),
+        .schema = bytes(array_type, sizeof(array_type)), .value = bytes(array_value, sizeof(array_value))
+    };
+}
+static size_t rows(unsigned phase, OpenIec61850ArenaModelVariable output[3])
 {
     static const uint8_t boolean[] = {0x83, 0};
     static const uint8_t int16[] = {0x85, 1, 16};
@@ -60,21 +67,24 @@ static size_t rows(unsigned phase, OpenIec61850ArenaModelVariable output[2])
         output[1].item = text(phase == 2 ? "GGIO1$ST$extra" : "GGIO2$ST$other");
         output[1].schema = bytes(boolean, sizeof(boolean));
         output[1].value = bytes(yes, sizeof(yes));
-        return 2;
+        output[2] = array_row("GGIO1$ST$live");
+        return 3;
     }
-    return 1;
+    output[1] = array_row("GGIO1$ST$live");
+    return 2;
 }
 static void initialize(void)
 {
     OpenIec61850ArenaServerConfig c = {0};
     c.maximum_pdu = 1024; c.maximum_packet = 512; c.maximum_operations = 4; c.deadline_ms = 90000;
+    c.policy.services_supported_unused_bits=3;
     c.policy.max_pdu_octets = 1024; c.policy.local_detail_called = 1024;
     c.policy.max_outstanding_calling = 4; c.policy.max_outstanding_called = 4;
     c.policy.max_nesting_level = 8; c.policy.version = 1;
     c.policy.has_local_detail_called = 1; c.policy.has_max_nesting_level = 1;
     uint8_t parameters[] = {0xff, 0};
     /* GetNameList, Read, Write, GetVariableAccessAttributes and named-list services. */
-    uint8_t services[] = {0x4e, 0x1c};
+    uint8_t services[11]={0x4e,0x1c};
     OpenIec61850ArenaServerLayout sl = {0};
     assert(openiec61850_arena_server_layout(c, &sl) == 0 && sl.bytes <= sizeof(source));
     assert(sl.alignment <= _Alignof(max_align_t));
@@ -84,14 +94,9 @@ static void initialize(void)
     OpenIec61850ArenaModelLayout ml = {0};
     assert(openiec61850_arena_model_publication_layout(model_config(), &ml) == 0 && ml.bytes <= sizeof(model));
     assert(ml.alignment <= _Alignof(max_align_t));
-    OpenIec61850ArenaModelVariable initial[2];
+    OpenIec61850ArenaModelVariable initial[3];
     size_t count = rows(1, initial);
-    static const uint8_t array_type[] = {0xa1,8,0x81,1,3,0xa2,3,0x85,1,16};
-    static const uint8_t array_value[] = {0xa1,9,0x85,1,1,0x85,1,2,0x85,1,3};
-    initial[count++] = (OpenIec61850ArenaModelVariable){
-        .scope = 1, .writable = 1, .domain = text("LD"), .item = text("GGIO1$ST$array"),
-        .schema = bytes(array_type, sizeof(array_type)), .value = bytes(array_value, sizeof(array_value))
-    };
+    initial[count++] = array_row("GGIO1$ST$array");
     assert(openiec61850_arena_model_init(model, sizeof(model), model_config(), initial, count) == 0);
     assert(openiec61850_arena_model_publication_init(model, sizeof(model), 71, &version) == 0);
     assert(openiec61850_arena_model_named_list_namespace(model, sizeof(model), 901) == 0);
@@ -121,6 +126,7 @@ static void associate(void)
     assert(openiec61850_arena_server_associate(source, sizeof(source), now(), bytes(aare, sizeof(aare)),
         results, 2, bytes(NULL, 0), bytes(NULL, 0)) == 0);
 }
+#ifdef _WIN32
 static char command(void)
 {
     HANDLE handle = GetStdHandle(STD_INPUT_HANDLE);
@@ -131,13 +137,15 @@ static char command(void)
     assert(ReadFile(handle, &value, 1, &used, NULL) && used == 1);
     return value;
 }
-static void publish(unsigned phase)
+#endif
+static void publish(unsigned phase, bool enable_selection)
 {
-    OpenIec61850ArenaModelVariable input[2];
+    OpenIec61850ArenaModelVariable input[3];
     size_t count = rows(phase, input);
     assert(openiec61850_arena_model_publication_stage(model, sizeof(model), input, count, &version) == 0);
     OpenIec61850ArenaEngineeringSource owner = {source, sizeof(source)};
     OpenIec61850ArenaModelPublication request = {0};
+    request.allow_branch_structure = enable_selection ? 1 : 0;
     request.expected_namespace = 71; request.expected_generation = phase - 1;
     request.sources = &owner; request.source_count = 1;
     OpenIec61850ArenaModelConsumer consumer = {phase == 2 ? 4 : 5, history, sizeof(history)};
@@ -164,8 +172,10 @@ int main(int argc, char **argv)
     char *end = NULL;
     long port = strtol(argv[1], &end, 10);
     if (*end || port < 1024 || port > 65535) return 2;
+#ifdef _WIN32
     WSADATA winsock;
     assert(WSAStartup(MAKEWORD(2, 2), &winsock) == 0);
+#endif
     SOCKET listener = socket(AF_INET, SOCK_STREAM, 0);
     assert(listener != INVALID_SOCKET);
     struct sockaddr_in address = {0};
@@ -177,7 +187,7 @@ int main(int argc, char **argv)
     connection = accept(listener, NULL, NULL);
     assert(connection != INVALID_SOCKET);
     closesocket(listener); /* This profile admits exactly one original connection. */
-    u_long nonblocking = 1;
+    unsigned long nonblocking = 1;
     assert(ioctlsocket(connection, FIONBIO, &nonblocking) == 0);
     int no_delay = 1;
     assert(setsockopt(connection, IPPROTO_TCP, TCP_NODELAY, (const char *)&no_delay, sizeof(no_delay)) == 0);
@@ -196,7 +206,7 @@ int main(int argc, char **argv)
         else if (event.kind == 2) {
             OpenIec61850ArenaModelPolicy policy = {0};
             policy.association = 1; policy.permissions = 127;
-            if (enable_selection && version.generation == 1) policy.selection_policy = 3;
+            if (enable_selection) policy.selection_policy = 3;
             if (version.generation == 2)
                 policy.permissions &= ~(2u | 4u | 8u); /* Read-only during the refusal phase. */
             policy.has_error = 1; policy.error_class = 7; policy.error_value = 3;
@@ -209,7 +219,7 @@ int main(int argc, char **argv)
         if (pending) {
             OpenIec61850ArenaServerEngineeringState state = {0};
             assert(openiec61850_arena_server_engineering_state(source, sizeof(source), &state) == 0);
-            if (state.ready) { publish(pending); ++publications; pending = 0; }
+            if (state.ready) { publish(pending, enable_selection); ++publications; pending = 0; }
         }
         Sleep(1);
     }

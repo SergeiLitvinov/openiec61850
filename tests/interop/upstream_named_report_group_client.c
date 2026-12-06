@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /* Authored independent comparison consumer; upstream is separately linked by public API. */
+#include "upstream_publication_profile.h"
 #include "iec61850_client.h"
 #include "hal_thread.h"
 #include <assert.h>
@@ -120,6 +121,7 @@ static void run_recovery(IedConnection connection,ClientReportControlBlock rcbs[
     connection=IedConnection_create(); IedClientError error=IED_ERROR_OK;
     IedConnection_setConnectTimeout(connection,3000); IedConnection_setRequestTimeout(connection,3000);
     IedConnection_connect(connection,&error,"127.0.0.1",port); assert(error==IED_ERROR_OK);
+    check_publication_profile(connection,1);
     phase('m'); read_value(connection,false);
     for(unsigned i=0;i<2;i++){
         phase(i?'b':'a');
@@ -145,6 +147,7 @@ int main(int argc,char **argv)
     IedConnection connection=IedConnection_create(); IedClientError error=IED_ERROR_OK;
     IedConnection_setConnectTimeout(connection,3000); IedConnection_setRequestTimeout(connection,3000);
     IedConnection_connect(connection,&error,"127.0.0.1",(int)port); assert(error==IED_ERROR_OK);
+    check_publication_profile(connection,1);
     phase('m'); define(connection,0); define(connection,1);
     ClientReportControlBlock rcbs[2];
     for(unsigned i=0;i<2;i++){

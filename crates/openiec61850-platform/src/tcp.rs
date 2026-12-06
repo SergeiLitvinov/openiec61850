@@ -107,6 +107,25 @@ pub struct StdTcpStream {
 }
 
 impl StdTcpStream {
+    /// Requests a TCP send buffer in bytes for this connection and returns the
+    /// OS-reported size, which may be rounded, doubled or limited by the kernel.
+    ///
+    /// # Errors
+    ///
+    /// Rejects zero or sizes outside the signed socket option range. Returns
+    /// OS errors from setting or querying the option. A query failure does
+    /// not undo a successful change.
+    pub fn set_send_buffer_size(&self, bytes: usize) -> Result<usize, TcpError> {
+        if bytes == 0 || i32::try_from(bytes).is_err() {
+            return Err(TcpError::from_io(std::io::ErrorKind::InvalidInput.into()));
+        }
+        let socket = socket2::SockRef::from(&self.inner);
+        socket
+            .set_send_buffer_size(bytes)
+            .map_err(TcpError::from_io)?;
+        socket.send_buffer_size().map_err(TcpError::from_io)
+    }
+
     /// Connects within an injected absolute deadline and observes cooperative cancellation before
     /// and after the portable bounded-blocking system call.
     ///

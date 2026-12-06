@@ -5,6 +5,8 @@ use super::*;
 mod epochs;
 #[path = "graph_peer.rs"]
 mod graph_peer;
+#[path = "observer.rs"]
+mod observer;
 #[path = "report_source.rs"]
 mod report_source;
 #[path = "services.rs"]
@@ -773,6 +775,8 @@ fn run_declarations(
         assert_eq!((version.namespace, version.generation), (99, 99));
         assert_eq!(history.memory, retained);
     }
+    let mut observe = observer::start(peer_profile, live_graph, owner.model, owner.model_length);
+    observe(0, None);
     if publish {
         // A late RCB membership mismatch must not commit the earlier model/LCB work.
         report_row.as_mut().unwrap().count = 2;
@@ -783,6 +787,7 @@ fn run_declarations(
         assert_eq!(identity(report_identity), identity(old));
         assert_eq!(first[0].to_ne_bytes()[..8], [0; 8]);
         report_row.as_mut().unwrap().count = published_members;
+        observe(1, None);
     }
     if let Some(epoch) = &mut epoch {
         epoch.target.report_index = 1;
@@ -800,6 +805,7 @@ fn run_declarations(
         epoch.unchanged();
     }
     assert_eq!(apply(row, request, 2, 2), 0);
+    observe(2, None);
     if let Some(epoch) = &mut epoch {
         epoch.next(report.as_mut().unwrap(), &mut runtime, report_identity);
     }
@@ -983,10 +989,39 @@ fn run_declarations(
     if rebind_settings {
         services.as_mut().unwrap().stage_declarations(next_plan);
     }
+    let mut active = (peer_profile.is_some()
+        && std::env::var_os("OPENIEC_GRAPH_OBSERVER").is_some())
+    .then(|| {
+        let report = report.as_mut().unwrap();
+        let (source, source_length) = refresh.as_ref().unwrap().receipt();
+        observer::Active::new(
+            service_owners.unwrap(),
+            OpenIec61850ArenaIedReportEndpoint {
+                rcb: report.memory.as_mut_ptr().cast(),
+                rcb_length: report.length,
+                source,
+                source_length,
+                permissions: 31,
+                history: epoch.as_ref().unwrap().target.history,
+                principal: span(b"epoch-reader"),
+            },
+        )
+    });
     if let Some(refresh) = &mut refresh {
         refresh.advance();
     }
+    observe(3, None);
+    if let Some(a) = active.as_mut() {
+        observe(6, Some(a));
+        observe(7, Some(a));
+        assert_ne!(apply(row, request, 1, 3), 0);
+        assert_eq!(second[0].to_ne_bytes()[..8], [0; 8]);
+        assert_eq!(history.memory, retained);
+        observe(8, Some(a));
+        observe(9, Some(a));
+    }
     assert_ne!(apply(row, request, 1, 3), 0);
+    observe(4, None);
     assert_eq!(second[0].to_ne_bytes()[..8], [0; 8]);
     assert_eq!(history.memory, retained);
     let mut removed = 0;
@@ -1003,6 +1038,7 @@ fn run_declarations(
     );
     assert_eq!(removed, 1);
     assert_eq!(apply(row, request, 1, 3), 0);
+    observe(5, None);
     if publish {
         assert_eq!(
             (version.namespace, version.generation, version.staged),

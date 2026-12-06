@@ -1,6 +1,7 @@
 """Independent SGCB event publication into native reports and shared journals."""
 from pathlib import Path
 import argparse
+import sys
 import hashlib
 import os
 import re
@@ -37,7 +38,7 @@ def require_acceptance(output, history=False, qualified=False, reengineer=False)
         if kind == "HISTORY" and output.count(f"JOURNAL PAIR PENDING profile={profile}\n") != 1:
             raise RuntimeError("Missing overlap evidence for the journal request pair\n" + output)
         totals.append((int(client[0]), int(native[0])))
-        if reengineer and totals[-1] != (242, 46):
+        if reengineer and totals[-1] != (244, 46):
             raise RuntimeError("Missing published DataSet/order or recovery checks\n" + output)
     if totals[0] != totals[1] or output.count("test result: ok. 1 passed; 0 failed") != 1:
         raise RuntimeError("Fragmentation/replay or unexecuted-test mismatch\n" + output)
@@ -49,36 +50,65 @@ def main():
     modes.add_argument("--history", action="store_true", help="Persistent BRCB capture while delivery is disabled and EntryID resume")
     modes.add_argument("--qualified", action="store_true", help="Original named DataSet/model provenance for SGCB windows and persistent history")
     modes.add_argument("--reengineer", action="store_true", help="Joint model/DataSet/report/source/history publication between connections")
+    modes.add_argument("--all-profiles", action="store_true", help="Run all four journal and report profiles")
+    parser.add_argument("--paired", action="store_true")
     args = parser.parse_args()
-    if os.name != "nt":
-        raise RuntimeError("Uses the pinned Windows GNU comparison build")
+    os.environ.pop("OPENIEC_EVENT_OBSERVER", None)
+    if args.paired:
+        from independent_mms import build_peer
+        observer = build_peer("event-client")
+    windows = os.name == "nt"
+    if not windows and sys.platform != "linux":
+        raise RuntimeError("Expected Windows GNU or Linux")
     require_loopback_tcp()
     source = ROOT / ".standards/upstream/libiec61850"
     if execute(["git", "-C", str(source), "rev-parse", "HEAD"]).strip() != PIN:
         raise RuntimeError("Unexpected comparison revision")
     if execute(["git", "-C", str(source), "status", "--porcelain"]).strip():
         raise RuntimeError("Comparison checkout must be clean")
-    build = ROOT / "target/upstream-peer-build"
+    build = ROOT / ("target/upstream-peer-build" if windows else "target/upstream-peer-build-linux")
     home = "CMAKE_HOME_DIRECTORY:INTERNAL=" + source.as_posix()
     if home.casefold() not in (build / "CMakeCache.txt").read_text(encoding="utf-8").casefold():
         raise RuntimeError("Wrong comparison build source")
     execute(["cmake", "--build", str(build), "--target", "iec61850", "--parallel", "2"])
     destination = ROOT / "target/interop"
     destination.mkdir(parents=True, exist_ok=True)
-    peer = destination / "upstream_setting_events_client.exe"
+    peer = destination / ("upstream_setting_events_client.exe" if windows else "upstream_setting_events_client")
     includes = ["hal/inc", "src/common/inc", "src/mms/inc", "src/iec61850/inc", "src/tls", "src/logging"]
     execute(["gcc", "-std=c11", "-O2", "-g", "-Wall", "-Wextra", "-Werror", "-I" + str(build / "config")]
             + ["-I" + str(source / item) for item in includes]
             + [str(ROOT / "tests/interop/upstream_setting_events_client.c"),
                str(build / "src/libiec61850.a"), str(build / "hal/libhal.a"),
-               "-lws2_32", "-lwinmm", "-o", str(peer)])
+               *(["-lws2_32", "-lwinmm"] if windows else ["-pthread", "-lpcap"]), "-o", str(peer)])
     print(f"PEER {PIN} CLIENT SHA256 {hashlib.sha256(peer.read_bytes()).hexdigest()}", flush=True)
-    output = execute(["cargo", "test", "--locked", "-p", "openiec61850-ffi", "--all-features",
-                      "--test", "arena_client", "pinned_upstream_native_reengineered_setting_history" if args.reengineer else "pinned_upstream_native_named_setting_history" if args.qualified else "pinned_upstream_native_setting_history" if args.history else "pinned_upstream_native_setting_events", "--",
-                      "--ignored", "--nocapture", "--test-threads=1"],
-                     dict(os.environ, OPENIEC61850_SETTING_EVENTS_CLIENT=str(peer)))
-    require_acceptance(output, args.history, args.qualified, args.reengineer)
-    print(output, flush=True)
+    profiles = (
+        ("setting_events", not (args.history or args.qualified or args.reengineer)),
+        ("setting_history", args.history),
+        ("named_setting_history", args.qualified),
+        ("reengineered_setting_history", args.reengineer),
+    )
+    for profile, selected in profiles:
+        if not (selected or args.all_profiles):
+            continue
+        output = execute(["cargo", "test", "--locked", "-p", "openiec61850-ffi", "--all-features",
+                          "--test", "arena_client", "pinned_upstream_native_" + profile, "--",
+                          "--ignored", "--nocapture", "--test-threads=1"],
+                         dict(os.environ, OPENIEC61850_SETTING_EVENTS_CLIENT=str(peer)))
+        require_acceptance(output, profile == "setting_history", profile == "named_setting_history",
+                           profile == "reengineered_setting_history")
+        print(output, flush=True)
+        if args.paired:
+            output = execute(["cargo", "test", "--locked", "-p", "openiec61850-ffi", "--all-features",
+                              "--test", "arena_client", "pinned_upstream_native_" + profile, "--",
+                              "--ignored", "--nocapture", "--test-threads=1"],
+                             dict(os.environ, OPENIEC61850_SETTING_EVENTS_CLIENT=str(observer),
+                                  OPENIEC_EVENT_OBSERVER=profile))
+            for transport in ("normal", "fragmented"):
+                if output.count(f"INDEPENDENT EVENTS PASS {profile} {transport}") != 1:
+                    raise RuntimeError("Missing event acceptance " + output)
+            if output.count("test result: ok. 1 passed; 0 failed") != 1:
+                raise RuntimeError(output)
+            print(output, flush=True)
 
 
 if __name__ == "__main__":

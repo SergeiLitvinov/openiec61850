@@ -1,4 +1,4 @@
-"""Convert a raw STM32 GOOSE-RX RTT channel dump to nanosecond Ethernet PCAP."""
+"""Convert a raw STM32 GOOSE-RX or SV-RX RTT channel dump to nanosecond Ethernet PCAP."""
 
 import argparse
 import hashlib
@@ -18,7 +18,16 @@ def export(raw, pcap):
     delay_count = delay_total = delay_max = 0
     delay_min = None
     issues = set()
+    sv = None
+    markers = 0
     while kind := raw.read(4):
+        is_sv = kind in (b"SVX3", b"SVS4")
+        if sv is not None and is_sv != sv:
+            issues.add("mixed or invalid capture profiles")
+            break
+        sv = is_sv
+        if sv:
+            kind = b"GRX3" if kind == b"SVX3" else b"GRS4"
         if kind in (b"GRS3", b"GRS4"):
             size = 52 if kind == b"GRS4" else 44
             payload = raw.read(size)
@@ -64,6 +73,16 @@ def export(raw, pcap):
             if len(frame) != length:
                 issues.add("invalid or truncated frame record")
                 break
+            if sv:
+                offset = 12
+                while frame[offset:offset+2] in (bytes.fromhex("8100"), bytes.fromhex("88a8")):
+                    offset += 4
+                ether = frame[offset:offset+2]
+                if ether == bytes.fromhex("88b5"):
+                    markers += 1
+                elif ether != bytes.fromhex("88ba"):
+                    issues.add("unexpected EtherType in SV capture")
+                    break
             timestamp_sources.add("MAC" if kind == b"GRX3" else "DWT")
             if kind == b"GRX3":
                 delay, = struct.unpack_from("<I", header, 16)
@@ -128,6 +147,14 @@ def export(raw, pcap):
     if len(timestamp_sources) > 1:
         issues.add("frame and status records do not identify a single timestamp source")
         result["clock_source"] = None
+    if sv:
+        if status is not None:
+            result["selected_frames"] = result.pop("goose_frames")
+            result["unexported_selected_frames"] = result.pop("unexported_goose_frames")
+        result.update(sv_frames=count-markers, marker_frames=markers)
+        issues = {s.replace("GOOSE", "SV/marker") for s in issues}
+        if count == markers:
+            issues.add("no SV frames")
     return result, issues
 
 

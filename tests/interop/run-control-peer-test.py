@@ -43,6 +43,17 @@ def main():
                str(build / "hal/libhal.a")] + platform_libs + ["-o", str(peer)])
     print(f"PEER {PIN} CLIENT SHA256 {hashlib.sha256(peer.read_bytes()).hexdigest()}", flush=True)
     env = dict(os.environ, OPENIEC61850_CONTROL_PEER=str(peer))
+    if sys.argv[1:] == ["--paired-outcomes"]:
+        from independent_mms import build_peer
+        env["OPENIEC61850_INDEPENDENT_CONTROL"] = build_peer("control-client")
+        output = execute(["cargo", "test", "--locked", "-p", "openiec61850-mms", "--all-features",
+                          "--test", "caller_control_service", "paired_control_outcomes", "--",
+                          "--ignored", "--nocapture"], env)
+        if (output.count("PASS caller CO profile ") != 56 or
+                "OPENIEC61850_INDEPENDENT_CONTROL CONTROL PASS" not in output):
+            raise RuntimeError("Incomplete paired control checks")
+        print(output)
+        return
     output = execute(["cargo", "test", "--locked", "-p", "openiec61850-mms", "--all-features",
                    "--test", "caller_control_service", "pinned_upstream_control_client", "--",
                    "--ignored", "--nocapture"], env)

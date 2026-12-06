@@ -516,7 +516,7 @@ fn fcda_native_copy_queries_semantic_results_and_global_refusals_are_atomic() {
             copied.result.diagnostic,
             copied.required
         ),
-        (2, 12, 0)
+        (2, 13, 0)
     );
     assert_eq!(copied.steps, [STEP; 5]);
     assert_eq!(
@@ -542,5 +542,71 @@ fn fcda_native_copy_queries_semantic_results_and_global_refusals_are_atomic() {
     unsafe {
         crate::openiec61850_cancellation_destroy(token);
         openiec61850_scl_engineering_destroy(graph);
+    }
+}
+
+#[test]
+fn compact_fcda_and_missing_source_levels() {
+    for (replacement, state, diagnostic) in [
+        (r#"doName="Mod.leaf""#, 0, 0),
+        (r#"doName="Mod.absent""#, 0, 1),
+        (r#"ldInst="absent" doName="Mod.leaf""#, 2, 13),
+        (r#"lnInst="99" doName="Mod.leaf""#, 2, 12),
+    ] {
+        let xml = SOURCE.replacen(r#"doName="Mod" daName="leaf""#, replacement, 1);
+        let graph = create_graph(&xml);
+        let mut copied = Copied::new();
+        assert_eq!(
+            copied.call(
+                graph,
+                entry(graph, 4, 0, 1),
+                inspection(),
+                operation(),
+                &[],
+                5
+            ),
+            0
+        );
+        let result = copied.result;
+        assert_eq!(
+            (result.source_state, result.diagnostic),
+            (state, diagnostic)
+        );
+        assert_eq!(copied.required, if diagnostic == 0 { 2 } else { 0 });
+        unsafe {
+            openiec61850_scl_engineering_destroy(graph);
+        }
+    }
+}
+
+#[test]
+#[ignore = "requires an external IEC61850bean sample01.icd"]
+fn bean_fcda_diagnostics() {
+    let xml = std::fs::read_to_string(std::env::var("OPENIEC61850_BEAN_SAMPLE").unwrap()).unwrap();
+    for (from, to, expected) in [
+        ("", "", [0, 0, 0, 0]),
+        ("ldInst=\"lDevice1\"", "ldInst=\"missing\"", [13, 0, 0, 0]),
+        ("lnInst=\"1\"", "lnInst=\"99\"", [12, 0, 0, 0]),
+        ("doName=\"TotW\"", "doName=\"Absent\"", [1, 0, 0, 0]),
+        ("cVal.mag.f", "cVal.mag.absent", [0, 1, 0, 0]),
+    ] {
+        let start = xml.find("<FCDA").unwrap();
+        let source = xml[..start].to_owned() + &xml[start..].replacen(from, to, 1);
+        let graph = create_graph_for_edition(&source, crate::OPENIEC61850_SCL_EDITION_1);
+        let mut cfg = inspection();
+        cfg.types.core.edition = crate::OPENIEC61850_SCL_EDITION_1;
+        let doc = &unsafe { view(graph).unwrap() }.document;
+        let mut results = Vec::new();
+        for (id, node) in doc.nodes.iter().enumerate() {
+            if node.name == "FCDA" {
+                let mut copied = Copied::new();
+                assert_eq!(copied.call(graph, id, cfg, operation(), &[], 5), 0);
+                results.push(copied.result.diagnostic);
+            }
+        }
+        assert_eq!(results, expected);
+        unsafe {
+            openiec61850_scl_engineering_destroy(graph);
+        }
     }
 }

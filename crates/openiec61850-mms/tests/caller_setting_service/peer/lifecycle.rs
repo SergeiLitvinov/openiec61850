@@ -62,7 +62,7 @@ pub(super) fn run(peer: &std::path::Path, profile: &str) {
                         s0,
                         u0,
                         1024,
-                        peer_policy(false),
+                        settings_policy(false),
                         SessionRunnerConfig {
                             maximum_segment_payload: 1024,
                             ..session_config(true)
@@ -72,7 +72,7 @@ pub(super) fn run(peer: &std::path::Path, profile: &str) {
                         s1,
                         u1,
                         1024,
-                        peer_policy(false),
+                        settings_policy(false),
                         SessionRunnerConfig {
                             maximum_segment_payload: 1024,
                             ..session_config(true)

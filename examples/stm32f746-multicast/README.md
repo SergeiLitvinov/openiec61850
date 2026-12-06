@@ -755,6 +755,47 @@ For hardware acceptance, record
 separate captures at idle and under background Ethernet traffic.
 [ST RM0385](https://www.st.com/resource/en/reference_manual/dm00124865.pdf)
 
+**SV receive-only RAM image / Приём SV в RAM**
+
+Build and inspect offline from the repository root. The GOOSE image stays separate.
+Соберите и проверьте образ из корня проекта без подключения к плате. Образ GOOSE хранится отдельно.
+
+```powershell
+$p = "examples/stm32f746-multicast"
+$elf = "target/stm32f746-sv-rx/thumbv7em-none-eabihf/release/stm32f746-multicast"
+cargo build --locked --manifest-path "$p/Cargo.toml" --features sv-rx-hardware --release --target thumbv7em-none-eabihf --target-dir target/stm32f746-sv-rx
+& "$p/run-ram.ps1" -InspectOnly -Elf $elf
+python "$p/test-rx-export.py"
+```
+
+When ready to interrupt the board application, run the loader below. Record binary
+RTT up channel 1 (SV-RX) from startup through the status following the last frame.
+Export the raw dump with the same ELF. The image accepts SV (0x88ba) and markers
+(0x88b5), including stacked VLAN tags. PCAP preserves MAC timestamps and received
+Ethernet bytes up to 1522 bytes without FCS. Reject captures with reported errors,
+DMA losses, missing timestamps or export drops. The 64 KiB internal SRAM ring
+needs continuous draining for sustained traffic. At 4000 frames/s and 128 bytes
+per frame, 24-byte headers bring the stream to 608 kB/s before status records.
+An empty ring holds about 107 ms without draining. Hardware throughput is unverified.
+
+Загрузчик ниже прервёт текущее приложение платы. Сохраните двоичный поток RTT
+канала 1 (SV-RX) от запуска до записи состояния после последнего кадра.
+Для выгрузки укажите тот же ELF. Принимаются SV (0x88ba) и маркеры (0x88b5),
+в том числе с несколькими VLAN-тегами. PCAP сохраняет метки MAC и принятые
+байты Ethernet до 1522 байт без FCS. При ошибках, потерях DMA, пропуске меток
+или потерях выгрузки результат непригоден. Кольцевой буфер внутренней SRAM
+объёмом 64 КиБ требует непрерывного чтения. При 4000 кадрах/с по 128 байт
+с заголовком записи 24 байта поток занимает 608 кБ/с без учёта записей состояния.
+Пустого буфера без чтения хватит примерно на 107 мс. Скорость на плате не проверена.
+
+```powershell
+& "$p/run-ram.ps1" -Elf $elf -OpenOcd $OpenOcd
+# Save RTT channel 1 to rx.rtt / Сохраните канал RTT 1 в rx.rtt
+python "$p/export-goose-rx.py" rx.rtt $elf rx.pcap rx.json
+```
+
+**GOOSE MAC timestamps**
+
 For MAC receive timestamps, select `--features goose-rx-hardware` and use
 `--target-dir target/stm32f746-goose-rx-hardware`. The STM32F746's
 `ETH_PTPTSCR.TSSARFE` enables snapshots for all received frames, including

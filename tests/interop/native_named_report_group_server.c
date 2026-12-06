@@ -1,8 +1,6 @@
 /* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /* Original native application fixture; protocol/model/history use the public library ABI. */
-#include <winsock2.h>
-#include <ws2tcpip.h>
-#include <windows.h>
+#include "server_peer_platform.h"
 #include "openiec61850.h"
 #include <assert.h>
 #include <stdio.h>
@@ -47,6 +45,7 @@ static ptrdiff_t send_bytes(void *context,const uint8_t *p,size_t length)
     int n=send(connection,(const char*)p,(int)(length>127?127:length),0);
     return n>=0?n:WSAGetLastError()==WSAEWOULDBLOCK?-1:-2;
 }
+#ifdef _WIN32
 static char command(void)
 {
     DWORD available=0,used=0; HANDLE input=GetStdHandle(STD_INPUT_HANDLE);
@@ -54,6 +53,7 @@ static char command(void)
     if(!available)return 0;
     char c=0; assert(ReadFile(input,&c,1,&used,NULL)&&used==1); return c;
 }
+#endif
 static OpenIec61850ArenaNamedListIdentity identity(unsigned index)
 {
     char item[32]; assert(snprintf(item,sizeof(item),"LLN0$%s",names[index])>0);
@@ -94,11 +94,12 @@ static void initialize_server(void)
 {
     OpenIec61850ArenaServerConfig config={0};
     config.maximum_pdu=1024; config.maximum_packet=512; config.maximum_operations=4; config.deadline_ms=60000;
+    config.policy.services_supported_unused_bits=3;
     config.policy.max_pdu_octets=1024; config.policy.local_detail_called=1024;
     config.policy.max_outstanding_calling=4; config.policy.max_outstanding_called=4;
     config.policy.max_nesting_level=8; config.policy.version=1;
     config.policy.has_local_detail_called=1; config.policy.has_max_nesting_level=1;
-    const uint8_t parameters[]={0xff,0}, services[]={0x4e,0x1c};
+    const uint8_t parameters[]={0xff,0}, services[11]={0x4e,0x1c,0,0,0,0,0,0,0,1,0};
     OpenIec61850ArenaServerLayout sl={0};
     assert(openiec61850_arena_server_layout(config,&sl)==0&&sl.bytes<=SPACE&&sl.alignment<=_Alignof(max_align_t));
     assert(openiec61850_arena_server_init(server,SPACE,config,bytes(parameters,sizeof(parameters)),bytes(services,sizeof(services)))==0);
@@ -252,7 +253,9 @@ int main(int argc,char **argv)
     coarse_clock=getenv("OPENIEC_INTEROP_COARSE_CLOCK")!=NULL;
     if(argc==3&&!recovery)return 2;
     char *end=NULL; long port=strtol(argv[1],&end,10); if(*end||port<1024||port>65535)return 2;
+#ifdef _WIN32
     WSADATA winsock; assert(WSAStartup(MAKEWORD(2,2),&winsock)==0);
+#endif
     SOCKET listener=socket(AF_INET,SOCK_STREAM,0); assert(listener!=INVALID_SOCKET);
     struct sockaddr_in address={0}; address.sin_family=AF_INET; address.sin_port=htons((unsigned short)port); address.sin_addr.s_addr=htonl(INADDR_LOOPBACK);
     assert(bind(listener,(struct sockaddr*)&address,sizeof(address))==0&&listen(listener,1)==0);
@@ -267,7 +270,7 @@ int main(int argc,char **argv)
             assert(c=='n'); puts("SERVER MODE n"); fflush(stdout);
         }
         connection=accept(listener,NULL,NULL); assert(connection!=INVALID_SOCKET);
-        u_long nonblocking=1; assert(ioctlsocket(connection,FIONBIO,&nonblocking)==0);
+        unsigned long nonblocking=1; assert(ioctlsocket(connection,FIONBIO,&nonblocking)==0);
         int no_delay=1; assert(setsockopt(connection,IPPROTO_TCP,TCP_NODELAY,(const char*)&no_delay,sizeof(no_delay))==0);
         for(;;){
             assert(now()<55000);

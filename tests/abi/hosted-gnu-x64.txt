@@ -1134,6 +1134,7 @@ ffi symbol openiec61850_scl_physical_bind
 ffi symbol openiec61850_scl_physical_binding_array_projection
 ffi symbol openiec61850_scl_physical_binding_definition
 ffi symbol openiec61850_scl_physical_binding_destroy
+ffi symbol openiec61850_scl_physical_binding_evidence
 ffi symbol openiec61850_scl_physical_binding_info
 ffi symbol openiec61850_scl_physical_binding_parameter
 ffi symbol openiec61850_scl_physical_binding_parameter_count
@@ -1146,6 +1147,7 @@ ffi symbol openiec61850_scl_physical_mapping_create_parameter_paths
 ffi symbol openiec61850_scl_physical_mapping_create_parameters
 ffi symbol openiec61850_scl_physical_mapping_definition
 ffi symbol openiec61850_scl_physical_mapping_destroy
+ffi symbol openiec61850_scl_physical_mapping_evidence
 ffi symbol openiec61850_scl_physical_mapping_parameter
 ffi symbol openiec61850_scl_physical_mapping_parameter_count
 ffi symbol openiec61850_scl_physical_mapping_parameter_path
@@ -1563,6 +1565,8 @@ ffi record OpenIec61850MmsRequestResult 16 8 request=0 encoded_octets=8
 ffi record OpenIec61850ModelInput 72 8 xml=0 kind=16 edition=32 ied=40 access_point=56
 ffi record OpenIec61850MulticastHeader 24 2 destination=0 source=6 app_id=12 reserved_1=14 reserved_2=16 vlan_id=18 has_vlan=20 vlan_priority=21 vlan_drop_eligible=22
 ffi record OpenIec61850MulticastLimits 40 8 max_frame_octets=0 max_apdu_octets=8 max_string_octets=16 max_entries=24 max_data_octets=32
+ffi record OpenIec61850PhysicalEvidence 488 8 definition=0 meaning=456 declared=476 confirmed=480
+ffi record OpenIec61850PhysicalMeaning 20 4 quantity=0 form=4 connection=8 phase=12 direction=16
 ffi record OpenIec61850ProjectedValue 64 8 kind=0 integer=8 unsigned_value=16 float_bits=24 bits=32 children=40 encoded_octets=48 content_octets=56
 ffi record OpenIec61850PublisherConfig 56 8 protocol=0 control_index=8 source=16 goose_minimum_ms=24 goose_maximum_ms=32 sample_period_ns=40 sample_count_wrap=48 synchronization=52
 ffi record OpenIec61850PublisherGooseTiming 272 8 mode=0 time_allowed_to_live_multiplier=4 interval_count=8 intervals_ms=16

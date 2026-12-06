@@ -68,7 +68,7 @@ def execute(command, timeout=240):
     return result.stdout
 
 
-def supervise(server, client, env, recovery=False, coarse=False):
+def supervise(server, client, env, recovery=False, coarse=False, independent=False):
     with socket.socket() as candidate:
         candidate.bind(("127.0.0.1", 0))
         port = candidate.getsockname()[1]
@@ -80,7 +80,7 @@ def supervise(server, client, env, recovery=False, coarse=False):
         child_env.pop("OPENIEC_INTEROP_COARSE_CLOCK", None)
         if owner == "server" and coarse:
             child_env["OPENIEC_INTEROP_COARSE_CLOCK"] = "1"
-        process = subprocess.Popen([str(path), str(port)] + (["--recovery"] if recovery else []), cwd=ROOT, env=child_env,
+        process = subprocess.Popen([str(path), str(port)] + (["--group"] if independent and owner == "client" else []) + (["--recovery"] if recovery else []), cwd=ROOT, env=child_env,
                                    stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                    stderr=subprocess.STDOUT, text=True, bufsize=1,
                                    creationflags=FLAGS)
@@ -104,6 +104,8 @@ def supervise(server, client, env, recovery=False, coarse=False):
             raise RuntimeError("Native listener failed")
         start("client", client)
         acceptance = Acceptance(recovery)
+        if independent:
+            acceptance.expected_client = acceptance.expected_client.replace("UPSTREAM", "INDEPENDENT")
         while not acceptance.complete:
             owner, line = events.get(timeout=12)
             if line is None:
@@ -137,35 +139,43 @@ def supervise(server, client, env, recovery=False, coarse=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--profile", choices=("baseline", "recovery", "recovery-coarse", "all"), default="all")
+    parser.add_argument("--paired", action="store_true", help="run the selected profiles with both clients")
     args = parser.parse_args()
-    if os.name != "nt":
-        raise RuntimeError("This peer profile requires Windows GNU")
+    windows = os.name == "nt"
+    suffix = ".exe" if windows else ""
+    target = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
     source = ROOT / ".standards/upstream/libiec61850"
     if execute(["git", "-C", source, "rev-parse", "HEAD"]).strip() != PIN or execute(["git", "-C", source, "status", "--porcelain"]).strip():
         raise RuntimeError("Unexpected or dirty independent comparison checkout")
-    build = ROOT / "target/upstream-peer-build"
+    build = ROOT / ("target/upstream-report-quiet-build" if windows else "target/upstream-report-quiet-build-linux")
     home = "CMAKE_HOME_DIRECTORY:INTERNAL=" + source.as_posix()
     if home.casefold() not in (build / "CMakeCache.txt").read_text(encoding="utf-8").casefold():
         raise RuntimeError("Wrong independent build identity")
     execute(["cmake", "-S", source, "-B", build, "-DDEBUG_COTP=OFF", "-DDEBUG_ISO_SERVER=OFF"])
     execute(["cmake", "--build", build, "--target", "iec61850", "--parallel", "2"])
     execute(["cargo", "build", "--locked", "--offline", "-p", "openiec61850-ffi", "--all-features"])
-    destination = ROOT / "target/interop"
+    destination = target / "interop"
     destination.mkdir(parents=True, exist_ok=True)
-    server = destination / "native_named_report_group_server.exe"
-    client = destination / "upstream_named_report_group_client.exe"
-    library = ROOT / "target/debug/openiec61850_ffi.dll"
+    server = destination / ("native_named_report_group_server" + suffix)
+    client = destination / ("upstream_named_report_group_client" + suffix)
+    library = target / "debug" / ("openiec61850_ffi.dll" if windows else "libopeniec61850_ffi.so")
     flags = ["gcc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror"]
-    execute(flags + ["-I" + str(ROOT / "crates/openiec61850-ffi/include"), ROOT / "tests/interop/native_named_report_group_server.c", library, "-lws2_32", "-o", server])
+    execute(flags + ["-I" + str(ROOT / "crates/openiec61850-ffi/include"), ROOT / "tests/interop/native_named_report_group_server.c", library, *(["-lws2_32"] if windows else []), "-o", server])
     includes = ["hal/inc", "src/common/inc", "src/mms/inc", "src/iec61850/inc", "src/tls", "src/logging"]
     execute(flags + ["-I" + str(build / "config")] + ["-I" + str(source / item) for item in includes]
-            + [ROOT / "tests/interop/upstream_named_report_group_client.c", build / "src/libiec61850.a", build / "hal/libhal.a", "-lws2_32", "-lwinmm", "-o", client])
+            + [ROOT / "tests/interop/upstream_named_report_group_client.c", build / "src/libiec61850.a", build / "hal/libhal.a", *(["-lws2_32", "-lwinmm"] if windows else ["-pthread", "-lpcap"]), "-o", client])
     for label, path in (("PEER " + PIN, client), ("NATIVE", server), ("LIBRARY", library)):
         print(label + " SHA256 " + hashlib.sha256(path.read_bytes()).hexdigest(), flush=True)
-    env = dict(os.environ, PATH=str(library.parent) + os.pathsep + os.environ.get("PATH", ""))
-    for profile in (("baseline", "recovery", "recovery-coarse") if args.profile == "all" else (args.profile,)):
-        print("PROFILE " + profile, flush=True)
-        supervise(server, client, env, profile != "baseline", profile == "recovery-coarse")
+    env = dict(os.environ, LD_LIBRARY_PATH=str(library.parent), PATH=str(library.parent) + os.pathsep + os.environ.get("PATH", ""))
+    peers = [(client, False)]
+    if args.paired:
+        from independent_mms import build_peer
+        peers.append((build_peer("publication-client"), True))
+    profiles = ("baseline", "recovery", "recovery-coarse") if args.profile == "all" else (args.profile,)
+    for peer, independent in peers:
+        for profile in profiles:
+            print("PROFILE " + profile, flush=True)
+            supervise(server, peer, env, profile != "baseline", profile == "recovery-coarse", independent)
 
 
 if __name__ == "__main__":

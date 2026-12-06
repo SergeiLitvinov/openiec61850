@@ -5,6 +5,7 @@
     reason = "Shared bounded caller protocol fixture"
 )]
 include!("../support/borrowed_mms.rs");
+include!("../support/control_block_policy.rs");
 use super::{
     INPUT, Policy, SG_A, SG_B, SG_BOOL, attribute, commands, dispatch, fixture, grouped_profile,
     local,
@@ -41,10 +42,14 @@ fn pinned_upstream_setting_groups_client() {
     let peer =
         std::env::var_os("OPENIEC61850_CALLER_SETTINGS_CLIENT").expect("independent client path");
     for profile in ["group-steps", "group-aa", "group-domain", "group-vmd"] {
-        run(std::path::Path::new(&peer), profile);
+        run(std::path::Path::new(&peer), profile, false);
+        if std::env::var_os("OPENIEC61850_PAIRED_GROUPS").is_some() {
+            run(std::path::Path::new(&peer), profile, true);
+            println!("SGCB {profile} REFUSAL AND RETRY PASS");
+        }
     }
 }
-fn run(peer: &std::path::Path, profile: &str) {
+fn run(peer: &std::path::Path, profile: &str, refuse: bool) {
     fixture(|model, a, b| {
         grouped_profile(
             std::env::var("OPENIEC61850_CALLER_SETTINGS_CARDINALITY").as_deref() == Ok("runtime"),
@@ -141,6 +146,10 @@ fn run(peer: &std::path::Path, profile: &str) {
                             use std::os::windows::process::CommandExt;
                             command.creation_flags(0x0800_0000);
                         }
+                        if refuse {
+                            devices[1].reject.set(true);
+                            command.arg("--refuse");
+                        }
                         let mut child = Guard(command.spawn().unwrap());
                         let start = Instant::now();
                         let socket = loop {
@@ -162,7 +171,13 @@ fn run(peer: &std::path::Path, profile: &str) {
                             &mut storage,
                             &mut upper,
                             1024,
-                            policy(),
+                            ServerPolicy {
+                                parameter_cbb: BitString {
+                                    unused_bits: 5,
+                                    bytes: &[0xff, 0],
+                                },
+                                ..peer_policy(false, 4)
+                            },
                             session_config(true),
                         );
                         runner
@@ -212,7 +227,12 @@ fn run(peer: &std::path::Path, profile: &str) {
                                         };
                                         let mut handler =
                                         |request: BorrowedServerRequest<'_>, output: &mut [u8]| {
-                                            if let Some(length)=services.handle_setting_producer_data(&mut reports,&mut logs,group,d,request,&mut workspace,&mut|failure:CallerMmsRcbDataFailure<'_>|panic!("unexpected setting producer member refusal {failure:?}"),output)? {return Ok(length);}
+                                            if let Some(length)=services.handle_setting_producer_data(&mut reports,&mut logs,group,d,request,&mut workspace,&mut|failure:CallerMmsRcbDataFailure<'_>|{
+                                                assert!(refuse && devices[1].reject.get(), "{failure:?}");
+                                                assert_eq!(failure.index, if profile == "group-steps" {0} else {9});
+                                                assert!(matches!(failure.error, CallerMmsRcbDataError::Setting(CallerSettingServiceError::Activation(_))), "{failure:?}");
+                                                9
+                                            },output)? {return Ok(length);}
                                             // Keep the existing protected ordinary/discovery fallback for unowned requests.
                                             services.setting_groups_service(group,d).handle_service(request,output).map_err(|error|match error {
                                             CallerMmsSettingDataError::Setting(error)=>CallerMmsRcbDataError::Setting(error),
@@ -232,6 +252,9 @@ fn run(peer: &std::path::Path, profile: &str) {
                                                 runner.prepared_response().is_some(),
                                                 "dispatch {profile}: {error:?}"
                                             );
+                                        }
+                                        if refuse && devices[1].calls.get() == 1 {
+                                            devices[1].reject.set(false);
                                         }
                                     }
                                     Some(BorrowedMmsEvent::ConcludeRequested) => {
@@ -265,10 +288,14 @@ fn run(peer: &std::path::Path, profile: &str) {
                         }
                     });
                     assert_eq!(devices[0].calls.get(), 1);
-                    assert_eq!(devices[1].calls.get(), 1);
+                    assert_eq!(devices[1].calls.get(), if refuse { 2 } else { 1 });
                     assert_eq!(
                         index.get(),
-                        Some(if profile == "group-steps" { 0 } else { 9 })
+                        Some(if refuse || profile == "group-steps" {
+                            0
+                        } else {
+                            9
+                        })
                     );
                 });
             },

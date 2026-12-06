@@ -29,7 +29,7 @@ static void information(void *context,char *domain,char *name,MmsValue *values,b
         if(ok) {
             int index=!strcmp(MmsValue_toString(id),"buffered");
             unsigned ordinal=atomic_load(&reports[index]);
-            int included=index?4:3;
+            int included=index?5:3;
             ok=(index || !strcmp(MmsValue_toString(id),"unbuffered")) && ordinal<(unsigned)(persistent && index?4:2)
                 && MmsValue_getArraySize(values)==(uint32_t)(included+3);
             if(ok) {
@@ -37,6 +37,7 @@ static void information(void *context,char *domain,char *name,MmsValue *values,b
                 MmsValue *bits=MmsValue_getElement(values,included),*value=MmsValue_getElement(values,included+1);
                 MmsValue *reason=MmsValue_getElement(values,included+2);
                 ok=MmsValue_getType(options)==MMS_BIT_STRING && MmsValue_getBitStringBit(options,1)
+                    && MmsValue_getBitStringBit(options,6)==(bool)index
                     && MmsValue_getBitStringBit(options,3) && MmsValue_getBitStringBit(options,7)==(bool)index
                     && MmsValue_getType(sequence)==MMS_UNSIGNED
                     && MmsValue_toUint32(sequence)==ordinal-(persistent && index && ordinal>0?1:0)
@@ -46,8 +47,10 @@ static void information(void *context,char *domain,char *name,MmsValue *values,b
                     && MmsValue_getType(value)==MMS_INTEGER && MmsValue_toInt32(value)==(ordinal==0?22:ordinal==1?230:ordinal==2?11:210)
                     && MmsValue_getType(reason)==MMS_BIT_STRING && MmsValue_getBitStringBit(reason,index?3:1);
                 if(ok && index) {
-                    MmsValue *entry=MmsValue_getElement(values,3);
-                    ok=MmsValue_getType(entry)==MMS_OCTET_STRING && MmsValue_getOctetStringSize(entry)==8
+                    MmsValue *overflow=MmsValue_getElement(values,3);
+                    MmsValue *entry=MmsValue_getElement(values,4);
+                    ok=MmsValue_getType(overflow)==MMS_BOOLEAN && !MmsValue_getBoolean(overflow)
+                        && MmsValue_getType(entry)==MMS_OCTET_STRING && MmsValue_getOctetStringSize(entry)==8
                         && MmsValue_getOctetStringBuffer(entry)[7]==ordinal+1;
                 }
             }
@@ -251,6 +254,11 @@ int main(int argc,char **argv)
         MmsConnection_setRequestTimeout(c,8000);
         MmsConnection_setInformationReportHandler(c,information,NULL);
         MmsConnection_connect(c,&error,"127.0.0.1",atoi(argv[1])); require(error==MMS_ERROR_NONE,"connect");
+        const unsigned char services[11]={0x0c,0,0,0,0,0,0,0,0x40,1,0};
+        MmsConnectionParameters params=MmsConnection_getMmsConnectionParameters(c);
+        require(params.maxPduSize==1024 && params.dataStructureNestingLevel==4 &&
+            params.maxServOutstandingCalling==4 && params.maxServOutstandingCalled==4 &&
+            !memcmp(params.servicesSupported,services,sizeof services),"journal Initiate profile");
         if(!cycle) {
             configure_report(c,0); configure_report(c,1);
             write_value(c,"LD","LLN0$LG$first$LogEna",MmsValue_newBoolean(1),1);

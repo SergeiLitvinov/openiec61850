@@ -5,6 +5,7 @@
     reason = "Shared caller transport fixture for the external peer"
 )]
 include!("../support/borrowed_mms.rs");
+include!("../support/control_block_policy.rs");
 use super::{Actuator, dispatch, fixture};
 use openiec61850_mms::{journal::*, server::setting_group::*, variable_access::*};
 use openiec61850_platform::{MonotonicClock, StdTcpStream, SystemMonotonicClock, TcpError};
@@ -119,7 +120,7 @@ fn run(peer: &std::path::Path, profile: &str) {
                     &mut storage,
                     &mut upper,
                     1024,
-                    peer_policy(dispatch.limits.metadata),
+                    settings_policy(dispatch.limits.metadata),
                     SessionRunnerConfig {
                         maximum_segment_payload: 1024,
                         ..session_config(true)
@@ -310,19 +311,6 @@ fn pinned_upstream_setting_client() {
     }
 }
 
-fn peer_policy(metadata: bool) -> ServerPolicy<'static> {
-    static METADATA: [u8; 11] = [0x0e, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-    static SERVICES: [u8; 11] = [0x0c, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-    ServerPolicy {
-        max_nesting_level: Some(16),
-        services_supported: BitString {
-            unused_bits: 3,
-            bytes: if metadata { &METADATA } else { &SERVICES },
-        },
-        ..policy()
-    }
-}
-
 fn install_lists(
     lists: &mut CallerNamedListRegistry<'_, '_>,
     model: &CallerMmsModel<'_, '_, '_, '_>,
@@ -434,5 +422,37 @@ fn install_mixed_lists(
                 CallerMmsReadLimits::default(),
             )
             .unwrap();
+    }
+}
+
+#[test]
+#[ignore = "requires two pinned MMS clients"]
+fn paired_setting_activation() {
+    for client in [
+        "OPENIEC61850_CALLER_SETTINGS_CLIENT",
+        "OPENIEC61850_INDEPENDENT_SETTINGS_CLIENT",
+    ] {
+        let peer = std::env::var_os(client).expect("missing settings peer");
+        for profile in [
+            "model",
+            "history",
+            "application-refusal",
+            "history-pressure",
+            "owners",
+            "expiry",
+            "reconnect",
+        ] {
+            run(std::path::Path::new(&peer), profile);
+        }
+    }
+}
+
+fn settings_policy(metadata: bool) -> ServerPolicy<'static> {
+    ServerPolicy {
+        parameter_cbb: BitString {
+            unused_bits: 5,
+            bytes: &[0xff, 0],
+        },
+        ..peer_policy(metadata, 16)
     }
 }

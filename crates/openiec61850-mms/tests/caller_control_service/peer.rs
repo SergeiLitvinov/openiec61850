@@ -167,7 +167,7 @@ impl ControlServicePolicy for Commands<'_> {
         true
     }
     fn authorize(&mut self, _: ControlAccessRequest<'_>) -> bool {
-        self.profile != "denied"
+        self.profile != "denied" && !self.profile.ends_with("-denied")
     }
     fn activation_time(&mut self, utc: [u8; 8], now: u64) -> Option<u64> {
         let seconds = u64::from(u32::from_be_bytes(utc[..4].try_into().ok()?));
@@ -368,15 +368,22 @@ fn run(peer: &std::path::Path, profile: &str) {
         let mut slots = bytes.each_mut().map(|b| CallerNamedListSlot::new(b));
         let mut lists =
             CallerNamedListRegistry::attach(&mut slots, CallerNamedListLimits::default()).unwrap();
+        let (list, owner) = if profile.starts_with("named-domain") {
+            (name(b"mix"), None)
+        } else if profile.starts_with("named-vmd") {
+            (ObjectName::VmdSpecific(b"mix"), None)
+        } else {
+            (ObjectName::AssociationSpecific(b"mix"), Some(OWNER.id))
+        };
         let mixed = [DATA, OPERS[0], INPUT];
         lists
             .define_bound(
                 model,
                 BorrowedNamedVariableList {
-                    name: ObjectName::AssociationSpecific(b"mix"),
+                    name: list,
                     variables: BorrowedVariables::from_names(&mixed),
                 },
-                Some(OWNER.id),
+                owner,
                 true,
             )
             .unwrap();
@@ -467,6 +474,9 @@ fn run(peer: &std::path::Path, profile: &str) {
             }
             std::thread::sleep(Duration::from_millis(1));
         };
+        let probe = profile
+            .starts_with("disconnect-")
+            .then(|| socket.try_clone().unwrap());
         let mut wire = StdTcpStream::from_connected(socket).unwrap();
         let clock = SystemMonotonicClock::default();
         let cancel = NeverCancel;
@@ -710,6 +720,33 @@ fn run(peer: &std::path::Path, profile: &str) {
             }
             std::thread::sleep(Duration::from_millis(1));
         }
+        if let Some(socket) = probe {
+            use std::io::ErrorKind;
+            let due = cp.due.expect("missing scheduled activation");
+            socket.set_nonblocking(true).unwrap();
+            loop {
+                assert!(clock.now_ms() < due, "TCP did not close before activation");
+                match socket.peek(&mut [0]) {
+                    Ok(0) => break,
+                    Err(e)
+                        if matches!(
+                            e.kind(),
+                            ErrorKind::ConnectionReset | ErrorKind::NotConnected
+                        ) =>
+                    {
+                        break;
+                    }
+                    Err(e) if e.kind() == ErrorKind::WouldBlock => {
+                        std::thread::sleep(Duration::from_millis(1))
+                    }
+                    other => panic!("expected TCP closure: {other:?}"),
+                }
+            }
+            assert!(matches!(
+                group.control(0).unwrap().state(),
+                ControlState::Scheduled { .. }
+            ));
+        }
         group.disconnect(OWNER);
         if profile.starts_with("disconnect") {
             assert_eq!(calls, [0, 0]);
@@ -772,6 +809,7 @@ fn run(peer: &std::path::Path, profile: &str) {
             [
                 usize::from(
                     !profile.starts_with("scheduled-cancel")
+                        && !profile.ends_with("-denied")
                         && !matches!(
                             profile,
                             "denied"
@@ -789,8 +827,13 @@ fn run(peer: &std::path::Path, profile: &str) {
     });
 }
 fn policy_for_peer() -> ServerPolicy<'static> {
-    static SERVICES: [u8; 11] = [0x4e, 0x1c, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    // InformationReport (79) carries LastApplError and command termination.
+    static SERVICES: [u8; 11] = [0x4e, 0x1c, 0, 0, 0, 0, 0, 0, 0, 1, 0];
     ServerPolicy {
+        parameter_cbb: BitString {
+            unused_bits: 5,
+            bytes: &[0xff, 0],
+        },
         max_nesting_level: Some(16),
         services_supported: BitString {
             unused_bits: 3,
@@ -834,5 +877,49 @@ fn pinned_upstream_control_client() {
     ] {
         println!("PROFILE {profile}");
         run(std::path::Path::new(&peer), profile);
+    }
+}
+
+#[test]
+#[ignore = "requires both pinned control clients"]
+fn paired_control_outcomes() {
+    for name in [
+        "OPENIEC61850_CONTROL_PEER",
+        "OPENIEC61850_INDEPENDENT_CONTROL",
+    ] {
+        let peer = std::env::var_os(name).expect("missing control peer");
+        for profile in [
+            "direct",
+            "sbo",
+            "direct-enhanced",
+            "sbo-enhanced",
+            "cancel",
+            "negative",
+            "reject",
+            "denied",
+            "mismatch",
+            "operate-without-selection",
+            "scheduled-direct",
+            "scheduled-sbo",
+            "scheduled-enhanced",
+            "scheduled-sbo-enhanced",
+            "scheduled-invalid-activation",
+            "scheduled-cancel",
+            "scheduled-fail",
+            "named",
+            "named-denied",
+            "named-domain",
+            "named-domain-denied",
+            "named-vmd",
+            "named-vmd-denied",
+            "named-read",
+            "multiple",
+            "multiple-negative",
+            "disconnect-cancel",
+            "disconnect-retain",
+        ] {
+            run(std::path::Path::new(&peer), profile);
+        }
+        println!("{name} CONTROL PASS");
     }
 }

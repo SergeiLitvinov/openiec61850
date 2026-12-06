@@ -22,13 +22,13 @@ class Acceptance(unittest.TestCase):
     def test_reengineering_requires_both_capture_epochs(self):
         text = "".join(
             f"JOURNAL PAIR PENDING profile={profile}\n"
-            f"UPSTREAM SETTING HISTORY PASS profile={profile} connections=2 checks=242 reports=6 records=8 replayed=3\n"
+            f"UPSTREAM SETTING HISTORY PASS profile={profile} connections=2 checks=244 reports=6 records=8 replayed=3\n"
             f"NATIVE REENGINEERED SETTING HISTORY PASS profile={profile} connections=2 requests=46 activations=4 reports=6 records=8 captured=4 replayed=3 qualified=4 epochs=2\n"
             for profile in ("normal", "fragmented")) + "test result: ok. 1 passed; 0 failed\n"
         PEER.require_acceptance(text, reengineer=True)
         for before, after in (("epochs=2", "epochs=1"), ("qualified=4", "qualified=0"),
                               ("replayed=3", "replayed=2"), ("fragmented", "missing"),
-                              ("checks=242", "checks=238"), ("requests=46", "requests=44"),
+                              ("checks=244", "checks=242"), ("requests=46", "requests=44"),
                               ("JOURNAL PAIR PENDING", "MISSING")):
             with self.subTest(before=before), self.assertRaises(RuntimeError):
                 PEER.require_acceptance(text.replace(before, after), reengineer=True)

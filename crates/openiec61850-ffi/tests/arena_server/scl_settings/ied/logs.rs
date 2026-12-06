@@ -388,6 +388,7 @@ impl Logs {
                 }),
                 0
             );
+            let dated = std::env::var_os("OPENIEC_EVENT_OBSERVER").is_some();
             assert_eq!(
                 no_alloc(|| unsafe {
                     openiec61850_arena_lcb_service_metadata(
@@ -395,7 +396,7 @@ impl Logs {
                         l.bytes,
                         OpenIec61850ArenaLcbMetadataConfig {
                             maximum_entry_id: 8,
-                            includes_date: 0,
+                            includes_date: u32::from(dated),
                             permissions: 3,
                         },
                     )

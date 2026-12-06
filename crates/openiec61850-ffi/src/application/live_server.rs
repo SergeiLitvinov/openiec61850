@@ -112,8 +112,9 @@ impl FixedServerApplication<OwnedTransport> for Application {
                 max_nesting_level: Some(32),
                 version: 1,
                 parameter_cbb: BitString {
-                    unused_bits: 4,
-                    bytes: &[0xf0],
+                    // Keep the 11-bit ParameterCBB width even when trailing flags are clear.
+                    unused_bits: 5,
+                    bytes: &[0xf0, 0],
                 },
                 services_supported: services.bit_string(),
             },

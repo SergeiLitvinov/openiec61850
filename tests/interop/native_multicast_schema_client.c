@@ -193,6 +193,17 @@ int main(int argc,char **argv) {
         assert(openiec61850_scl_physical_binding_info(binding,stream,client,&physical_info)==0&&physical_info.state==4);
         size_t physical_reads=port.reads;assert(openiec61850_scl_physical_poll(binding,stream,client,5000,physical_delivery,&port)!=0&&port.reads==physical_reads);
         openiec61850_scl_physical_mapping_destroy(physical);
+        {
+            OpenIec61850PhysicalMeaning m={1,2,0,1,0};
+            OpenIec61850PhysicalEvidence e={0};
+            assert(openiec61850_scl_physical_binding_evidence(binding,0,m,&e)==0 && e.declared==107 && e.confirmed==0 && e.meaning.form==2);
+            unsigned char saved[sizeof(e)];
+            memcpy(saved,&e,sizeof(e));
+            m.quantity=2;
+            assert(openiec61850_scl_physical_binding_evidence(binding,0,m,&e)!=0 && !memcmp(saved,&e,sizeof(e)));
+            m.quantity=1; m.phase=4;
+            assert(openiec61850_scl_physical_binding_evidence(binding,0,m,&e)!=0 && !memcmp(saved,&e,sizeof(e)));
+        }
         OpenIec61850SclPhysicalDefinition historical={0};assert(openiec61850_scl_physical_binding_definition(binding,0,&historical)==0&&historical.value.array_index==1&&historical.metadata_origin==1&&historical.configuration.scale==2.0);
         openiec61850_scl_physical_binding_destroy(binding);binding=NULL;
         physical=physical_mapping(owner,profile);assert(openiec61850_scl_physical_bind(physical,stream,client,1,5000,&binding)==0);

@@ -19,6 +19,10 @@ def execute(arguments, env=None):
 
 
 def main():
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--paired", action="store_true")
+    args = parser.parse_args()
     if sys.platform not in ("win32", "linux"):
         raise RuntimeError("RCB comparison requires Windows GNU or Linux")
     windows = sys.platform == "win32"
@@ -41,11 +45,18 @@ def main():
             + [str(ROOT / "tests/interop/upstream_caller_rcb_client.c"), str(build / "src/libiec61850.a"),
                str(build / "hal/libhal.a")] + platform_libs + ["-o", str(peer)])
     print(f"PEER {PIN} CLIENT SHA256 {hashlib.sha256(peer.read_bytes()).hexdigest()}", flush=True)
+    run_profiles(peer, "")
+    if args.paired:
+        from independent_mms import build_peer
+        run_profiles(build_peer("rcb-client"), "INDEPENDENT ")
+
+
+def run_profiles(peer, prefix):
     output = execute(["cargo", "test", "--locked", "-p", "openiec61850-mms", "--all-features",
                       "--test", "caller_rcb_group", "pinned_upstream_rcb_group_client", "--", "--ignored", "--nocapture"],
                      dict(os.environ, OPENIEC61850_CALLER_RCB_CLIENT=str(peer)))
     for profile in ("cycle", "attributes", "rollback", "named-aa", "named-domain", "named-vmd", "mixed-data", "mixed-partial", "joint-producers"):
-        if f"CALLER-RCB {profile} PASS" not in output:
+        if output.count(f"{prefix}CALLER-RCB {profile} PASS") != 1:
             raise RuntimeError(f"Missing independent profile {profile}\n" + output[-12000:])
     if output.count("test result: ok. 1 passed; 0 failed") != 1:
         raise RuntimeError("Expected one executed external peer test\n" + output[-12000:])

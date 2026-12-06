@@ -18,6 +18,8 @@ use openiec61850_server::multicast::{
     SclPhysicalRoleProvenance as Proof, SclPhysicalSpec as Spec, SclPhysicalState as State,
 };
 use std::{ffi::c_void, ptr, slice};
+mod meaning;
+pub use meaning::*;
 mod live;
 mod parameters;
 mod paths;

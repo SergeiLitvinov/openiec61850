@@ -90,6 +90,8 @@ pub(super) struct WireReport {
     pending: Option<PendingReport>,
     #[cfg(all(test, feature = "std"))]
     profile_emitted: u64,
+    #[cfg(all(test, feature = "std"))]
+    profile_stop_after: Option<u64>,
 }
 impl WireReport {
     pub(super) fn bound_data_set(&self) -> &crate::data_set::DataSet {
@@ -624,6 +626,8 @@ impl FixedMmsModel {
             pending: None,
             #[cfg(all(test, feature = "std"))]
             profile_emitted: 0,
+            #[cfg(all(test, feature = "std"))]
+            profile_stop_after: None,
         };
         self.seed_report(&mut report)?;
         report.refresh()?;
@@ -1118,6 +1122,11 @@ impl FixedMmsModel {
                     .any(|m| !permitted(AuthorizedService::Read, m))
             {
                 report.disconnect(owner, now);
+                continue;
+            }
+            // Stop before producing bytes for the next transport submission.
+            #[cfg(all(test, feature = "std"))]
+            if report.profile_stop_after == Some(report.profile_emitted) {
                 continue;
             }
             if let Some(pending) = &report.pending {

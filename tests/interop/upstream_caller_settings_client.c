@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT OR Apache-2.0
  * Original public-API test, separately linked to the pinned upstream comparison client. */
+#include "upstream_control_block_profile.h"
 #include "iec61850_client.h"
 #include "mms_client_connection.h"
 #include "hal_thread.h"
@@ -181,7 +182,7 @@ static int parent_schema(MmsConnection c,int count)
     for(int i=0;ok && i<count;i++) {
         MmsVariableSpecification *child=MmsVariableSpecification_getChildSpecificationByIndex(schema,i);
         ok=child && !strcmp(MmsVariableSpecification_getName(child),names[i]) && MmsVariableSpecification_getType(child)==types[i];
-        if(ok && (i==0||i==5)) ok=MmsVariableSpecification_getSize(child)==(i==5?16:8);
+        if(ok && (i<3||i==5)) ok=MmsVariableSpecification_getSize(child)==(i==5?16:8);
     }
     if(schema) MmsVariableSpecification_destroy(schema);
     if(!ok) fprintf(stderr,"PARENT SCHEMA count=%d error=%d\n",count,error);
@@ -276,7 +277,7 @@ static int mixed(IedConnection connection,const char *profile)
     if(!ok) fprintf(stderr,"MIXED %s error=%d index=%d\n",profile,error,index);
     return ok;
 }
-static int group_cycle(IedConnection connection,const char *profile)
+static int group_cycle(IedConnection connection,const char *profile,int refuse)
 {
     MmsConnection c=IedConnection_getMmsConnection(connection);MmsError error=MMS_ERROR_NONE;
     const char *domains[10]={"A","A","B","A","B","B","A","B","A","B"};
@@ -286,16 +287,30 @@ static int group_cycle(IedConnection connection,const char *profile)
     if(!strcmp(profile,"group-domain")) {order[0]=1;order[1]=0;}
     if(!strcmp(profile,"group-vmd")) {order[0]=1;order[1]=2;order[2]=0;}
     if(!strcmp(profile,"group-steps")) {
-        for(int i=0;i<10&&ok;i++) ok=MmsConnection_writeVariable(c,&error,domains[i],items[i],source[i])==DATA_ACCESS_ERROR_SUCCESS && error==MMS_ERROR_NONE;
+        for(int i=0;i<10&&ok;i++) ok=MmsConnection_writeVariable(c,&error,domains[i],items[i],source[i])==(refuse && i==9 ? DATA_ACCESS_ERROR_OBJECT_ACCESS_UNSUPPORTED : DATA_ACCESS_ERROR_SUCCESS) && ((error==MMS_ERROR_NONE)==!(refuse && i==9));
     }
     else {
         LinkedList values=LinkedList_create(),results=NULL;
         for(int i=0;i<10;i++) LinkedList_add(values,source[order[i]]);
         MmsConnection_writeNamedVariableList(c,&error,!strcmp(profile,"group-aa"),!strcmp(profile,"group-domain")?"A":NULL,"group",values,&results);
         ok=error==MMS_ERROR_NONE && results && LinkedList_size(results)==10;
-        for(LinkedList node=results?LinkedList_getNext(results):NULL;ok&&node;node=LinkedList_getNext(node)) ok=MmsValue_getDataAccessError(LinkedList_getData(node))==DATA_ACCESS_ERROR_SUCCESS;
+        for(LinkedList node=results?LinkedList_getNext(results):NULL;ok&&node;node=LinkedList_getNext(node)) ok=MmsValue_getDataAccessError(LinkedList_getData(node))==(refuse && !LinkedList_getNext(node) ? DATA_ACCESS_ERROR_OBJECT_ACCESS_UNSUPPORTED : DATA_ACCESS_ERROR_SUCCESS);
         LinkedList_destroyStatic(values);
         if(results) LinkedList_destroyDeep(results,(LinkedListValueDeleteFunction)MmsValue_delete);
+    }
+    if(ok && refuse) {
+        const char *keys[]={"LLN0$SG$S$v","LLN0$SP$SGCB$ActSG","LLN0$SP$SGCB$EditSG","LLN0$SG$S$flag"};
+        for(int d=0;d<2 && ok;d++) {
+            MmsValue *expected[]={MmsValue_newIntegerFromInt32(d?100:33),
+                MmsValue_newUnsignedFromUint32(d?1:2),MmsValue_newUnsignedFromUint32(0),MmsValue_newBoolean(!d)};
+            for(int i=0;i<4;i++) {
+                MmsValue *v=MmsConnection_readVariable(c,&error,d?"B":"A",!d && i==3?items[0]:keys[i]);
+                ok=ok && error==MMS_ERROR_NONE && v && MmsValue_equals(v,expected[i]);
+                if(v) MmsValue_delete(v);
+                MmsValue_delete(expected[i]);
+            }
+        }
+        if(ok) ok=MmsConnection_writeVariable(c,&error,"B",items[9],source[9])==DATA_ACCESS_ERROR_SUCCESS && error==MMS_ERROR_NONE;
     }
     for(int i=0;i<10;i++) MmsValue_delete(source[i]);
     for(int domain=0;domain<2&&ok;domain++) {
@@ -370,13 +385,15 @@ static int ownership(IedConnection first,int port,const char *profile)
 }
 int main(int argc,char **argv)
 {
-    if(argc!=3) return 2;
+    if(argc!=3 && !(argc==4 && !strcmp(argv[3],"--refuse"))) return 2;
     int failed=!strcmp(argv[2],"application-refusal") || !strcmp(argv[2],"history-pressure");
     IedConnection c=IedConnection_create();IedClientError error=IED_ERROR_OK;
     IedConnection_connect(c,&error,"127.0.0.1",atoi(argv[1]));
     int ok=error==IED_ERROR_OK;
+    if(ok) ok=check_control_block_profile(IedConnection_getMmsConnection(c),argv[2],
+        !strncmp(argv[2],"parent",6),!strncmp(argv[2],"group-",6)?4:10);
     if(!strncmp(argv[2],"group-",6)) {
-        if(ok) ok=group_cycle(c,argv[2]);
+        if(ok) ok=group_cycle(c,argv[2],argc==4);
         IedConnection_close(c);IedConnection_destroy(c);
         if(ok) printf("CALLER-SGCB %s PASS\n",argv[2]);
         return ok?0:1;

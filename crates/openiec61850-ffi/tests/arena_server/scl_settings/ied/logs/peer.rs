@@ -32,12 +32,17 @@ pub(super) unsafe extern "C" fn time_key(
     count: usize,
     out: *mut u64,
 ) -> i32 {
-    if count != 4 {
+    if count != 4 && count != 6 {
         return OPENIEC61850_STATUS_INVALID_ARGUMENT;
     }
     let bytes = unsafe { core::slice::from_raw_parts(data, count) };
     unsafe {
-        out.write(u64::from(u32::from_be_bytes(bytes.try_into().unwrap())));
+        if count == 6 && bytes[4..] != [0, 0] {
+            return OPENIEC61850_STATUS_INVALID_ARGUMENT;
+        }
+        out.write(u64::from(u32::from_be_bytes(
+            bytes[..4].try_into().unwrap(),
+        )));
     }
     0
 }
@@ -303,6 +308,7 @@ pub(super) fn run(
         }),
         0
     );
+    let paired = std::env::var_os("OPENIEC_EVENT_OBSERVER").is_some();
     let mut requests = 0;
     let mut sent = 0;
     for generation in 1..=2 {
@@ -358,6 +364,7 @@ pub(super) fn run(
         let active_publication = source_views.publication();
         let mut config = crate::server_arena::config();
         config.deadline_ms = 60_000;
+        config.policy.services_supported_unused_bits = 3;
         let mut layout = OpenIec61850ArenaServerLayout::default();
         assert_eq!(
             no_alloc(|| unsafe { openiec61850_arena_server_layout(config, &raw mut layout) }),
@@ -371,8 +378,8 @@ pub(super) fn run(
                     server,
                     layout.bytes,
                     config,
-                    span(&[0xff]),
-                    span(&[0xff]),
+                    span(&[0xff, 0]),
+                    span(&[0x0c, 0, 0, 0, 0, 0, 0, 0, 0x40, 1, 0]),
                 )
             }),
             0
@@ -465,7 +472,10 @@ pub(super) fn run(
                     // The final six requests are the async journal pair, one
                     // cursor read and three BRCB writes. Hold the first reply
                     // until the second complete request is visible on TCP.
-                    if persistent && generation == 2 && requests == if reengineer { 40 } else { 38 }
+                    if !paired
+                        && persistent
+                        && generation == 2
+                        && requests == if reengineer { 40 } else { 38 }
                     {
                         let mut incoming = [0u8; 512];
                         let deadline = Instant::now() + Duration::from_secs(2);

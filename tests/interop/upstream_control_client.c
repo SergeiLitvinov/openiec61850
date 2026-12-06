@@ -44,8 +44,12 @@ static MmsValue *command(void)
     MmsValue_setElement(value,6,MmsValue_newBitString(2));
     return value;
 }
-static int mixed(MmsConnection connection, int named)
+static int mixed(MmsConnection connection, const char *mode)
 {
+    int named=strcmp(mode,"mixed")!=0;
+    int deny=strstr(mode,"-denied")!=NULL;
+    const char *domain=strstr(mode,"-domain")?"LD0":NULL;
+    int aa=!domain && !strstr(mode,"-vmd");
     static char *names[]={"GGIO1$SP$Set$setVal","CSWI1$CO$Pos$Oper","GGIO1$ST$Ind$stVal"};
     LinkedList items=LinkedList_create(), values=LinkedList_create(), results=NULL;
     for (int i=0;i<3;i++) LinkedList_add(items,names[i]);
@@ -53,25 +57,25 @@ static int mixed(MmsConnection connection, int named)
     LinkedList_add(values,command());
     LinkedList_add(values,MmsValue_newBoolean(true));
     MmsError error=MMS_ERROR_NONE;
-    if (named) MmsConnection_writeNamedVariableList(connection,&error,true,NULL,"mix",values,&results);
+    if (named) MmsConnection_writeNamedVariableList(connection,&error,aa,domain,"mix",values,&results);
     else MmsConnection_writeMultipleVariables(connection,&error,"LD0",items,values,&results);
     int ok=error==MMS_ERROR_NONE && results && LinkedList_size(results)==3;
     LinkedList node=results ? LinkedList_getNext(results):NULL;
     for (int i=0;ok && i<3;i++,node=LinkedList_getNext(node)) {
         MmsValue *result=LinkedList_getData(node);
         MmsDataAccessError access=MmsValue_getDataAccessError(result);
-        MmsDataAccessError expected=i==2 ? DATA_ACCESS_ERROR_OBJECT_ACCESS_DENIED:DATA_ACCESS_ERROR_SUCCESS;
+        MmsDataAccessError expected=(i==2 || (deny && i==1)) ? DATA_ACCESS_ERROR_OBJECT_ACCESS_DENIED:DATA_ACCESS_ERROR_SUCCESS;
         if (access!=expected) { fprintf(stderr,"WRITE member=%d access=%d expected=%d\n",i,access,expected);ok=0; }
     }
     if (error!=MMS_ERROR_NONE) fprintf(stderr,"WRITE error=%d named=%d\n",error,named);
     if (results) LinkedList_destroyDeep(results,(LinkedListValueDeleteFunction)MmsValue_delete);
     LinkedList_destroyDeep(values,(LinkedListValueDeleteFunction)MmsValue_delete);
     if (ok) {
-        MmsValue *read=named ? MmsConnection_readNamedVariableListValuesAssociationSpecific(connection,&error,"mix",true)
+        MmsValue *read=named ? (aa ? MmsConnection_readNamedVariableListValuesAssociationSpecific(connection,&error,"mix",true) : MmsConnection_readNamedVariableListValues(connection,&error,domain,"mix",true))
                              : MmsConnection_readMultipleVariables(connection,&error,"LD0",items);
         ok=error==MMS_ERROR_NONE && read && MmsValue_getArraySize(read)==3;
         if (ok) ok=MmsValue_toInt32(MmsValue_getElement(read,0))==9
-            && MmsValue_getBoolean(MmsValue_getElement(MmsValue_getElement(read,1),0))
+            && MmsValue_getBoolean(MmsValue_getElement(MmsValue_getElement(read,1),0))==!deny
             && !MmsValue_getBoolean(MmsValue_getElement(read,2));
         if (!ok) fprintf(stderr,"READ mixed error=%d named=%d\n",error,named);
         if (read) MmsValue_delete(read);
@@ -406,6 +410,24 @@ static int fixed_discovery_budget(MmsConnection connection, int refused)
     return ok;
 }
 
+static int check_control_profile(IedConnection connection,const char *mode)
+{
+    int fixed=!strncmp(mode,"fixed-",6);
+    unsigned char expected[11]={0x4e,0x1c,0,0,0,0,0,0,0,1,0};
+    if (fixed) { expected[0]=0xee; expected[8]=0x40; }
+    MmsConnectionParameters p=MmsConnection_getMmsConnectionParameters(
+        IedConnection_getMmsConnection(connection));
+    /* The fixed fixture omits localDetailCalled. Upstream reports its own default. */
+    int ok=p.maxPduSize==(fixed?65000:1024) &&
+        p.maxServOutstandingCalling==(fixed?2:4) && p.maxServOutstandingCalled==(fixed?1:4) &&
+        p.dataStructureNestingLevel==(fixed?8:10) &&
+        !memcmp(p.servicesSupported,expected,sizeof expected);
+    if (!ok) fprintf(stderr,"CO Initiate %s PDU=%d calls=%d/%d depth=%d services=%02x/%02x\n",
+        mode,p.maxPduSize,p.maxServOutstandingCalling,p.maxServOutstandingCalled,
+        p.dataStructureNestingLevel,(unsigned)p.servicesSupported[0],(unsigned)p.servicesSupported[9]);
+    return ok;
+}
+
 int main(int argc,char **argv)
 {
     if (argc!=4) return 2;
@@ -414,6 +436,11 @@ int main(int argc,char **argv)
     IedConnection_setConnectTimeout(connection,2000);IedConnection_setRequestTimeout(connection,2000);
     IedClientError error=IED_ERROR_OK;IedConnection_connect(connection,&error,"127.0.0.1",port);
     if (error!=IED_ERROR_OK) {fprintf(stderr,"CONNECT error=%d\n",error);IedConnection_destroy(connection);return 1;}
+    if (!check_control_profile(connection,mode)) {
+        IedConnection_close(connection);
+        IedConnection_destroy(connection);
+        return 1;
+    }
     int ok=1;
     if (!strcmp(mode,"fixed-diagnostics")) ok=fixed_diagnostics(IedConnection_getMmsConnection(connection),port);
     else if (!strcmp(mode,"fixed-duplicate-number")) {
@@ -430,13 +457,14 @@ int main(int argc,char **argv)
     else if (!strcmp(mode,"fixed-selected-setting")) ok=fixed_selected_setting(IedConnection_getMmsConnection(connection));
     else if (!strcmp(mode,"fixed-discovery-refusal") || !strcmp(mode,"fixed-discovery-exact"))
         ok=fixed_discovery_budget(IedConnection_getMmsConnection(connection), !strcmp(mode,"fixed-discovery-refusal"));
-    else if (!strcmp(mode,"mixed") || !strcmp(mode,"named")) ok=mixed(IedConnection_getMmsConnection(connection),!strcmp(mode,"named"));
+    else if (!strcmp(mode,"mixed") || (!strncmp(mode,"named",5) && strcmp(mode,"named-read"))) ok=mixed(IedConnection_getMmsConnection(connection),mode);
     else if (!strcmp(mode,"multiple") || !strcmp(mode,"multiple-negative")) ok=multiple_controls(connection,!strcmp(mode,"multiple-negative"));
     else {
         ControlObjectClient control=ControlObjectClient_create("LD0/CSWI1.Pos",connection);
         if (!control) {fprintf(stderr,"CREATE control failed\n");ok=0;}
         if (control) {
-            ok=(int)ControlObjectClient_getControlModel(control)==model;
+            ok=(int)ControlObjectClient_getControlModel(control)==model &&
+                ControlObjectClient_getCtlValType(control)==MMS_BOOLEAN;
             ControlObjectClient_setOrigin(control,"peer",3);
             struct outcome result={0};ControlObjectClient_setCommandTerminationHandler(control,terminated,&result);
             MmsValue *value=MmsValue_newBoolean(true);

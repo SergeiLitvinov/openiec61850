@@ -20,13 +20,13 @@ across all milestones.
 ## R0 — Scope and sources
 
 - [ ] **R0.1–R0.2 · Source** Obtain lawful IEC texts for claimed editions and protection profiles. Verify official XSD/NSD/SNSD/AppNS identity, hashes, terms and redistribution rights before using derived material.
-- [ ] **R0.4 · Release** Review the [first candidate scope](docs/DEVELOPMENT.md#first-release-candidate-scope) and [18-family comparison baseline](docs/STANDARDS_AND_VERIFICATION.md#functional-coverage) against exact-commit evidence. Record the candidate SHA, platform run IDs, tested editions and limits, and exclusions in the release notes.
-- [ ] **R0.5 · Source / Verify** Review clauses, corrections, wire/model mappings and claims against primary sources as a separate library-wide gate. Record discrepancies and licensing decisions.
+- [ ] **R0.5 · Source / Verify** Review clauses, corrections, wire/model mappings and claims against primary sources as a separate library-wide gate. Include MMS Status derivation (R4.7). Record discrepancies and licensing decisions.
+  - [ ] **R5.10 · Source** Map cases to documented IEC publisher editions and verify their acceptance and rejection criteria against [IEC PAS 61850-90-28](https://webstore.iec.ch/en/publication/105892).
+  - [ ] **R5.11 · Source** Verify the [SCL-derived routed membership profile](docs/USER_GUIDE.md#fixed-capacity-group-key-provider) and its key lifecycle against the target editions of SCL and IEC 62351-9. [IEC 62351-9](https://webstore.iec.ch/en/publication/66864).
+  - [ ] **R5.12 · Source** Review the [SCL object role profile](docs/USER_GUIDE.md#scl-object-roles-for-mms-reads-and-writes) against IEC PAS 61850-90-19:2026 and IEC 62351-8. [IEC PAS 61850-90-19](https://webstore.iec.ch/en/publication/90330).
 
 ## R1 — Transport and platform baseline
 
-- [ ] **R1.1 · Verify** Run locked default/all/minimal, all-target, doc-test and Rust 1.88 base / 1.89 SQLite library profiles on the exact candidate across Windows GNU, Linux GNU and macOS ARM64 CI. Record run, SHA and architecture. See [local verification evidence](docs/STANDARDS_AND_VERIFICATION.md#local-caller-only-c-abi-verification).
-- [ ] **R1.2 · Verify** Review Linux fuzzing, sanitizers, Miri and source coverage for malformed input, resource limits, native aliases and partial I/O on the candidate. Record findings and unresolved checks alongside the [local verification evidence](docs/STANDARDS_AND_VERIFICATION.md#local-caller-only-c-abi-verification).
 - [ ] **R1.4 · Verify** Defer association, report delivery, cancellation, Abort and EOF with independent physical IEDs to the final device campaign. Constructed ConcludeError reception, same-association Read and successful Conclude retry have independent software-peer evidence on Windows and Linux. See [local lifecycle and peer evidence](docs/STANDARDS_AND_VERIFICATION.md#mms-association-and-shutdown-evidence).
 
 ## R2 — Complete the information model and SCL toolchain
@@ -47,7 +47,6 @@ including retained BRCB records, journal identity and atomic refusal.
 ## R4 — Independent IED workflows
 
 - [ ] **R4.5 · Device** Repeat the [SGCB software acceptance cases](docs/STANDARDS_AND_VERIFICATION.md#sgcb-software-acceptance) on independent physical IEDs. Record edition, ownership and expiry, SE rollback, selected access and readback after lost Confirm/Activate replies.
-- [ ] **R4.7 · Verify / Source** Review normative Status derivation under R0.5. The [installed Windows and Linux Status matrix](docs/STANDARDS_AND_VERIFICATION.md#installed-mms-status-peer-matrix) verifies the localDetail wire bytes and unused bits across handler replacement, refusal, rollback and removal.
 
 ## R5 — Multicast, routed sessions, protection and time
 
@@ -56,9 +55,6 @@ including retained BRCB records, journal identity and atomic refusal.
 - [ ] **R5.4 · Source** Review the 16-byte-IV GMAC profiles and the [management and tunnel wire layouts](docs/STANDARDS_AND_VERIFICATION.md#authenticated-v2-management-and-ethernet-tunnel) against the target edition.
 - [ ] **R5.5–R5.8 · Code / Source / Verify** Select production IEC 62351 profiles from lawful sources and implement selected Part 6 protection with independent vectors. For the reviewed engineering exports, captures, application logging and protocol diagnostics see [diagnostic formatting](docs/STANDARDS_AND_VERIFICATION.md#diagnostic-formatting).
 - [ ] **R5.9 · Device accuracy** Qualify absolute clock accuracy against independent industrial time servers and a calibrated UTC reference. [Physical STM32 and pinned loopback results](docs/STANDARDS_AND_VERIFICATION.md#sntp-public-peer-comparison) cover v3/v4, controlled endpoint loss, delay and recovery.
-- [ ] **R5.10 · Source** Map cases to documented IEC publisher editions and verify their acceptance and rejection criteria against [IEC PAS 61850-90-28](https://webstore.iec.ch/en/publication/105892).
-- [ ] **R5.11 · Source** Verify the [SCL-derived routed membership profile](docs/USER_GUIDE.md#fixed-capacity-group-key-provider) and its key lifecycle against the target editions of SCL and IEC 62351-9. [IEC 62351-9](https://webstore.iec.ch/en/publication/66864).
-- [ ] **R5.12 · Source** Review the [SCL object role profile](docs/USER_GUIDE.md#scl-object-roles-for-mms-reads-and-writes) against IEC PAS 61850-90-19:2026 and IEC 62351-8. [IEC PAS 61850-90-19](https://webstore.iec.ch/en/publication/90330).
 
 ## R6 — Public interfaces, caller memory and resource budgets
 
@@ -74,14 +70,15 @@ including retained BRCB records, journal identity and atomic refusal.
 - [ ] **R6.6.7–R6.6.8 · Device** Verify the four control models, CF/CO metadata, command value, origin, time, check bits and diagnostics across independent physical IEDs. Verify that device-side work has drained before replacing the model. See [versioned SG/SE metadata snapshots](docs/USER_GUIDE.md#multi-value-sgse-metadata-snapshots) for the client capture and refresh profile.
 - [ ] **R6.6.9 · Device** Accept reverse-file recovery and final ACK/cancel ordering with independent physical peers. Test storage recovery after reset or power loss for the supported deployment profiles. See [hosted download publication](docs/STANDARDS_AND_VERIFICATION.md#hosted-download-publication).
 - [ ] **R6.6.12 · Source adapter / Device** Verify deployed certificate rollover and routing, independent durability of the deployed guard and continuity of the clock supplied by the target runtime. The supervised hosted client clock checks its domain and time floor across process restarts and preserves the absolute deadline. The guarded SQLite profile rejects a rolled-back local checkpoint and ticket database, including replay during a later handoff of the same epoch. Planned hosted restarts support a single-use SQLite handoff after loading the retained entries and their original IDs from a bounded checkpoint file. The mounted-journal profile invalidates checkpoints on reinstallation using a fresh OS-generated epoch. Hosted reconnect tests cover refusal after source/epoch changes, regressing store positions and clock rollback following a stale admission attempt. The hosted server adapter binds each request to the live MMS owner and receiving TLS stream and checks the current journal epoch and access policy on every lookup. See the [TLS-bound journal adapter](docs/USER_GUIDE.md#tls-bound-journal-evidence). Verify positive filtered EntryID and dense recovery with an independent evidence-capable IED, and checkpoint persistence and recovery on the target device. Normative review remains in R0.5.
-- [ ] **R6.7 · Verify** Accept OS/RTOS/device adapters under DMA, interrupt, clock, memory and pressure limits. Inject reset with unacknowledged IED TCP data on hardware and declare supported targets.
+- [ ] **R6.7 · Verify** Beyond [desktop TCP pressure and recovery](docs/STANDARDS_AND_VERIFICATION.md#local-regression-checkpoint), qualify OS/RTOS/device adapters under DMA, interrupt, clock, memory and pressure limits. Inject reset with unacknowledged IED TCP data on hardware and declare supported targets.
 
 ## R7 — Conformance and release
 
-- [ ] **R7.1 · Verify** Freeze DUT/PICS/MICS/PIXIT/TICS and accept claimed profiles with two independent lineages and applicable physical IEDs.
+Repeat the R7.5 review of claims, exclusions, documentation and dependencies for each new release commit.
+
+- [ ] **R7.1 · Verify** Validate the [IED server software baseline](docs/STANDARDS_AND_VERIFICATION.md#ied-server-software-acceptance) on applicable physical IEDs. Finalize PICS/MICS/PIXIT/TICS under R0.5.
 - [ ] **R7.2 · Release** At the final release SHA, repeat [SDK reproduction](docs/STANDARDS_AND_VERIFICATION.md#native-sdk-package-reproducibility), [installed consumers](docs/STANDARDS_AND_VERIFICATION.md#installed-native-sdk-consumers), [license and dependency inventory](docs/STANDARDS_AND_VERIFICATION.md#native-sdk-license-and-dependency-inventory) and [generated artifact reproduction](docs/STANDARDS_AND_VERIFICATION.md#generated-release-artifacts) in Windows and Linux CI. Verify the tagged release notes, CI identity, published checksums and signed attestations against that candidate.
 - [ ] **R7.3–R7.4 · Release** Establish signing custody and protected tags, attestations and private vulnerability reporting. Rehearse publication, download and withdrawal/recovery in the protected release environment. Confirm the live immutable tag, release and asset IDs and served bytes against the candidate receipts. [Local download identity verification](docs/DEVELOPMENT.md#downloaded-candidate-identity).
-- [ ] **R7.5 · Verify** Review final claims, exclusions, docs and dependencies at the exact candidate revision using the [release procedure](docs/DEVELOPMENT.md#release-procedure).
 
 ## Research — IEC 61850 extensions
 

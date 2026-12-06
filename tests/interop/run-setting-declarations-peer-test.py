@@ -53,7 +53,16 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--graph", action="store_true", help="Joint original CO/SGCB/BRCB/LCB/catalog/history graph")
     mode.add_argument("--live", action="store_true", help="Joint graph with fresh URCB and nonempty routed journal")
+    mode.add_argument("--all-profiles", action="store_true", help="Run declarations and both integrated IED profiles")
+    parser.add_argument("--paired", action="store_true", help="observe integrated transactions with a second MMS client")
     args = parser.parse_args()
+    if args.paired and not (args.all_profiles or args.graph or args.live):
+        parser.error("--paired requires an integrated profile")
+    env = dict(os.environ)
+    env.pop("OPENIEC_GRAPH_OBSERVER", None)
+    if args.paired:
+        from independent_mms import build_peer
+        env["OPENIEC_GRAPH_OBSERVER"] = str(build_peer("graph-observer"))
     windows = sys.platform == "win32"
     if not windows and sys.platform != "linux":
         raise RuntimeError("The comparison uses a pinned Windows GNU or Linux build")
@@ -79,12 +88,26 @@ def main():
                str(build / "src/libiec61850.a"), str(build / "hal/libhal.a")]
             + platform_libs + ["-o", str(peer)])
     print(f"PEER {PIN} CLIENT SHA256 {hashlib.sha256(peer.read_bytes()).hexdigest()}", flush=True)
-    output = execute(["cargo", "test", "--locked", "-p", "openiec61850-ffi", "--all-features",
-                      "--test", "arena_client", "pinned_upstream_native_live_service_graph" if args.live else "pinned_upstream_native_service_graph" if args.graph else "pinned_upstream_native_setting_declarations", "--",
-                      "--ignored", "--nocapture", "--test-threads=1"],
-                     dict(os.environ, OPENIEC61850_SETTING_DECLARATIONS_CLIENT=str(peer)))
-    require_acceptance(output, args.graph or args.live, args.live)
-    print(output, flush=True)
+    profiles = (
+        ("setting_declarations", not (args.graph or args.live)),
+        ("service_graph", args.graph),
+        ("live_service_graph", args.live),
+    )
+    for profile, selected in profiles:
+        if not (selected or args.all_profiles):
+            continue
+        output = execute(["cargo", "test", "--locked", "-p", "openiec61850-ffi", "--all-features",
+                          "--test", "arena_client", "pinned_upstream_native_" + profile, "--",
+                          "--ignored", "--nocapture", "--test-threads=1"],
+                         dict(env, OPENIEC61850_SETTING_DECLARATIONS_CLIENT=str(peer)))
+        require_acceptance(output, profile != "setting_declarations", profile == "live_service_graph")
+        if args.paired and profile != "setting_declarations":
+            live = str(profile == "live_service_graph").lower()
+            for fragmented in ("true", "false"):
+                marker = f"INDEPENDENT GRAPH PASS fragmented={fragmented} live={live} checkpoints=6 active=1"
+                if output.count(marker) != 1:
+                    raise RuntimeError("Missing independent acceptance " + marker)
+        print(output, flush=True)
 
 
 if __name__ == "__main__":

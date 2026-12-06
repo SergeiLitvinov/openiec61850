@@ -79,7 +79,7 @@ static void report(void *context, ClientReport value)
     }
     if (ClientReport_getBufOvfl(value)) atomic_fetch_add(&overflows, 1);
     if (load && atomic_load(&base) == 1 && count == 0) {
-        uint64_t before = now_us(); Thread_sleep(kernel_pressure ? 750 : 25);
+        uint64_t before = now_us(); Thread_sleep(kernel_pressure ? 3000 : 25);
         atomic_store(&consumer_hold_us, now_us() - before);
     }
     atomic_store(&received, count + 1);
@@ -884,12 +884,57 @@ static void indexed_scl_reports(IedConnection client, bool edition_one)
     report_schema(client, "ILD0", "LLN0$BR$b01", "LLN0$BR$b", true, !edition_one, !edition_one);
 }
 
+static atomic_uint live_count;
+
+static void live_report(void *ctx, ClientReport r)
+{
+    (void)ctx;
+    MmsValue *values=ClientReport_getDataSetValues(r);
+    assert(!strcmp(ClientReport_getRptId(r),"live") && values && MmsValue_getArraySize(values)==1);
+    MmsValue *v=MmsValue_getElement(values,0);
+    assert(v && MmsValue_getType(v)==MMS_BOOLEAN && !MmsValue_getBoolean(v));
+    assert(ClientReport_getReasonForInclusion(r,0)==IEC61850_REASON_GI);
+    atomic_fetch_add(&live_count,1);
+}
+
+static int delivery(int port)
+{
+    uint64_t saved[16]={0};
+    timestamps=saved;
+    for(unsigned phase=0;phase<2;++phase) {
+        IedConnection c=connect_peer(port);
+        atomic_store(&received,0);
+        atomic_store(&base,phase?13:1);
+        IedConnection_installReportHandler(c,reference,"profile",report,NULL);
+        IedConnection_installReportHandler(c,"ILD0/LLN0.RP.r","live",live_report,NULL);
+        owner_write(c,"LLN0$RP$r$Resv",MmsValue_newBoolean(true),true);
+        owner_write(c,"LLN0$RP$r$RptEna",MmsValue_newBoolean(true),true);
+        owner_write(c,"LLN0$RP$r$GI",MmsValue_newBoolean(true),true);
+        for(unsigned i=0;i<3000 && atomic_load(&live_count)==phase;++i) Thread_sleep(1);
+        assert(atomic_load(&live_count)==phase+1);
+        if(phase) owner_seek(c,12,true);
+        owner_write(c,"LLN0$BR$b$RptEna",MmsValue_newBoolean(true),true);
+        wait_reports(phase?4:16,NULL);
+        if(phase) {
+            owner_write(c,"LLN0$BR$b$GI",MmsValue_newBoolean(true),true);
+            wait_reports(5,NULL);
+        }
+        IedConnection_close(c);
+        IedConnection_destroy(c);
+        assert(atomic_load(&received)==(phase?5u:16u) && atomic_load(&live_count)==phase+1);
+    }
+    timestamps=NULL;
+    puts("REPORT DELIVERY PASS");
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     if (argc != 2 && argc != 3 && argc != 5) return 2;
     char *end = NULL; long port = strtol(argv[1], &end, 10);
     if (*end || port < 1024 || port > 65535) return 2;
     if (argc == 3) {
+        if (!strcmp(argv[2],"--delivery")) return delivery((int)port);
         if (!strcmp(argv[2], "--indexed-1") || !strcmp(argv[2], "--indexed-2")) {
             IedConnection client = connect_peer((int)port);
             indexed_scl_reports(client, !strcmp(argv[2], "--indexed-1"));

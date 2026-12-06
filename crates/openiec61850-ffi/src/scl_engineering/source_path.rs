@@ -55,7 +55,7 @@ pub struct OpenIec61850SclFcdaPathResult {
     /// 0=resolved,1=unbound,2=missing,3=ambiguous,4=unsupported, as source_logical_node.
     pub source_state: u32,
     /// 0=success,1..10=existing type-path diagnostics,11=work/depth (global refusal),
-    /// 12=source unavailable,13=reserved,14=invalid DO/DA shape,
+    /// 12=source unavailable,13=missing LD,14=invalid DO/DA shape,
     /// 15=invalid intermediate choices. Semantic failures publish no partial trace.
     pub diagnostic: u32,
 }
@@ -328,6 +328,33 @@ fn inspect(
             Some(&graph.fcda_types),
         )?
     } else {
+        if value.source_state == 2
+            && let Some(ld) = node.attribute("ldInst")
+        {
+            let nodes = &graph.document.nodes;
+            let mut ancestor = node.parent;
+            while let Some(id) = ancestor {
+                work.checkpoint(nodes[id].opening, 1)?;
+                if nodes[id].name == "Server" {
+                    value.diagnostic = 13;
+                    for device in nodes {
+                        work.checkpoint(device.opening, 1)?;
+                        if device.parent == Some(id) && device.name == "LDevice" && !device.opaque {
+                            work.checkpoint(
+                                device.opening,
+                                device.opening.end - device.opening.start,
+                            )?;
+                            if device.attribute("inst") == Some(ld) {
+                                value.diagnostic = 12;
+                                break;
+                            }
+                        }
+                    }
+                    break;
+                }
+                ancestor = nodes[id].parent;
+            }
+        }
         (value, Vec::new(), Vec::new())
     };
     work.checkpoint(node.opening, 1)?;

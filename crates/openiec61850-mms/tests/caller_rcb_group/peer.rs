@@ -5,6 +5,7 @@
     reason = "Shared caller-owned protocol fixture"
 )]
 include!("../support/borrowed_mms.rs");
+include!("../support/control_block_policy.rs");
 use super::{OWNER, fixture, with_lists};
 use core::cell::Cell;
 use openiec61850_mms::error_pdu::ErrorClass;
@@ -196,7 +197,13 @@ fn run(peer: &std::path::Path, profile: &str) {
                 &mut storage,
                 &mut upper,
                 1024,
-                policy(),
+                ServerPolicy {
+                    parameter_cbb: BitString {
+                        unused_bits: 5,
+                        bytes: &[0xff, 0],
+                    },
+                    ..peer_policy(false, 4)
+                },
                 session_config(true),
             );
             runner

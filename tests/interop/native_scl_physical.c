@@ -45,7 +45,18 @@ int main(int argc,char **argv)
     OpenIec61850SclPhysicalParameterInfo parameter_info={0};assert(openiec61850_scl_physical_mapping_parameter(derived,0,&parameter_info)==0);
     assert(parameter_info.field==1&&parameter_info.origin==2&&parameter_info.number_kind==1&&parameter_info.number_bits==17);
     assert(parameter_info.source.offset+parameter_info.source.length<=(size_t)size);
-    OpenIec61850SclPhysicalDefinition numeric={0};assert(openiec61850_scl_physical_mapping_definition(derived,0,&numeric)==0);
+    {
+            OpenIec61850PhysicalMeaning m={1,2,0,1,0};
+            OpenIec61850PhysicalEvidence e={0};
+            assert(openiec61850_scl_physical_mapping_evidence(derived,0,m,&e)==0 && e.declared==107 && e.confirmed==0 && e.meaning.form==2);
+            unsigned char saved[sizeof(e)];
+            memcpy(saved,&e,sizeof(e));
+            m.quantity=2;
+            assert(openiec61850_scl_physical_mapping_evidence(derived,0,m,&e)!=0 && !memcmp(saved,&e,sizeof(e)));
+            m.quantity=1; m.phase=4;
+            assert(openiec61850_scl_physical_mapping_evidence(derived,0,m,&e)!=0 && !memcmp(saved,&e,sizeof(e)));
+        }
+        OpenIec61850SclPhysicalDefinition numeric={0};assert(openiec61850_scl_physical_mapping_definition(derived,0,&numeric)==0);
     assert(numeric.metadata_origin==2&&numeric.configuration.scale==17.0);
     assert(openiec61850_scl_physical_mapping_parameter(derived,1,&parameter_info)==OPENIEC61850_STATUS_INVALID_ARGUMENT&&parameter_info.number_bits==17);
     assert(openiec61850_scl_physical_binding_parameter_count(NULL,&parameters)==OPENIEC61850_STATUS_INVALID_ARGUMENT);

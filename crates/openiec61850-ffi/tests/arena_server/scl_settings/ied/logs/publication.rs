@@ -212,6 +212,7 @@ fn run(mode: usize, retained: bool) {
             },
         ),
     ];
+    let paired = std::env::var_os("OPENIEC_EVENT_OBSERVER").is_some();
     let mut rp = report::Publication::new(if mode == 4 { 1 } else { 64 });
     let mut lp = report::Publication::new(if mode == 5 { 1 } else { 64 });
     if mode < 10 {
@@ -250,7 +251,7 @@ fn run(mode: usize, retained: bool) {
         members: if mode >= 18 { 2 } else { 1 },
         metadata: OpenIec61850ArenaLcbMetadataConfig {
             maximum_entry_id: 8,
-            includes_date: 0,
+            includes_date: u32::from(paired),
             permissions: 3,
         },
     });
@@ -323,12 +324,20 @@ fn run(mode: usize, retained: bool) {
                     present: 1,
                     time_key: source as u64,
                     entry_id: span(match (source, i) {
+                        (0, 0) if paired => b"000000A0",
+                        (0, _) if paired => b"000000A1",
+                        (_, 0) if paired => b"000000B0",
+                        _ if paired => b"000000B1",
                         (0, 0) => b"A0",
                         (0, _) => b"A1",
                         (_, 0) => b"B0",
                         _ => b"B1",
                     }),
-                    time: span(if mode >= 10 && source == 1 {
+                    time: span(if paired && source == 1 {
+                        &[0, 0, 0, 1, 0, 0]
+                    } else if paired {
+                        &[0; 6]
+                    } else if mode >= 10 && source == 1 {
                         &[0, 0, 0, 1]
                     } else {
                         &[0, 0, 0, 0]

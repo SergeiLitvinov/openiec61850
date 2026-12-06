@@ -44,6 +44,13 @@ impl ByteListener for Listener {
     fn accept(&self) -> Result<AcceptStatus<Stream>, TcpError> {
         Ok(match self.inner.accept()? {
             AcceptStatus::Accepted(inner) => {
+                if self.gate.kernel_only {
+                    assert!(inner.set_send_buffer_size(0).is_err());
+                    assert!(inner.set_send_buffer_size(usize::MAX).is_err());
+                    let effective = inner.set_send_buffer_size(16 * 1024)?;
+                    assert!(effective > 0);
+                    println!("TCP send buffer bytes={effective}");
+                }
                 let index = self.gate.received.borrow().len();
                 self.gate.received.borrow_mut().push(0);
                 AcceptStatus::Accepted(Stream {
@@ -254,10 +261,10 @@ fn replace_peer(
     assert_eq!(report.core.owner(), None);
     assert_eq!(
         report.buffered.profile_records() + report.core.engine().profile_pending(),
-        history + pending + 1
+        history + pending + usize::from(!gate.kernel_only)
     );
     let previous = report.profile_emitted;
-    *child = spawn(server, history, pending, false, gate.budget);
+    *child = spawn(server, history, pending, gate.kernel_only, gate.budget);
     previous
 }
 
@@ -308,6 +315,14 @@ fn run(fresh: bool, disconnect: bool, kernel_only: bool, budget: bool) {
         server.model_mut().set_utc_time(super::load::utc(now));
         gate.poll(&mut server, context, now).unwrap();
         let report = &server.model().reports[0];
+        if kernel_only && disconnect && !verified && gate.kernel_blocks.get() > 0 {
+            assert!(report.profile_emitted > 0);
+            assert_eq!(report.core.engine().profile_pending(), pending);
+            previous_admitted =
+                replace_peer(&mut server, &gate, &mut child, history, pending, &clock);
+            verified = true;
+            continue;
+        }
         if !kernel_only
             && !armed
             && report.profile_emitted > 0
@@ -362,8 +377,9 @@ fn run(fresh: bool, disconnect: bool, kernel_only: bool, budget: bool) {
     let text = String::from_utf8(output.stdout).unwrap();
     assert!(text.contains("UPSTREAM OWNED LOAD PASS"));
     if kernel_only {
+        assert_eq!(verified, disconnect);
         println!(
-            "{text}OWNED KERNEL PASS blocked={} frames={}",
+            "{text}OWNED KERNEL PASS reconnect={disconnect} prior={previous_admitted} blocked={} frames={}",
             gate.kernel_blocks.get(),
             report.profile_emitted
         );
@@ -417,6 +433,7 @@ fn pinned_upstream_owned_report_disconnect() {
 #[ignore = "Independent TCP peer; run run-owned-report-peer-test.py --kernel"]
 fn pinned_upstream_owned_report_kernel() {
     run(false, false, true, false);
+    run(false, true, true, false);
 }
 
 #[cfg(any(target_os = "windows", target_os = "linux"))]

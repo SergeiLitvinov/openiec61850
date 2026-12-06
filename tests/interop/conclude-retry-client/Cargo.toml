@@ -8,7 +8,60 @@ publish = false
 name = "conclude-retry-client"
 path = "client.rs"
 
+[[bin]]
+name = "status-client"
+path = "status.rs"
+
+[[bin]]
+name = "role-client"
+path = "role.rs"
+
+[[bin]]
+name = "edition-client"
+path = "edition.rs"
+
+[[bin]]
+name = "delivery-client"
+path = "delivery.rs"
+
+[[bin]]
+name = "settings-client"
+path = "settings.rs"
+
+[[bin]]
+name = "control-client"
+path = "control.rs"
+
+[[bin]]
+name = "journal-client"
+path = "journal.rs"
+
+[[bin]]
+name = "tls-client"
+path = "tls.rs"
+required-features = ["tls"]
+
+[features]
+tls = ["iec61850-mms/tls", "dep:iec61850-tls"]
+
 [dependencies]
+iec61850-tls = { path = "../../../target/r13-peers/csp0924/crates/iec61850-tls", optional = true }
 iec61850-mms = { path = "../../../target/r13-peers/csp0924/crates/iec61850-mms" }
 
 [workspace]
+
+[[bin]]
+name = "publication-client"
+path = "publication.rs"
+
+[[bin]]
+name = "graph-observer"
+path = "graph.rs"
+
+[[bin]]
+name = "rcb-client"
+path = "rcb.rs"
+
+[[bin]]
+name = "event-client"
+path = "events.rs"
