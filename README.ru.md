@@ -19,7 +19,9 @@
 
 ## Скачать SDK · [v0.0.1-sdk.2](https://github.com/SergeiLitvinov/openiec61850/releases/tag/v0.0.1-sdk.2)
 
-[Windows x64 · ZIP](https://github.com/SergeiLitvinov/openiec61850/releases/download/v0.0.1-sdk.2/openiec61850-windows-gnu-x64.zip) · [Linux x64 · tar.gz](https://github.com/SergeiLitvinov/openiec61850/releases/download/v0.0.1-sdk.2/openiec61850-linux-gnu-x64.tar.gz) · [Контрольные суммы](https://github.com/SergeiLitvinov/openiec61850/releases/download/v0.0.1-sdk.2/SHA256SUMS)
+**Сборки GitHub Actions** · [Windows GNU x64 · ZIP](https://github.com/SergeiLitvinov/openiec61850/releases/download/v0.0.1-sdk.2/ci-open-libiec61850-6cadfd454751-windows-gnu.zip) · [Linux GNU x64 · tar.gz](https://github.com/SergeiLitvinov/openiec61850/releases/download/v0.0.1-sdk.2/ci-open-libiec61850-6cadfd454751-linux-gnu.tar.gz) · [SHA-256](https://github.com/SergeiLitvinov/openiec61850/releases/download/v0.0.1-sdk.2/CI-SHA256SUMS) · [GitHub Packages](https://github.com/users/SergeiLitvinov/packages/container/package/openiec61850-sdk)
+
+**Локальные сборки** · [Windows x64 · ZIP](https://github.com/SergeiLitvinov/openiec61850/releases/download/v0.0.1-sdk.2/openiec61850-windows-gnu-x64.zip) · [Linux x64 · tar.gz](https://github.com/SergeiLitvinov/openiec61850/releases/download/v0.0.1-sdk.2/openiec61850-linux-gnu-x64.tar.gz) · [Контрольные суммы](https://github.com/SergeiLitvinov/openiec61850/releases/download/v0.0.1-sdk.2/SHA256SUMS)
 
 Предварительная сборка GNU x64 без подписи. Включает динамическую и статическую библиотеки C, заголовки и цели CMake. Исходники Rust и требования указаны на странице выпуска.
 
