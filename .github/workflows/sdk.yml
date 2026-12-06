@@ -1,0 +1,142 @@
+name: Native SDK
+on:
+  push:
+    branches: [main]
+    paths: ['crates/**', 'drivers/**', 'cmake/**', 'CMakeLists.txt', 'Cargo.*', 'tools/**', '.github/workflows/sdk.yml']
+  workflow_dispatch:
+    inputs:
+      preview:
+        description: Build 6cadfd4 and add new preview assets and a registry package
+        type: boolean
+        default: false
+permissions:
+  contents: read
+env:
+  SOURCE: ${{ inputs.preview && '6cadfd454751aac0f327b79abcbb4943bca3d3e7' || github.sha }}
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - shell: bash
+        run: test "$(git rev-parse HEAD)" = "$SOURCE"
+      - uses: dtolnay/rust-toolchain@stable
+      - run: sudo apt-get update && sudo apt-get install -y libpcap-dev ninja-build
+      - run: python3 tools/reproduce-release-sdk.py "$SOURCE" target/sdk-reproduction --repository "$GITHUB_REPOSITORY" --check-consumers
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdk-${{ runner.os }}
+          if-no-files-found: error
+          path: |
+            target/sdk-reproduction/1-*
+            target/sdk-reproduction/comparison.json
+            target/sdk-reproduction/audit/
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - shell: bash
+        run: test "$(git rev-parse HEAD)" = "$SOURCE"
+      - name: Install GNU Rust toolchain
+        shell: pwsh
+        run: >-
+          rustup toolchain install stable-x86_64-pc-windows-gnu
+          --profile minimal
+          --component clippy,rustfmt
+
+      - name: Set up MinGW64 and the UCRT64 capture DLL
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: mingw-w64-x86_64-gcc mingw-w64-ucrt-x86_64-libpcap
+          path-type: inherit
+
+      - name: Configure libpcap linking for Rust on Windows
+        id: windows-workspace-setup
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          # Rust links -lwpcap. The MSYS2 import archive still loads libpcap.dll.
+          pcap_link_dir="$(cygpath -u "$RUNNER_TEMP")/openiec61850-pcap"
+          mkdir -p "$pcap_link_dir"
+          cp /ucrt64/lib/libpcap.dll.a "$pcap_link_dir/libwpcap.dll.a"
+          # Keep Rust GNU and GCC on MSVCRT. Only libpcap crosses the DLL boundary.
+          cp /ucrt64/bin/libpcap.dll "$pcap_link_dir/"
+          cygpath -m "$pcap_link_dir" >> "$(cygpath -u "$GITHUB_PATH")"
+          pcap_version="$(/ucrt64/bin/pcap-config --version)"
+          printf 'LIBPCAP_LIBDIR=%s\nLIBPCAP_VER=%s\n' \
+            "$(cygpath -m "$pcap_link_dir")" "$pcap_version" >> "$(cygpath -u "$GITHUB_ENV")"
+
+      - uses: actions/setup-python@v5
+        id: sdk-python
+        with:
+          python-version: '3.12'
+      - name: Reproduce the Windows GNU SDK from two clean builds
+        shell: msys2 {0}
+        env:
+          SDK_PYTHON: ${{ steps.sdk-python.outputs.python-path }}
+          RUSTUP_TOOLCHAIN: stable-x86_64-pc-windows-gnu
+        run: |
+          export LIBRARY_PATH="$(cygpath -m "$LIBPCAP_LIBDIR")"
+          "$(cygpath -u "$SDK_PYTHON")" tools/reproduce-release-sdk.py "$SOURCE" target/sdk-reproduction --repository "$GITHUB_REPOSITORY" --check-consumers
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdk-${{ runner.os }}
+          if-no-files-found: error
+          path: |
+            target/sdk-reproduction/1-*
+            target/sdk-reproduction/comparison.json
+            target/sdk-reproduction/audit/
+  publish:
+    if: inputs.preview && github.repository == 'SergeiLitvinov/openiec61850' && github.ref == 'refs/heads/main'
+    needs: [linux, windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sdk-*
+          path: inputs
+      - name: Verify archive identity and stage separate CI assets
+        shell: python
+        run: |
+          import hashlib, json, os, pathlib, shutil
+          out = pathlib.Path("assets")
+          out.mkdir()
+          for platform, ext, triple in [("Linux", ".tar.gz", "x86_64-unknown-linux-gnu"),
+                                        ("Windows", ".zip", "x86_64-pc-windows-gnu")]:
+              root = pathlib.Path("inputs") / ("sdk-" + platform)
+              report = json.loads((root / "comparison.json").read_text())
+              archive, = root.glob("1-*" + ext)
+              digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+              if (report["commit"] != os.environ["SOURCE"] or report["target"] != triple
+                      or report["archive_sha256"] != [digest, digest]):
+                  raise ValueError(platform)
+              shutil.copyfile(archive, out / ("ci-" + archive.name[2:]))
+      - name: Publish SDK archive container and append release assets without replacement
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag=v0.0.1-sdk.2
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq .object.sha)" = "$SOURCE"
+          (cd assets && sha256sum ci-* > CI-SHA256SUMS)
+          image="ghcr.io/${GITHUB_REPOSITORY,,}-sdk:6cadfd4-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          printf 'FROM scratch\nCOPY . /sdk/\n' | docker build -f - -t "$image" --label "org.opencontainers.image.source=https://github.com/$GH_REPO" --label "org.opencontainers.image.revision=$SOURCE" assets
+          docker push "$image"
+          echo "$image" >> "$GITHUB_STEP_SUMMARY"
+          gh release upload "$tag" assets/*
