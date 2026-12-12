@@ -155,6 +155,32 @@ fn runtime_owner<'m>(
     Ok((ld, instance))
 }
 
+impl TypeModel {
+    /// Resolve a DA or BDA Enum catalog in this template set without selecting an IED.
+    /// The caller supplies the declaration. No instance assignment is consulted.
+    /// # Errors
+    /// Non-Enum leaf, missing reference, unknown or ambiguous type, duplicate labels or ordinals.
+    pub fn enum_catalog(
+        &self,
+        leaf: &DataAttribute,
+    ) -> Result<type_model::CheckedEnum<'_>, InstanceErrorKind> {
+        if leaf.basic_type != "Enum" {
+            return Err(InstanceErrorKind::InvalidAttribute("bType"));
+        }
+        let id = leaf
+            .type_id
+            .as_deref()
+            .ok_or(InstanceErrorKind::InvalidAttribute("type"))?;
+        type_model::checked_enum_index(self, id).ok_or_else(|| {
+            if self.enum_types.iter().any(|catalog| catalog.id == id) {
+                InstanceErrorKind::InvalidAttribute("EnumType")
+            } else {
+                InstanceErrorKind::UnknownType(id.into())
+            }
+        })
+    }
+}
+
 impl InstanceModel {
     /// Resolve the selected runtime node to its engineering identity, including explicit ldName.
     ///
@@ -343,20 +369,7 @@ impl InstanceModel {
         &self,
         leaf: &DataAttribute,
     ) -> Result<type_model::CheckedEnum<'_>, InstanceErrorKind> {
-        if leaf.basic_type != "Enum" {
-            return Err(InstanceErrorKind::InvalidAttribute("bType"));
-        }
-        let id = leaf
-            .type_id
-            .as_deref()
-            .ok_or(InstanceErrorKind::InvalidAttribute("type"))?;
-        type_model::checked_enum_index(&self.types, id).ok_or_else(|| {
-            if self.types.enum_types.iter().any(|catalog| catalog.id == id) {
-                InstanceErrorKind::InvalidAttribute("EnumType")
-            } else {
-                InstanceErrorKind::UnknownType(id.into())
-            }
-        })
+        self.types.enum_catalog(leaf)
     }
 
     fn initial_value(

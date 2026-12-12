@@ -545,10 +545,41 @@ pub fn decode_sampled_values_apdu_with_encoding(
     limits: ApduLimits,
     encoding: SvNumericEncoding,
 ) -> Result<SampledValuesPdu<'_>, ApduError> {
+    decode_sv_rows(input, limits, encoding, false).map(|(_, pdu)| pdu)
+}
+
+/// Read the experimental IEC 62351-6 SV security timestamp and all ASDUs.
+/// Only call after verifying the outer MAC. This parser does not verify time or freshness.
+/// # Errors
+/// Missing or malformed security field, invalid ASDUs, counts or resource limits.
+pub fn decode_timestamped_sv(
+    input: &[u8],
+    limits: ApduLimits,
+    encoding: SvNumericEncoding,
+) -> Result<([u8; 8], SampledValuesPdu<'_>), ApduError> {
+    let (time, pdu) = decode_sv_rows(input, limits, encoding, true)?;
+    Ok((time.ok_or(ApduError::InvalidUtcTime)?, pdu))
+}
+
+fn decode_sv_rows(
+    input: &[u8],
+    limits: ApduLimits,
+    encoding: SvNumericEncoding,
+    secured: bool,
+) -> Result<(Option<[u8; 8]>, SampledValuesPdu<'_>), ApduError> {
     validate_limits(input, limits)?;
     let outer = complete_outer(input, SV_OUTER, limits)?;
     let mut fields = Fields::new(outer.value, limits);
     let asdu_count = unsigned(fields.required(context(false, 0))?)?;
+    let timestamp = if secured {
+        let security = fields.required(context(true, 1))?.value;
+        let [0xa0, 10, 0x80, 8, time @ ..] = security else {
+            return Err(ApduError::UnexpectedTag);
+        };
+        Some(<[u8; 8]>::try_from(time).map_err(|_| ApduError::InvalidUtcTime)?)
+    } else {
+        None
+    };
     let encoded_asdus = fields.required(context(true, 2))?.value;
     fields.finish()?;
     let actual = count_tagged_tlvs(encoded_asdus, SEQUENCE, limits)?;
@@ -558,22 +589,16 @@ pub fn decode_sampled_values_apdu_with_encoding(
     if actual == 0 || actual > limits.max_entries {
         return Err(ApduError::ResourceLimit(limits.max_entries));
     }
-    for asdu in (SampledValuesPdu {
+    let pdu = SampledValuesPdu {
         asdu_count,
         encoded_asdus,
         limits,
         encoding,
-    })
-    .asdus()
-    {
+    };
+    for asdu in pdu.asdus() {
         asdu?;
     }
-    Ok(SampledValuesPdu {
-        asdu_count,
-        encoded_asdus,
-        limits,
-        encoding,
-    })
+    Ok((timestamp, pdu))
 }
 
 /// Encodes one ASDU as a complete SV APDU into caller-owned storage.
@@ -618,6 +643,7 @@ pub fn encode_sampled_values_asdus_with_encoding(
         output,
         limits,
         encoding,
+        None,
     )
 }
 
@@ -630,7 +656,27 @@ pub fn encode_sv_clock_asdus(
     limits: ApduLimits,
     encoding: SvNumericEncoding,
 ) -> Result<usize, ApduError> {
-    encode_sv_rows(asdus.iter().copied(), output, limits, encoding)
+    encode_sv_rows(asdus.iter().copied(), output, limits, encoding, None)
+}
+
+/// Include a separate send timestamp in SavPdu.security before authenticating the APDU.
+/// The caller supplies an accurate UTC timestamp and must protect the resulting bytes.
+/// # Errors
+/// Invalid ASDU or insufficient output capacity. No partial sample is written.
+pub fn encode_timestamped_sv(
+    asdus: &[SvClockAsdu<'_>],
+    timestamp: &[u8; 8],
+    output: &mut [u8],
+    limits: ApduLimits,
+    encoding: SvNumericEncoding,
+) -> Result<usize, ApduError> {
+    encode_sv_rows(
+        asdus.iter().copied(),
+        output,
+        limits,
+        encoding,
+        Some(timestamp),
+    )
 }
 
 fn encode_sv_rows<'a>(
@@ -638,6 +684,7 @@ fn encode_sv_rows<'a>(
     output: &mut [u8],
     limits: ApduLimits,
     encoding: SvNumericEncoding,
+    timestamp: Option<&[u8; 8]>,
 ) -> Result<usize, ApduError> {
     if asdus.len() == 0 || asdus.len() > limits.max_entries {
         return Err(ApduError::AsduCount);
@@ -652,11 +699,17 @@ fn encode_sv_rows<'a>(
     }
     let outer = encoded_len(unsigned_len(count))?
         .checked_add(encoded_len(contents)?)
+        .and_then(|n| n.checked_add(if timestamp.is_some() { 14 } else { 0 }))
         .ok_or(ApduError::LengthOverflow)?;
     prepare_output(output, encoded_len(outer)?, limits)?;
     let mut writer = Writer::new(output);
     writer.header(0x60, outer)?;
     writer.unsigned(0x80, count)?;
+    if let Some(time) = timestamp {
+        writer.header(0xa1, 12)?;
+        writer.header(0xa0, 10)?;
+        writer.field(0x80, time)?;
+    }
     writer.header(0xa2, contents)?;
     for row in asdus {
         let asdu = row.asdu;

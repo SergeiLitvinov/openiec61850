@@ -1,6 +1,6 @@
 [package]
 name = "openiec61850-ffi"
-version = "0.0.1"
+version = "0.0.2"
 description = "Stable C ABI for selected open-libiec61850 APIs"
 edition.workspace = true
 rust-version.workspace = true
@@ -55,17 +55,17 @@ caller-mms = [
 ]
 
 [dependencies]
-openiec61850-server = { path = "../openiec61850-server", version = "=0.0.1", optional = true, default-features = false }
-openiec61850-sntp = { path = "../openiec61850-sntp", version = "=0.0.1", default-features = false }
-openiec61850-r-session = { path = "../openiec61850-r-session", version = "=0.0.1", default-features = false, features = ["rustcrypto"], optional = true }
-openiec61850-platform = { path = "../openiec61850-platform", version = "=0.0.1", default-features = false }
-openiec61850-ber = { path = "../openiec61850-ber", version = "=0.0.1", optional = true, default-features = false }
-openiec61850-acse = { path = "../openiec61850-acse", version = "=0.0.1", optional = true, default-features = false }
-openiec61850-osi = { path = "../openiec61850-osi", version = "=0.0.1", optional = true, default-features = false }
-openiec61850-presentation = { path = "../openiec61850-presentation", version = "=0.0.1", optional = true, default-features = false }
-openiec61850-ethernet = { path = "../openiec61850-ethernet", version = "=0.0.1", optional = true, default-features = false }
-openiec61850-mms = { path = "../openiec61850-mms", version = "=0.0.1", optional = true, default-features = false }
-openiec61850-scl = { path = "../openiec61850-scl", version = "=0.0.1", optional = true, default-features = false }
+openiec61850-server = { path = "../openiec61850-server", version = "=0.0.2", optional = true, default-features = false }
+openiec61850-sntp = { path = "../openiec61850-sntp", version = "=0.0.2", default-features = false }
+openiec61850-r-session = { path = "../openiec61850-r-session", version = "=0.0.2", default-features = false, features = ["rustcrypto"], optional = true }
+openiec61850-platform = { path = "../openiec61850-platform", version = "=0.0.2", default-features = false }
+openiec61850-ber = { path = "../openiec61850-ber", version = "=0.0.2", optional = true, default-features = false }
+openiec61850-acse = { path = "../openiec61850-acse", version = "=0.0.2", optional = true, default-features = false }
+openiec61850-osi = { path = "../openiec61850-osi", version = "=0.0.2", optional = true, default-features = false }
+openiec61850-presentation = { path = "../openiec61850-presentation", version = "=0.0.2", optional = true, default-features = false }
+openiec61850-ethernet = { path = "../openiec61850-ethernet", version = "=0.0.2", optional = true, default-features = false }
+openiec61850-mms = { path = "../openiec61850-mms", version = "=0.0.2", optional = true, default-features = false }
+openiec61850-scl = { path = "../openiec61850-scl", version = "=0.0.2", optional = true, default-features = false }
 
 # This crate is the reviewed exception to the workspace-wide unsafe prohibition. See docs/DEVELOPMENT.md.
 [lints.rust]

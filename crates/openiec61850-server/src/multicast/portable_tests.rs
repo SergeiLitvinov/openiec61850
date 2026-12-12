@@ -264,6 +264,15 @@ fn sv_numeric_and_boolean_limits_are_checked_before_installation() {
         .iter()
         .position(|c| c.kind == ControlBlockKind::SampledValue)
         .unwrap();
+    let info = project_scl_sv_control(&original, control, None).unwrap();
+    assert_eq!(info.identifier, "sv-id");
+    assert_eq!(
+        (info.asdu_count, info.sample_rate, info.sample_mode),
+        (2, Some(4000), Some(1))
+    );
+    assert!(project_scl_sv_control(&original, control, Some(usize::MAX)).is_err());
+    assert!(project_scl_sv_control(&original, usize::MAX, None).is_err());
+    assert!(project_scl_goose_control(&original, control, None).is_err());
     for (name, value, expected) in [
         ("confRev", "4294967296", "invalid confRev"),
         ("nofASDU", "-0", "nofASDU bound is 1..16"),
@@ -279,11 +288,29 @@ fn sv_numeric_and_boolean_limits_are_checked_before_installation() {
             .find(|a| a.name == name)
             .unwrap()
             .value = value.into();
+        assert!(matches!(project_scl_sv_control(&document, control, None),
+            Err(MulticastError::Configuration(reason)) if reason == expected));
         assert!(
             matches!(SclSampledValuesPublisher::from_scl(&mut model, &document, control,
             SampledValuesPublisherConfig::default(), 0), Err(MulticastError::Configuration(reason)) if reason == expected)
         );
     }
+    let installed = SclSampledValuesPublisher::from_scl(
+        &mut model,
+        &original,
+        control,
+        SampledValuesPublisherConfig::default(),
+        0,
+    )
+    .unwrap()
+    .control_info();
+    let selected = project_scl_sv_control(&original, control, Some(0)).unwrap();
+    assert_eq!(installed.data_set, selected.data_set);
+    assert_eq!(installed.destination, selected.destination);
+    assert_eq!(installed.revision, selected.revision);
+    assert_eq!(installed.asdu_count, selected.asdu_count);
+    assert_eq!(installed.sample_rate, selected.sample_rate);
+    assert_eq!(installed.sample_mode, selected.sample_mode);
 }
 
 const COMMUNICATION: &str = r#"<Communication><SubNetwork name="process" type="8-MMS"><ConnectedAP iedName="TestIED" apName="AP1">

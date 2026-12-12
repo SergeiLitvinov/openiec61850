@@ -1,4 +1,5 @@
 """Bounded public-wire LCB lifecycle comparison against a separately built pinned upstream."""
+from upstream_server import build_server
 from collections import deque
 from pathlib import Path
 import argparse
@@ -13,6 +14,9 @@ import subprocess
 import threading
 
 ROOT = Path(__file__).resolve().parents[2]
+TYPED_MODES = ("typed-normal", "typed-enabled", "typed-deny-core", "typed-deny-optional",
+                 "typed-deny-period", "typed-empty", "typed-source", "typed-cancel",
+                 "typed-deadline", "typed-loss", "typed-cancel-after-send")
 PIN = "664aa00b447292afdf86330745df1b25328aa98f"
 FLAGS = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
 
@@ -117,12 +121,7 @@ def main():
     execute(["cmake", "--build", str(build), "--target", "iec61850", "--parallel", "2"])
     destination = target / "interop"
     destination.mkdir(parents=True, exist_ok=True)
-    peer = destination / ("upstream_lcb_server" + suffix)
-    includes = ["hal/inc", "src/common/inc", "src/mms/inc", "src/iec61850/inc", "src/tls", "src/logging"]
-    execute(["gcc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-I" + str(build / "config")]
-            + ["-I" + str(source / part) for part in includes]
-            + [str(ROOT / "tests/interop/upstream_lcb_server.c"), str(build / "src/libiec61850.a"),
-               str(build / "hal/libhal.a")] + (["-lws2_32", "-lwinmm"] if windows else ["-pthread", "-lpcap"]) + ["-o", str(peer)])
+    peer = build_server("upstream_lcb_server", source, build, destination)
     print(f"PEER {PIN} SHA256 {hashlib.sha256(peer.read_bytes()).hexdigest()}", flush=True)
     rust_tests = ("lcb_peer",) if args.live_journal_only else ("caller_lcb", "lcb_peer")
     if not args.live_journal_only:
@@ -160,9 +159,7 @@ def main():
     print(f"LIBRARY SHA256 {hashlib.sha256(library.read_bytes()).hexdigest()}", flush=True)
     for mode in ("normal", "reconnect", "rebind", "independent"):
         run(peer, mode, tests=tests)
-    for mode in ("typed-normal", "typed-enabled", "typed-deny-core", "typed-deny-optional",
-                 "typed-deny-period", "typed-empty", "typed-source", "typed-cancel",
-                 "typed-deadline", "typed-loss", "typed-cancel-after-send"):
+    for mode in TYPED_MODES:
         for binding in ("rust", "native", "native-owned", "owned", "blocking", "async"):
             run(peer, mode, binding, native_owned if binding=="native-owned" else native, tests)
     for mode in ("typed-source-after-receive", "typed-cancel-token", "typed-live-journal",
@@ -172,7 +169,7 @@ def main():
     print("PASS 91 pinned LCB profiles: 4 legacy + 11 caller Rust + 11 C + 11 managed C + 18 owned polling + 18 blocking + 18 async", flush=True)
 
 
-def run(peer, mode, binding="legacy", native=None, tests=None):
+def run(peer, mode, binding="legacy", native=None, tests=None, library_dir=None):
     print(f"PROFILE binding={binding} mode={mode}", flush=True)
     with socket.socket() as reservation:
         reservation.bind(("127.0.0.1", 0))
@@ -215,7 +212,7 @@ def run(peer, mode, binding="legacy", native=None, tests=None):
                 raise RuntimeError("Missing owned original-association acceptance\n" + output[-7000:])
         else:
             loader = "PATH" if os.name == "nt" else "LD_LIBRARY_PATH"
-            env[loader] = str(native.parent.parent / "debug") + os.pathsep + env.get(loader, "")
+            env[loader] = str(library_dir or native.parent.parent / "debug") + os.pathsep + env.get(loader, "")
             output = execute([str(native), str(client_port), mode], env)
             if output.strip() != f"NATIVE TYPED LCB PASS mode={mode} original=1 continuity=unknown":
                 raise RuntimeError("Missing original typed C workflow acceptance\n" + output[-7000:])

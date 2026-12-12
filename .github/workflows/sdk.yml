@@ -2,7 +2,8 @@ name: Native SDK
 on:
   push:
     branches: [main]
-    paths: ['crates/**', 'drivers/**', 'cmake/**', 'CMakeLists.txt', 'Cargo.*', 'tools/**', '.github/workflows/sdk.yml']
+    tags: ['v*']
+    paths: ['crates/**', 'drivers/**', 'cmake/**', 'CMakeLists.txt', 'Cargo.*', 'tools/**', 'tests/interop/**', '.github/workflows/sdk.yml']
   workflow_dispatch:
     inputs:
       preview:
@@ -15,11 +16,14 @@ env:
   SOURCE: ${{ inputs.preview && '6cadfd454751aac0f327b79abcbb4943bca3d3e7' || github.sha }}
 jobs:
   linux:
+    outputs:
+      fingerprint: ${{ steps.peer.outputs.fingerprint }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
         with:
+          fetch-depth: 0  # Historical C ABI header used by check-hosted-ffi.py
           ref: ${{ env.SOURCE }}
           persist-credentials: false
       - shell: bash
@@ -27,6 +31,20 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - run: sudo apt-get update && sudo apt-get install -y libpcap-dev ninja-build
       - run: python3 tools/reproduce-release-sdk.py "$SOURCE" target/sdk-reproduction --repository "$GITHUB_REPOSITORY" --check-consumers
+      - uses: actions/checkout@v6
+        if: ${{ !inputs.preview }}
+        with:
+          repository: mz-automation/libiec61850
+          ref: 664aa00b447292afdf86330745df1b25328aa98f
+          path: .standards/upstream/libiec61850
+          persist-credentials: false
+      - name: Test packaged IED clients and server against pinned upstream
+        id: peer
+        if: ${{ !inputs.preview }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/sdk_artifact.py accept target/sdk-reproduction
       - uses: actions/upload-artifact@v4
         with:
           name: sdk-${{ runner.os }}
@@ -36,11 +54,14 @@ jobs:
             target/sdk-reproduction/comparison.json
             target/sdk-reproduction/audit/
   windows:
+    outputs:
+      fingerprint: ${{ steps.peer.outputs.fingerprint }}
     runs-on: windows-2025
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
         with:
+          fetch-depth: 0  # Historical C ABI header used by check-hosted-ffi.py
           ref: ${{ env.SOURCE }}
           persist-credentials: false
       - shell: bash
@@ -88,6 +109,23 @@ jobs:
         run: |
           export LIBRARY_PATH="$(cygpath -m "$LIBPCAP_LIBDIR")"
           "$(cygpath -u "$SDK_PYTHON")" tools/reproduce-release-sdk.py "$SOURCE" target/sdk-reproduction --repository "$GITHUB_REPOSITORY" --check-consumers
+      - uses: actions/checkout@v6
+        if: ${{ !inputs.preview }}
+        with:
+          repository: mz-automation/libiec61850
+          ref: 664aa00b447292afdf86330745df1b25328aa98f
+          path: .standards/upstream/libiec61850
+          persist-credentials: false
+      - name: Test packaged IED clients and server against pinned upstream
+        id: peer
+        if: ${{ !inputs.preview }}
+        shell: msys2 {0}
+        env:
+          SDK_PYTHON: ${{ steps.sdk-python.outputs.python-path }}
+        run: |
+          set -euo pipefail
+          export LIBRARY_PATH="$(cygpath -m "$LIBPCAP_LIBDIR")"
+          "$(cygpath -u "$SDK_PYTHON")" tools/sdk_artifact.py accept target/sdk-reproduction
 
       - uses: actions/upload-artifact@v4
         with:
@@ -97,6 +135,33 @@ jobs:
             target/sdk-reproduction/1-*
             target/sdk-reproduction/comparison.json
             target/sdk-reproduction/audit/
+  verify-download:
+    if: ${{ !inputs.preview }}
+    needs: [linux, windows]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sdk-*
+          path: target/download
+      - name: Verify both downloaded kits against peer-tested bytes
+        env:
+          LINUX_DIGEST: ${{ needs.linux.outputs.fingerprint }}
+          WINDOWS_DIGEST: ${{ needs.windows.outputs.fingerprint }}
+        run: |
+          python3 -m unittest tools.tests.test_sdk_artifact
+          python3 tools/sdk_artifact.py verify target/download --review target/candidate-review.json
+      - name: Save cross-platform SDK review
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-sdk-review
+          path: target/candidate-review.json
+          if-no-files-found: error
   publish:
     if: inputs.preview && github.repository == 'SergeiLitvinov/openiec61850' && github.ref == 'refs/heads/main'
     needs: [linux, windows]

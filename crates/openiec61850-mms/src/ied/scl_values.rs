@@ -276,7 +276,18 @@ impl InputValueProjection {
         schemas: &[TypeDescription],
         limits: InputProjectionLimits,
     ) -> Result<Self, ProjectionDiagnostic> {
-        compile::build(inputs, schemas, limits)
+        compile::build(Some(inputs), schemas, limits)
+    }
+    /// Validate publisher columns without creating subscriber selections or live admission.
+    /// Projection checks every schema and returns an empty selection on success.
+    /// No external Enum catalog or ExtRef constraints are inferred.
+    /// # Errors
+    /// Invalid limits, empty schemas, unsupported type or exceeded schema budget.
+    pub fn for_publisher(
+        schemas: &[TypeDescription],
+        limits: InputProjectionLimits,
+    ) -> Result<Self, &'static str> {
+        compile::build(None, schemas, limits).map_err(|diagnostic| diagnostic.message)
     }
     /// Number of selected output rows in construction order.
     pub fn inputs(&self) -> usize {

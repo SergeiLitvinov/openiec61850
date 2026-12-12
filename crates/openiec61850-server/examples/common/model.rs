@@ -89,7 +89,7 @@ fn materialize(
         },
         b"open-libiec61850",
         b"scl-loopback-demo",
-        b"0.0.1",
+        env!("CARGO_PKG_VERSION").as_bytes(),
         FixedModelLimits::default(),
     )?;
     Ok(model)

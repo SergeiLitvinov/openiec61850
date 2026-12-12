@@ -610,7 +610,7 @@ checksum = "c08d65885ee38876c4f86fa503fb49d7b507c2b62552df7c70b2fce627e06381"
 
 [[package]]
 name = "openiec61850-acse"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "openiec61850-ber",
  "openiec61850-osi",
@@ -619,11 +619,11 @@ dependencies = [
 
 [[package]]
 name = "openiec61850-ber"
-version = "0.0.1"
+version = "0.0.2"
 
 [[package]]
 name = "openiec61850-ethernet"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "openiec61850-ber",
  "openiec61850-platform",
@@ -631,7 +631,7 @@ dependencies = [
 
 [[package]]
 name = "openiec61850-ffi"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "openiec61850-ber",
  "openiec61850-ethernet",
@@ -641,7 +641,7 @@ dependencies = [
 
 [[package]]
 name = "openiec61850-mms"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "openiec61850-acse",
  "openiec61850-ber",
@@ -654,14 +654,14 @@ dependencies = [
 
 [[package]]
 name = "openiec61850-osi"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "openiec61850-platform",
 ]
 
 [[package]]
 name = "openiec61850-platform"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "smoltcp",
  "socket2",
@@ -669,7 +669,7 @@ dependencies = [
 
 [[package]]
 name = "openiec61850-presentation"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "openiec61850-ber",
  "openiec61850-osi",
@@ -677,7 +677,7 @@ dependencies = [
 
 [[package]]
 name = "openiec61850-r-session"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "aes-gcm",
  "crypto-bigint",
@@ -696,7 +696,7 @@ dependencies = [
 
 [[package]]
 name = "openiec61850-scl"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "base64",
  "sha2 0.10.9",
@@ -705,7 +705,7 @@ dependencies = [
 
 [[package]]
 name = "openiec61850-server"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "openiec61850-acse",
  "openiec61850-ber",
@@ -718,7 +718,7 @@ dependencies = [
 
 [[package]]
 name = "openiec61850-sntp"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "openiec61850-platform",
 ]

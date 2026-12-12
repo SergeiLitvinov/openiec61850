@@ -727,27 +727,11 @@ impl SclSampledValuesPublisher {
         rate_hz: Option<u32>,
     ) -> Result<Self, MulticastError> {
         let binding = Binding::parse(document, control, ControlBlockKind::SampledValue)?;
-        let node = &document.nodes[document.controls[control].node];
-        let asdu_count = node
-            .unsigned_attribute("nofASDU")
-            .map_err(|_| MulticastError::Configuration("invalid nofASDU"))?
-            .unwrap_or(1);
-        if !(1..=16).contains(&asdu_count) {
-            return Err(MulticastError::Configuration("nofASDU bound is 1..16"));
-        }
-        let sample_rate = node
-            .unsigned_attribute("smpRate")
-            .map_err(|_| MulticastError::Configuration("invalid smpRate"))?
-            .map(u16::try_from)
-            .transpose()
-            .map_err(|_| MulticastError::Configuration("invalid smpRate"))?;
-        let sample_mode = match node.attribute("smpMod") {
-            None => None,
-            Some("SmpPerPeriod") => Some(0),
-            Some("SmpPerSec") => Some(1),
-            Some("SecPerSmp") => Some(2),
-            Some(_) => return Err(MulticastError::Configuration("invalid smpMod")),
-        };
+        let SvParameters {
+            asdu_count,
+            sample_rate,
+            sample_mode,
+        } = sv_parameters(document, control)?;
         if binding.revision != policy.configuration_revision
             || policy.max_sample_octets > ApduLimits::default().max_data_octets
         {
@@ -762,7 +746,7 @@ impl SclSampledValuesPublisher {
             engine,
             policy,
             rate_hz,
-            asdu_count: asdu_count as usize, // Validated above against the 16-ASDU limit.
+            asdu_count,
             sample_rate,
             sample_mode,
             active: false,
@@ -1126,6 +1110,66 @@ pub fn project_scl_goose_control(
 ) -> Result<MulticastControlInfo, MulticastError> {
     Binding::parse_selected(document, control, ControlBlockKind::Goose, endpoint)
         .map(|binding| binding.info())
+}
+
+struct SvParameters {
+    asdu_count: usize,
+    sample_rate: Option<u16>,
+    sample_mode: Option<u16>,
+}
+
+// Called only after Binding validates the control and its node index.
+fn sv_parameters(
+    document: &EngineeringDocument,
+    control: usize,
+) -> Result<SvParameters, MulticastError> {
+    let node = &document.nodes[document.controls[control].node];
+    let asdu_count = node
+        .unsigned_attribute("nofASDU")
+        .map_err(|_| MulticastError::Configuration("invalid nofASDU"))?
+        .unwrap_or(1);
+    if !(1..=16).contains(&asdu_count) {
+        return Err(MulticastError::Configuration("nofASDU bound is 1..16"));
+    }
+    let sample_rate = node
+        .unsigned_attribute("smpRate")
+        .map_err(|_| MulticastError::Configuration("invalid smpRate"))?
+        .map(u16::try_from)
+        .transpose()
+        .map_err(|_| MulticastError::Configuration("invalid smpRate"))?;
+    let sample_mode = match node.attribute("smpMod") {
+        None => None,
+        Some("SmpPerPeriod") => Some(0),
+        Some("SmpPerSec") => Some(1),
+        Some("SecPerSmp") => Some(2),
+        Some(_) => return Err(MulticastError::Configuration("invalid smpMod")),
+    };
+    Ok(SvParameters {
+        asdu_count: asdu_count as usize, // Validated against the 16-ASDU limit.
+        sample_rate,
+        sample_mode,
+    })
+}
+
+/// Resolve an SV control and its Communication destination without installing a publisher.
+/// An explicit endpoint selects a Communication row. Omit it for a unique destination.
+/// # Errors
+/// Invalid control, ambiguous address, inconsistent multicast flag, unsupported count,
+/// rate or sample mode.
+pub fn project_scl_sv_control(
+    document: &EngineeringDocument,
+    control: usize,
+    endpoint: Option<usize>,
+) -> Result<MulticastControlInfo, MulticastError> {
+    let binding =
+        Binding::parse_selected(document, control, ControlBlockKind::SampledValue, endpoint)?;
+    let params = sv_parameters(document, control)?;
+    Ok(MulticastControlInfo {
+        asdu_count: params.asdu_count,
+        sample_rate: params.sample_rate,
+        sample_mode: params.sample_mode,
+        ..binding.info()
+    })
 }
 
 impl Binding {

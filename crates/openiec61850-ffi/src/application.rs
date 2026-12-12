@@ -165,7 +165,7 @@ unsafe fn build_with_report_edition(
         },
         vendor: b"openiec61850",
         model: b"C application",
-        revision: b"0.0.1",
+        revision: env!("CARGO_PKG_VERSION").as_bytes(),
         limits,
     }
     .build_with_report_edition(&graph, report_edition)

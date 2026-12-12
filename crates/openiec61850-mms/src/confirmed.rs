@@ -659,7 +659,7 @@ mod tests {
         let response = IdentifyResponse {
             vendor_name: b"OpenIEC",
             model_name: b"VirtualIED",
-            revision: b"0.0.1",
+            revision: env!("CARGO_PKG_VERSION").as_bytes(),
         };
         let mut encoded = Vec::new();
         encode_identify_response(7, response, &mut encoded).expect("Identify response encode");

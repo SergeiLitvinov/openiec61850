@@ -101,6 +101,49 @@ class Peer:
         return lines[0]
 
 
+def check_mapping(physical_preparation, physical_paths, native_env):
+    preparation_output = execute([physical_preparation, ROOT / "crates/openiec61850-server/tests/fixtures/multicast_schema.cid"],
+                                 native_env)
+    if preparation_output != "NATIVE PHYSICAL MAPPING PASS source=1 roles=1 original=1 arrays=1 foreign=1 cancel=1 atomic=1 history=1 parameters=1 paths=1\n":
+        raise RuntimeError("Incomplete portable physical preparation: " + preparation_output)
+    paths_output = execute([physical_paths, ROOT / "crates/openiec61850-server/tests/fixtures/physical_array_paths.cid"],
+                           native_env)
+    if paths_output != "NATIVE PHYSICAL PATHS PASS roles=3 dimensions=9 omitted=1 bounds=1 atomic=1 history=1\n":
+        raise RuntimeError("Incomplete portable physical paths: " + paths_output)
+    return preparation_output, paths_output
+
+
+def check_streams(c_client, c_group, normal, changed, env):
+    c_output = execute([c_client, normal.address, changed.address, ROOT / "crates/openiec61850-server/tests/fixtures/multicast_schema.cid"], env)
+    fixture = (ROOT / "crates/openiec61850-server/tests/fixtures/multicast_schema.cid").read_bytes()
+    header = b'version="2007" revision="B" release="4"'
+    if fixture.count(header) != 1:
+        raise RuntimeError("Unexpected multicast fixture edition")
+    editions = {"2007B4": 21}
+    with tempfile.TemporaryDirectory() as directory:
+        for name, selector, attributes in (
+            ("Edition1", 1, b""),
+            ("2007A", 20, b'version="2007" revision="A"'),
+            ("2007B", 20, b'version="2007" revision="B"'),
+            ("2007C5", 22, b'version="2007" revision="C" release="5"'),
+        ):
+            path = Path(directory) / (name + ".cid")
+            path.write_bytes(fixture.replace(header, attributes))
+            result = execute([c_client, normal.address, changed.address, path, str(selector)], env)
+            if result != c_output:
+                raise RuntimeError(f"Incomplete {name} multicast admission: {result}")
+            editions[name] = selector
+    c_group_output = execute([c_group, normal.address, changed.address, ROOT / "crates/openiec61850-server/tests/fixtures/multicast_schema.cid"], env)
+    c_marker = "MULTICAST C ABI PASS families=2 admitted=4 typed=2 identity=1 backpressure=2 foreign=2 changed=2 pending_drop=2 cancellation=2 short_output=2 source_identity=2 quota=2 history=2"
+    physical_marker = "PHYSICAL C ABI PASS families=2 provenance=2 arrays=2 backpressure=2 foreign=2 mapping_retired=2 source_retired=2 history=2"
+    if c_output.splitlines() != [c_marker, physical_marker]:
+        raise RuntimeError("Incomplete C ABI consumer acceptance: " + c_output)
+    c_group_marker = "MULTICAST C GROUP PASS mixed=1 transfer=2 quota=2 foreign=2 stale_stream=2 stale_connection=1 backpressure=1 cancellation=2 changed=1 history=2 facade=2"
+    if c_group_output.splitlines() != [c_group_marker]:
+        raise RuntimeError("Incomplete C group consumer acceptance: " + c_group_output)
+    return c_output, c_group_output, editions, c_marker, physical_marker, c_group_marker
+
+
 def main():
     windows = os.name == "nt"
     suffix = "" if windows else "-linux"
@@ -158,18 +201,11 @@ def main():
     execute(["gcc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
              "-I" + str(ROOT / "crates/openiec61850-ffi/include"), ROOT / "tests/interop/native_scl_physical.c",
              library, "-o", physical_preparation])
-    preparation_output = execute([physical_preparation, ROOT / "crates/openiec61850-server/tests/fixtures/multicast_schema.cid"],
-                                 native_env)
-    if preparation_output != "NATIVE PHYSICAL MAPPING PASS source=1 roles=1 original=1 arrays=1 foreign=1 cancel=1 atomic=1 history=1 parameters=1 paths=1\n":
-        raise RuntimeError("Incomplete portable physical preparation: " + preparation_output)
     physical_paths = evidence.parent / f"native_scl_physical_paths{extension}"
     execute(["gcc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
              "-I" + str(ROOT / "crates/openiec61850-ffi/include"), ROOT / "tests/interop/native_scl_physical_paths.c",
              library, "-o", physical_paths])
-    paths_output = execute([physical_paths, ROOT / "crates/openiec61850-server/tests/fixtures/physical_array_paths.cid"],
-                           native_env)
-    if paths_output != "NATIVE PHYSICAL PATHS PASS roles=3 dimensions=9 omitted=1 bounds=1 atomic=1 history=1\n":
-        raise RuntimeError("Incomplete portable physical paths: " + paths_output)
+    preparation_output, paths_output = check_mapping(physical_preparation, physical_paths, native_env)
     execute(["gcc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
              "-I" + str(ROOT / "crates/openiec61850-ffi/include"), ROOT / "tests/interop/native_multicast_schema_client.c",
              library, "-o", c_client])
@@ -182,26 +218,7 @@ def main():
                    OPENIEC61850_MULTICAST_SCHEMA_CHANGED_PEER=changed.address,
                    OPENIEC61850_MULTICAST_SCHEMA_SERVER_EXE=str(peer),
                    OPENIEC61850_MULTICAST_MUTATION_SERVER_EXE=str(mutation_peer))
-        c_output = execute([c_client, normal.address, changed.address, ROOT / "crates/openiec61850-server/tests/fixtures/multicast_schema.cid"], env)
-        fixture = (ROOT / "crates/openiec61850-server/tests/fixtures/multicast_schema.cid").read_bytes()
-        header = b'version="2007" revision="B" release="4"'
-        if fixture.count(header) != 1:
-            raise RuntimeError("Unexpected multicast fixture edition")
-        editions = {"2007B4": 21}
-        with tempfile.TemporaryDirectory() as directory:
-            for name, selector, attributes in (
-                ("Edition1", 1, b""),
-                ("2007A", 20, b'version="2007" revision="A"'),
-                ("2007B", 20, b'version="2007" revision="B"'),
-                ("2007C5", 22, b'version="2007" revision="C" release="5"'),
-            ):
-                path = Path(directory) / (name + ".cid")
-                path.write_bytes(fixture.replace(header, attributes))
-                result = execute([c_client, normal.address, changed.address, path, str(selector)], env)
-                if result != c_output:
-                    raise RuntimeError(f"Incomplete {name} multicast admission: {result}")
-                editions[name] = selector
-        c_group_output = execute([c_group, normal.address, changed.address, ROOT / "crates/openiec61850-server/tests/fixtures/multicast_schema.cid"], env)
+        c_output, c_group_output, editions, c_marker, physical_marker, c_group_marker = check_streams(c_client, c_group, normal, changed, env)
         client_output = execute([client, "--ignored", "--exact", "pinned_multicast_schema_peer", "--nocapture"], env)
         scl_output = execute([scl_client, "--ignored", "--exact", "pinned_scl_multicast_schema_peer", "--nocapture"], env)
     if client_output.splitlines().count(MARKER) != 1 or "test result: ok. 1 passed; 0 failed" not in client_output:
@@ -217,13 +234,6 @@ def main():
     group_marker = "MULTICAST GROUP PASS mixed=1 retirement=1 eof=1 stale_stream=2 stale_connection=1 report_injected=2 aggregate_quota=1 expiry_gate=2 all_paused_io=1 no_active_io=1"
     if scl_output.splitlines().count(group_marker) != 1:
         raise RuntimeError("Incomplete shared group acceptance: " + scl_output)
-    c_marker = "MULTICAST C ABI PASS families=2 admitted=4 typed=2 identity=1 backpressure=2 foreign=2 changed=2 pending_drop=2 cancellation=2 short_output=2 source_identity=2 quota=2 history=2"
-    physical_marker = "PHYSICAL C ABI PASS families=2 provenance=2 arrays=2 backpressure=2 foreign=2 mapping_retired=2 source_retired=2 history=2"
-    if c_output.splitlines() != [c_marker, physical_marker]:
-        raise RuntimeError("Incomplete C ABI consumer acceptance: " + c_output)
-    c_group_marker = "MULTICAST C GROUP PASS mixed=1 transfer=2 quota=2 foreign=2 stale_stream=2 stale_connection=1 backpressure=1 cancellation=2 changed=1 history=2 facade=2"
-    if c_group_output.splitlines() != [c_group_marker]:
-        raise RuntimeError("Incomplete C group consumer acceptance: " + c_group_output)
     context_marker = "MULTICAST GROUP CONTEXT PASS paused_cancel=1 isolated=1 report_preserved=1"
     if scl_output.splitlines().count(context_marker) != 1:
         raise RuntimeError("Incomplete per-client context acceptance: " + scl_output)

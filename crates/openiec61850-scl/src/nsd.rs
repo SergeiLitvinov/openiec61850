@@ -6541,6 +6541,44 @@ mod tests {
             if matches!(*error, NsdSclCdcError::UnsupportedPresence { condition: "Local", .. }))
         );
 
+        let template = |scope, second, stop| {
+            bundle.validate_scl_type_tree_presence(
+                doc.manifest().into(),
+                &model.types,
+                "ln0",
+                scope,
+                Default::default(),
+                &mut |_| (None, None, Default::default()),
+                NsdInstanceServicePolicy {
+                    object: Some(&|o| {
+                        assert_eq!(o.name, "Second");
+                        if scope == NsdObjectPresenceScope::DerivedStatistics {
+                            Some(Required)
+                        } else {
+                            Some(Forbidden)
+                        }
+                    }),
+                    member: Some(&|owner, _| {
+                        if owner == "Second" {
+                            second
+                        } else {
+                            Some(Required)
+                        }
+                    }),
+                },
+                &mut || stop,
+            )
+        };
+        let stats = NsdObjectPresenceScope::DerivedStatistics;
+        assert_eq!(template(stats, Some(Required), false), Ok(()));
+        assert!(matches!(template(stats, Some(Forbidden), false),
+            Err(NsdSclTypeError::ObjectTree { object: "Second", error })
+            if matches!(*error, NsdSclCdcError::PresenceViolation { member: "stVal", .. })));
+        assert!(matches!(template(stats, None, false),
+            Err(NsdSclTypeError::ObjectTree { object: "Second", error })
+            if matches!(*error, NsdSclCdcError::UnsupportedPresence { condition: "Local", .. })));
+        assert_eq!(template(stats, None, true), Err(NsdSclTypeError::Cancelled));
+        assert!(template(NsdObjectPresenceScope::Ordinary, Some(Required), false).is_err());
         let derived = |object_rule, second_member| {
             bundle.validate_scl_instance_tree_presence(
                 doc.manifest().into(),
@@ -7519,7 +7557,7 @@ mod tests {
         // Move the condition from the LN object to an absent CDC attribute.
         // With the same instance facts, the two scopes must agree.
         let member_xml = core::str::from_utf8(xml).unwrap()
-            .replace(r#" presCond="MOlnNs" dsPresCond="MOlnNs""#, "")
+            .replace(r#"<DataObject name="Extra" type="SPS" presCond="MOlnNs" dsPresCond="MOlnNs"/>"#, "")
             .replace(r#"fc="ST"/></CDC>"#, r#"fc="ST"/><DataAttribute name="localFlag" type="BOOLEAN" fc="ST" presCond="MOlnNs"/></CDC>"#);
         let bytes = member_xml.as_bytes();
         let member_doc = import(bytes, manifest(bytes), XmlLimits::default(), |_| {
@@ -7614,6 +7652,31 @@ mod tests {
                 Default::default(),
             )
             .unwrap();
+            let facts = DerivedStatisticsContext::default()
+                .with_instance_namespaces(&model, 0)
+                .unwrap();
+            for scope in [
+                NsdObjectPresenceScope::Ordinary,
+                NsdObjectPresenceScope::DerivedStatistics,
+            ] {
+                for catalogs in [&bundle, &members] {
+                    let checked = catalogs.validate_scl_type_tree_presence(
+                        doc.manifest().into(),
+                        &model.types,
+                        "ln0",
+                        scope,
+                        facts,
+                        &mut |_| (None, None, Default::default()),
+                        Default::default(),
+                        &mut || false,
+                    );
+                    assert_eq!(
+                        checked.is_ok(),
+                        expected == Some(true),
+                        "{scope:?} {checked:?}"
+                    );
+                }
+            }
             let result = members.validate_scl_instance_presence(
                 member_doc.manifest().into(),
                 &model,

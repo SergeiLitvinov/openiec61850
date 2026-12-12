@@ -2006,3 +2006,65 @@ fn setting_group_lookup_can_stop_inside_the_owning_service_declaration() {
         "the final operation must have its own budget checkpoint"
     );
 }
+
+#[test]
+fn multicast_attributes_preserve_omission_and_validate_identity_and_numbers() {
+    use openiec61850_scl::engineering::MulticastControlParameters::{Gse, SampledValue};
+    let xml = include_str!("fixtures/exchange/device.icd");
+    let parse = |text: &str| {
+        EngineeringDocument::parse(
+            text.as_bytes(),
+            DocumentKind::Icd,
+            CompatibilityPolicy::Exact(SclEdition::Edition2_1),
+            Default::default(),
+        )
+        .unwrap()
+    };
+    let doc = parse(xml);
+    let block = |name: &str| doc.controls.iter().find(|c| c.name == name).unwrap();
+    assert_eq!(
+        block("goose").multicast_parameters(&doc).unwrap(),
+        Gse {
+            app_id: Some("events"),
+            service_type: Some("GOOSE"),
+            conf_rev: Some(1)
+        }
+    );
+    let sv = block("sv");
+    assert_eq!(
+        sv.multicast_parameters(&doc).unwrap(),
+        SampledValue {
+            smv_id: Some("stream"),
+            multicast: Some(true),
+            sample_rate: Some(80),
+            sample_mode: None,
+            asdu_count: Some(1),
+            conf_rev: Some(1)
+        }
+    );
+    let changed = parse(&xml.replace(
+        r#"multicast="true" smpRate="80" nofASDU="1""#,
+        r#"multicast="0" smpRate=" +000 " smpMod="SmpPerSec""#,
+    ));
+    assert!(matches!(
+        sv.multicast_parameters(&changed).unwrap(),
+        SampledValue {
+            multicast: Some(false),
+            sample_rate: Some(0),
+            sample_mode: Some("SmpPerSec"),
+            asdu_count: None,
+            ..
+        }
+    ));
+    assert!(block("report").multicast_parameters(&doc).is_err());
+    for (original, replacement) in [
+        (r#"name="sv""#, r#"name="other""#),
+        (r#"multicast="true""#, r#"multicast="yes""#),
+        (r#"smpRate="80""#, r#"smpRate="-1""#),
+        (r#"nofASDU="1""#, r#"nofASDU="4294967296""#),
+        (r#"confRev="1""#, r#"confRev="x""#),
+    ] {
+        let edited = parse(&xml.replace(original, replacement));
+        assert!(sv.multicast_parameters(&edited).is_err(), "{replacement}");
+    }
+}

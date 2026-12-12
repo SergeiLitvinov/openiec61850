@@ -1,6 +1,6 @@
 [package]
 name = "openiec61850-presentation"
-version = "0.0.1"
+version = "0.0.2"
 description = "OSI presentation protocol for open-libiec61850"
 edition.workspace = true
 rust-version.workspace = true
@@ -9,11 +9,11 @@ authors.workspace = true
 repository.workspace = true
 
 [dependencies]
-openiec61850-ber = { path = "../openiec61850-ber", version = "=0.0.1", default-features = false }
-openiec61850-osi = { path = "../openiec61850-osi", version = "=0.0.1", default-features = false }
+openiec61850-ber = { path = "../openiec61850-ber", version = "=0.0.2", default-features = false }
+openiec61850-osi = { path = "../openiec61850-osi", version = "=0.0.2", default-features = false }
 
 [dev-dependencies]
-openiec61850-platform = { path = "../openiec61850-platform", version = "=0.0.1", default-features = false }
+openiec61850-platform = { path = "../openiec61850-platform", version = "=0.0.2", default-features = false }
 
 [features]
 default = ["std"]

@@ -53,7 +53,7 @@ fn model() -> FixedMmsModel {
     FixedMmsModel::new_variables(
         b"open-libiec61850",
         b"fixed",
-        b"0.0.1",
+        env!("CARGO_PKG_VERSION").as_bytes(),
         vec![
             variable(b"LLN0$ST$Mod$stVal"),
             variable(b"XCBR1$ST$Pos$stVal"),

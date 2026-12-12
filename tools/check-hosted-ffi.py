@@ -367,7 +367,11 @@ def main():
         removed = previous - declared
         print(f"Hosted ABI baseline {BASELINE_BLOB[:12]}: {len(previous)} declarations")
 
-    library = ctypes.CDLL(str(args.library.resolve()))
+    if os.name == "nt" and os.environ.get("LIBPCAP_LIBDIR"):
+        with os.add_dll_directory(os.environ["LIBPCAP_LIBDIR"]):
+            library = ctypes.CDLL(str(args.library.resolve()))
+    else:
+        library = ctypes.CDLL(str(args.library.resolve()))
     missing = {name for name in declared if not hasattr(library, name)}
     exported = declared
     if args.elf_nm:

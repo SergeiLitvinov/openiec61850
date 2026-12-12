@@ -25,20 +25,29 @@ def file_component(name, digest):
 
 def inspect_native(prefix, target):
     windows = target == "x86_64-pc-windows-gnu"
-    shared = "bin/openiec61850_ffi.dll" if windows else "lib/libopeniec61850_ffi.so"
-    inspection = subprocess.check_output(["objdump", "-p", prefix / shared], encoding="utf-8")
-    pattern = r"DLL Name:\s*(\S+)" if windows else r"^\s*NEEDED\s+(\S+)"
-    imports = sorted({name.lower() if windows else name for name in re.findall(pattern, inspection, re.M)})
-    if ("kernel32.dll" if windows else "libc.so.6") not in imports:
-        raise ValueError("Cannot identify native runtime imports")
+    apple = target == "aarch64-apple-darwin"
+    if apple:
+        macho = runpy.run_path(str(TOOLS / "macho_sdk.py"))
+        shared = "lib/" + macho["DYLIB"]
+        imports = macho["dependencies"](prefix / "lib")
+    else:
+        shared = "bin/openiec61850_ffi.dll" if windows else "lib/libopeniec61850_ffi.so"
+        inspection = subprocess.check_output(["objdump", "-p", prefix / shared], encoding="utf-8")
+        pattern = r"DLL Name:\s*(\S+)" if windows else r"^\s*NEEDED\s+(\S+)"
+        imports = sorted({name.lower() if windows else name for name in re.findall(pattern, inspection, re.M)})
+        if ("kernel32.dll" if windows else "libc.so.6") not in imports:
+            raise ValueError("Cannot identify native runtime imports")
     static = "lib/libopeniec61850_ffi.a"
     members = subprocess.check_output(["ar", "t", prefix / static], encoding="utf-8").splitlines()
     objects = {match[1] for name in members if (match := re.match(r"^([\w]+)(?:-[0-9a-f]+)?\..*\.rcgu\.o$", name))}
-    if "libsqlite3_sys" not in objects or not any("sqlite3.o" in n for n in members):
+    sqlite = any(n.endswith("sqlite3.o") for n in members)
+    if sqlite != ("libsqlite3_sys" in objects) or (not apple and not sqlite):
         raise ValueError("Expected bundled SQLite object evidence")
     undefined = subprocess.check_output(["nm", "-u", prefix / static], encoding="utf-8",
                                         stderr=subprocess.DEVNULL)
     capture = sorted(set(re.findall(r"\bU\s+(?:__imp_)?(pcap_[a-zA-Z0-9_]+)", undefined)))
+    if apple and re.search(r"\b_pcap_\w+", undefined):
+        raise ValueError("Unexpected capture backend in hosted macOS SDK")
     capture_lib = "wpcap" if windows else "pcap"
     pc = (prefix / "lib/pkgconfig/openiec61850.pc").read_text()
     config = (prefix / "lib/cmake/OpenIEC61850/OpenIEC61850Config.cmake").read_text()
@@ -147,10 +156,11 @@ def audit(prefix, metadata, source, archive, report, output, strict_linkage=Fals
                                   for p in sorted(owners[obj])]
         components.append(item)
         embedded.append(ref)
-    components.append({"type": "library", "bom-ref": "native:sqlite3", "name": "SQLite",
-                       "properties": [{"name": "openiec61850:archive-member", "value": n}
-                                      for n in members if n.endswith("sqlite3.o")]})
-    embedded.append("native:sqlite3")
+    if "libsqlite3_sys" in objects:
+        components.append({"type": "library", "bom-ref": "native:sqlite3", "name": "SQLite",
+                           "properties": [{"name": "openiec61850:archive-member", "value": n}
+                                          for n in members if n.endswith("sqlite3.o")]})
+        embedded.append("native:sqlite3")
     components.extend({"type": "library", "bom-ref": "runtime:" + n, "name": n} for n in imports)
     bom = {"bomFormat": "CycloneDX", "specVersion": "1.5", "version": 1,
            "metadata": {"component": file_component(archive.name.removeprefix("1-").removeprefix("2-"), archive_hash)},

@@ -1062,6 +1062,8 @@ remediation time. This grants no access to third-party networks or licensed mate
 
 ## Release procedure
 
+GitHub Actions runs the macOS workspace and installed package checks on Apple Silicon for pushes, pull requests and manual CI runs. The macOS 15 job tests L2 recovery. The Python 3.12 matrix job builds the unsigned ARM64 SDK twice, tests relocated clients and bindings, uploads the candidate and downloads it by artifact ID. The downloaded files must match the tested archive, both installation manifests and the audit files. Release verification requires both jobs and their named checks at the release tag and commit. The candidate artifact is retained for seven days.
+
 No production release exists. Before 1.0.0, freeze commit/dependencies, MSRV, target and
 feature matrix, C ABI, normative registry, reference DUT and supported profiles.
 Require applicable CI, fuzz/sanitizer/Miri, header drift, release builds, licensing
@@ -1122,7 +1124,7 @@ remain in the [roadmap](../ROADMAP.md).
 
 ### Candidate verification and publication
 
-Version tags trigger coverage, AddressSanitizer, fuzz smoke, five Miri suites and two clean SDK builds on Linux and Windows. Before protected publication, CI and documentation must pass for the same tag and commit. The release check rejects skipped required jobs and incomplete results.
+Version tags trigger coverage, AddressSanitizer, fuzz smoke, five Miri suites and reproducible GNU SDK builds. Protected publication requires successful CI, documentation and Native SDK runs for the same repository, tag and commit. Both packaged peer tests, the comparison of downloaded kits and the upload of the unsigned SDK review must succeed.
 
 Before enabling `RELEASE_ENVIRONMENT_CONFIGURED=true`, configure the `release`
 environment for version tags, independent review, prevention of self-review/admin

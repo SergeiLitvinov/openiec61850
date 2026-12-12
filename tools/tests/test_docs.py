@@ -203,6 +203,16 @@ class SiteLinks(unittest.TestCase):
         self.assertTrue(fixed.endswith(expected_body))
         self.assertEqual(ordinary.read_text(encoding='utf-8'), before)
 
+    def test_rustdoc_multiple_links_and_clean_page_fast_path(self):
+        head = '<head><meta name="generator" content="rustdoc"></head>'
+        body = '<a href="../one\\a">A</a>\n<img src="../two\\b"><a href="../three\\c">C</a>'
+        page = self.write('api/page.html', head + body)
+        expected = page.read_bytes().replace(b'\\', b'/')
+        DOCS.normalize_rustdoc_roots(self.site)
+        self.assertEqual(page.read_bytes(), expected)
+        with patch.object(DOCS, 'RustdocLinks', side_effect=AssertionError):
+            DOCS.normalize_rustdoc_roots(self.site)
+
     def test_cleanup_rejects_arbitrary_directory(self):
         sentinel = self.write('keep.txt', 'preserve')
         with self.assertRaisesRegex(ValueError, 'Unsafe generated directory'):

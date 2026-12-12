@@ -1,6 +1,6 @@
 [package]
 name = "openiec61850-ber"
-version = "0.0.1"
+version = "0.0.2"
 description = "Strict ASN.1 BER primitives for open-libiec61850"
 edition.workspace = true
 rust-version.workspace = true

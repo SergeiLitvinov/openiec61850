@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,7 +16,7 @@ def check(prefix):
     if windows:
         env["PATH"] = str(prefix / "bin") + os.pathsep + env["PATH"]
     else:
-        env["LD_LIBRARY_PATH"] = str(prefix / "lib")
+        env["DYLD_LIBRARY_PATH" if sys.platform == "darwin" else "LD_LIBRARY_PATH"] = str(prefix / "lib")
     with tempfile.TemporaryDirectory(prefix="installed-sdk-") as temp:
         work = Path(temp)
         shutil.copy(ROOT / "crates/openiec61850-ffi/tests/scalar_contracts.c", work)

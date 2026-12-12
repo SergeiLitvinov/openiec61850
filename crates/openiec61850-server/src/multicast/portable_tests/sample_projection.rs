@@ -17,6 +17,12 @@ fn component(name: &str, description: T) -> TypeComponent {
         description,
     }
 }
+fn assert_published(projection: &SampleValueProjection, rows: &[OwnedData], expected: &[u8]) {
+    let mut published = vec![0xff; expected.len()];
+    projection.encode(rows, &mut published).unwrap();
+    assert_eq!(published, expected);
+}
+
 #[test]
 fn raw_integer_scaling_requires_exact_results_within_the_mms_width() {
     let layout = SampleLayout::new(&[SampleType::U8, SampleType::I16], 3).unwrap();
@@ -39,6 +45,25 @@ fn raw_integer_scaling_requires_exact_results_within_the_mms_width() {
         projection.decode(&[1, 0xff, 0xfe]).unwrap()[1],
         OwnedData::Integer(-3)
     );
+    let mut output = [0x55; 3];
+    for bad in [1, 129] {
+        assert!(
+            projection
+                .encode(
+                    &[OwnedData::Boolean(true), OwnedData::Integer(bad)],
+                    &mut output
+                )
+                .is_err()
+        );
+        assert_eq!(output, [0x55; 3]);
+    }
+    projection
+        .encode(
+            &[OwnedData::Boolean(true), OwnedData::Integer(-3)],
+            &mut output,
+        )
+        .unwrap();
+    assert_eq!(output, [1, 0xff, 0xfe]);
     assert!(projection.decode(&[1, 0, 1]).is_err()); // Fractional.
     assert!(projection.decode(&[1, 0, 100]).is_err()); // Outside signed 8-bit.
 }
@@ -177,6 +202,7 @@ fn raw_projection_preserves_nested_reordered_fields_float_quality_and_utc() {
         layout.write_field(&mut sample, index, value).unwrap();
     }
     let decoded = projection.decode(&sample).unwrap();
+    assert_published(&projection, &decoded, &sample);
     assert_eq!(decoded[0], OwnedData::Boolean(true));
     assert_eq!(
         decoded[1],
@@ -451,6 +477,19 @@ fn explicit_quality13_words_cover_every_base_value_without_silent_extension_loss
             let q = IecQuality::from_data(rows[1].borrow_data(), 13).unwrap();
             assert_eq!(q.position_flags(), flags);
             assert_eq!(q.raw_octets(), wire.to_be_bytes());
+            assert_published(&projection, &rows, &sample);
+        }
+        for (unused_bits, last) in [(3, 1), (4, 0)] {
+            let mut published = [0xaa; 5];
+            let rows = [
+                OwnedData::Boolean(true),
+                OwnedData::BitString {
+                    unused_bits,
+                    bytes: vec![0, last],
+                },
+            ];
+            assert!(projection.encode(&rows, &mut published).is_err());
+            assert_eq!(published, [0xaa; 5]);
         }
         for bit in 0..32 {
             if (msb && bit < 19) || (!msb && bit >= 13) {
@@ -552,3 +591,30 @@ fn stm32_quality_test_bit_requires_the_explicit_positions_policy() {
 
 #[cfg(not(feature = "std"))]
 use std::println;
+
+#[test]
+fn publisher_without_selections_checks_schema_and_raw_width_before_writing() {
+    let layout = SampleLayout::new(&[SampleType::U8, SampleType::I16], 3).unwrap();
+    let schemas = [T::Integer(8), T::Unsigned(16)];
+    let map = [M::Field(1), M::Field(0)];
+    let limits = InputProjectionLimits::default();
+    assert!(SampleValueProjection::new(&[], &schemas, &map, &layout, limits).is_err());
+    assert!(SampleValueProjection::for_publisher(&[], &[], &layout, limits).is_err());
+    let publisher = SampleValueProjection::for_publisher(&schemas, &map, &layout, limits).unwrap();
+    assert_eq!(publisher.projection().inputs(), 0);
+    assert!(publisher.projection().admission().is_none());
+    let mut bytes = [0xab; 3];
+    for (signed, unsigned) in [(128, 1), (1, 256)] {
+        let values = [OwnedData::Integer(signed), OwnedData::Unsigned(unsigned)];
+        assert!(publisher.encode(&values, &mut bytes).is_err());
+        assert_eq!(bytes, [0xab; 3]);
+    }
+    let values = [OwnedData::Integer(-128), OwnedData::Unsigned(255)];
+    assert!(publisher.encode(&values[..1], &mut bytes).is_err());
+    assert!(publisher.encode(&values, &mut bytes[..2]).is_err());
+    assert_eq!(bytes, [0xab; 3]);
+    publisher.encode(&values, &mut bytes).unwrap();
+    assert_eq!(bytes, [255, 255, 128]);
+    assert_eq!(publisher.decode(&bytes).unwrap(), values);
+    assert_eq!(publisher.project(&bytes).unwrap(), Vec::<OwnedData>::new());
+}

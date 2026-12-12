@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(OpenIEC61850 VERSION 0.0.1 LANGUAGES C)
+project(OpenIEC61850 VERSION 0.0.2 LANGUAGES C)
 include(GNUInstallDirs)
 add_subdirectory(drivers)
 include(CMakePackageConfigHelpers)

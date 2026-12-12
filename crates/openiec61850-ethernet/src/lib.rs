@@ -15,6 +15,7 @@ use core::fmt;
 pub mod apdu;
 pub mod goose;
 mod publication;
+pub mod replay;
 pub mod runtime;
 pub mod sample_layout;
 pub mod sampled_values;

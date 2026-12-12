@@ -1,6 +1,6 @@
 [package]
 name = "openiec61850-scl"
-version = "0.0.1"
+version = "0.0.2"
 description = "Resource-bounded IEC 61850 SCL parsing for open-libiec61850"
 edition.workspace = true
 rust-version.workspace = true

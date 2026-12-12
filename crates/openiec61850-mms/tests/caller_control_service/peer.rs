@@ -737,7 +737,7 @@ fn run(peer: &std::path::Path, profile: &str) {
                         break;
                     }
                     Err(e) if e.kind() == ErrorKind::WouldBlock => {
-                        std::thread::sleep(Duration::from_millis(1))
+                        std::thread::sleep(Duration::from_millis(1));
                     }
                     other => panic!("expected TCP closure: {other:?}"),
                 }

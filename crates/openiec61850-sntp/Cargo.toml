@@ -1,6 +1,6 @@
 [package]
 name = "openiec61850-sntp"
-version = "0.0.1"
+version = "0.0.2"
 description = "Bounded runtime-independent SNTP client for open-libiec61850"
 edition.workspace = true
 rust-version.workspace = true
@@ -13,7 +13,7 @@ default = ["std"]
 std = ["openiec61850-platform/std"]
 
 [dependencies]
-openiec61850-platform = { path = "../openiec61850-platform", version = "=0.0.1", default-features = false }
+openiec61850-platform = { path = "../openiec61850-platform", version = "=0.0.2", default-features = false }
 
 [[example]]
 name = "query"

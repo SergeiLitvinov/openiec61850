@@ -517,6 +517,17 @@ fn scalar_val_uses_the_selected_leaf_and_its_enum_catalog() {
     let nested = |name, index| [part("samples", Some(1)), part(name, index)];
     let mode = bind(&[part("mode", None)]).unwrap();
     let state = bind(&nested("state", None)).unwrap();
+    let declaration = model
+        .attribute_at(0, "Cfg", &nested("state", None))
+        .unwrap();
+    let template = ScalarVal::from_declaration(&model.types, declaration).unwrap();
+    assert_eq!(template.parse("high", &mut []), Some(Data::Integer(-3)));
+    assert_eq!(template.parse("17", &mut []), Some(Data::Integer(5)));
+    assert_eq!(template.text(BorrowedData::Integer(-9), &mut []), Some(""));
+    assert_eq!(template.parse("on", &mut []), None);
+    let mut broken = model.types.clone();
+    broken.enum_types.retain(|kind| kind.id != "Other");
+    assert!(ScalarVal::from_declaration(&broken, declaration).is_err());
     let catalog = state.enum_catalog().unwrap();
     assert_eq!(catalog.declaration().id, "Other");
     let entries: Vec<_> = catalog

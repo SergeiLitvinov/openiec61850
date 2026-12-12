@@ -54,7 +54,7 @@ pub(crate) unsafe fn prepare_model<T>(
             },
             b"openiec61850",
             b"C application",
-            b"0.0.1",
+            env!("CARGO_PKG_VERSION").as_bytes(),
         )
         .map_err(|_| MALFORMED)?;
     Ok((

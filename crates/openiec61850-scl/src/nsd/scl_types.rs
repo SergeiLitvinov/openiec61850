@@ -415,9 +415,8 @@ pub struct NsdInstanceServicePolicy<'p, 'a> {
 #[derive(Clone, Copy)]
 struct InstancePresence<'c, 'a> {
     scope: NsdObjectPresenceScope,
-    root_logical_device: Option<bool>,
+    facts: DerivedStatisticsContext<'c>,
     services: NsdInstanceServicePolicy<'c, 'a>,
-    profile: super::NsdPresenceProfile,
     instance: Option<(&'c crate::instance_model::InstanceModel, usize)>,
 }
 
@@ -984,6 +983,58 @@ impl<'a> ValidatedNsdCatalogs<'a> {
         )
     }
 
+    /// Check an uninstantiated LN template and its reachable CDC trees.
+    /// Scope selects the LN object conditions. CDC members always use ordinary
+    /// conditions. Supply effective namespace and root facts explicitly.
+    /// For each DO, return its CDC variant, control capabilities and substitution
+    /// profile. Unknown facts are never inferred from a hypothetical device.
+    ///
+    /// # Errors
+    /// Returns the first unresolved or violated condition, invalid declaration,
+    /// incompatible type tree or cancellation.
+    #[allow(
+        clippy::too_many_arguments,
+        clippy::result_large_err,
+        clippy::type_complexity,
+        reason = "Mirror instance validation with explicit per-object capabilities"
+    )]
+    pub fn validate_scl_type_tree_presence<'m>(
+        &self,
+        namespace: NsdDependency<'a>,
+        model: &'m TypeModel,
+        type_id: &'m str,
+        scope: NsdObjectPresenceScope,
+        facts: DerivedStatisticsContext<'_>,
+        options_for: &mut dyn FnMut(
+            &str,
+        ) -> (
+            Option<&'m str>,
+            Option<super::ControlPresence>,
+            super::NsdPresenceProfile,
+        ),
+        services: NsdInstanceServicePolicy<'_, 'a>,
+        cancelled: &mut dyn FnMut() -> bool,
+    ) -> Result<(), NsdSclTypeError<'m, 'a>> {
+        self.check_logical_node_tree(
+            namespace,
+            model,
+            type_id,
+            None,
+            Default::default(),
+            Some(InstancePresence {
+                scope,
+                facts,
+                services,
+                instance: None,
+            }),
+            &mut |object| {
+                let (variant, control, profile) = options_for(object);
+                (variant, control, profile.substitution)
+            },
+            cancelled,
+        )
+    }
+
     #[allow(
         clippy::result_large_err,
         clippy::too_many_arguments,
@@ -1019,11 +1070,7 @@ impl<'a> ValidatedNsdCatalogs<'a> {
             builtin.map(|context| match context.scope {
                 NsdObjectPresenceScope::Ordinary => LnPresence::Ordinary(context),
                 NsdObjectPresenceScope::DerivedStatistics => LnPresence::Derived(
-                    DerivedStatisticsContext {
-                        presence: context.profile,
-                        root_logical_device: context.root_logical_device,
-                        ln_and_ld_namespaces: None,
-                    },
+                    context.facts,
                     context.instance,
                     context.services.object.unwrap_or(&|_| None),
                 ),
@@ -1259,13 +1306,10 @@ impl<'a> ValidatedNsdCatalogs<'a> {
                                     member_rule.and_then(|policy| policy(&object.name, member))
                                 });
                             }
-                            let mut facts = DerivedStatisticsContext {
-                                root_logical_device: context.root_logical_device,
-                                ..Default::default()
-                            };
+                            let mut facts = context.facts;
                             if rule == Some("MOrootLD") {
                                 facts.root_logical_device = root_fact(
-                                    context.root_logical_device,
+                                    context.facts.root_logical_device,
                                     context.instance,
                                     &member_grouping,
                                     &mut || poll(),
@@ -1578,9 +1622,12 @@ impl<'a> ValidatedNsdCatalogs<'a> {
             Default::default(),
             Some(InstancePresence {
                 scope,
-                profile,
+                facts: DerivedStatisticsContext {
+                    presence: profile,
+                    root_logical_device,
+                    ..Default::default()
+                },
                 instance: Some((model, node_index)),
-                root_logical_device,
                 services,
             }),
             &mut |object| {
@@ -1654,9 +1701,11 @@ impl<'a> ValidatedNsdCatalogs<'a> {
             Default::default(),
             Some(InstancePresence {
                 scope: NsdObjectPresenceScope::Ordinary,
-                profile,
+                facts: DerivedStatisticsContext {
+                    presence: profile,
+                    ..Default::default()
+                },
                 instance: None,
-                root_logical_device: None,
                 services: Default::default(),
             }),
             &mut |object| (None, control_for(object), profile.substitution),
@@ -1884,11 +1933,9 @@ impl<'a> ValidatedNsdCatalogs<'a> {
             checkpoint(cancelled)?;
             let present = seen.contains(object.name);
             if let Some(mode) = builtin {
-                let (profile, derived, instance) = match mode {
-                    LnPresence::Ordinary(p) => (p.profile, None, p.instance),
-                    LnPresence::Derived(c, instance, service) => {
-                        (c.presence, Some((c, service)), instance)
-                    }
+                let (facts, instance) = match mode {
+                    LnPresence::Ordinary(p) => (p.facts, p.instance),
+                    LnPresence::Derived(c, instance, _) => (c, instance),
                 };
                 let (rule, args) = condition(object);
                 let Some(rule) = rule else { continue };
@@ -1970,17 +2017,11 @@ impl<'a> ValidatedNsdCatalogs<'a> {
                                 Err(error) => return Err(E::InstanceNamespace(index, *error)),
                             }
                         } else {
-                            derived.and_then(|(ctx, _)| ctx.ln_requirement(rule, args, &node.class))
+                            facts.ln_requirement(rule, args, &node.class)
                         }
                     }
                     "MOrootLD" | "MOlnNs" => {
-                        let mut context = match mode {
-                            LnPresence::Ordinary(p) => DerivedStatisticsContext {
-                                root_logical_device: p.root_logical_device,
-                                ..Default::default()
-                            },
-                            LnPresence::Derived(context, ..) => context,
-                        };
+                        let mut context = facts;
                         if rule == "MOrootLD" && args.is_none() {
                             context.root_logical_device = root_fact(
                                 context.root_logical_device,
@@ -1994,14 +2035,14 @@ impl<'a> ValidatedNsdCatalogs<'a> {
                     }
                     "F" | "M" | "O" | "MFsubst" | "AtLeastOne" | "AtMostOne"
                     | "AllOrNonePerGroup" | "AllAtLeastOneGroup" | "AllOnlyOneGroup" => {
-                        groups.requirement(rule, args, (profile, None), present)
+                        groups.requirement(rule, args, (facts.presence, None), present)
                     }
                     _ => match mode {
                         LnPresence::Ordinary(p) => p.services.object.and_then(|rule| rule(object)),
                         LnPresence::Derived(_, _, service) => service(object),
                     },
                 };
-                if derived.is_some() {
+                if matches!(mode, LnPresence::Derived(..)) {
                     let observation = value.map(|requirement| NsdPresenceObservation {
                         requirement,
                         present,

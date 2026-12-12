@@ -32,6 +32,8 @@ pub mod gmac64;
 #[cfg(feature = "rustcrypto")]
 pub mod grant_channel;
 #[cfg(feature = "rustcrypto")]
+pub mod l2;
+#[cfg(feature = "rustcrypto")]
 pub use codec::iv16;
 pub use codec::unsecured_v2;
 #[cfg(feature = "rustcrypto")]

@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /* The same application-owned socket and public file API for both memory owners. */
-#include <winsock2.h>
-#include <ws2tcpip.h>
-#include <windows.h>
+#include "server_peer_platform.h"
+#ifndef _WIN32
+#define SOCKET_ERROR (-1)
+#endif
 #include "openiec61850.h"
 #include "managed_client_aliases.h"
 #include <assert.h>
@@ -62,13 +63,20 @@ static OpenIec61850ArenaDirectoryScanConfig directory_config(void)
 { OpenIec61850ArenaDirectoryScanConfig out = {16, 1024, 128, 64, 4096, 16384, 32768, 1048576}; return out; }
 static void connect_client(int port)
 {
+#ifdef _WIN32
     WSADATA winsock; assert(WSAStartup(MAKEWORD(2,2), &winsock) == 0);
+#endif
     connection = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP); assert(connection != INVALID_SOCKET);
     struct sockaddr_in address = {0}; address.sin_family = AF_INET;
     address.sin_port = htons((uint16_t)port); address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     assert(connect(connection, (const struct sockaddr *)&address, sizeof(address)) == 0);
     int no_delay = 1; assert(setsockopt(connection, IPPROTO_TCP, TCP_NODELAY, (const char *)&no_delay, sizeof(no_delay)) == 0);
-    u_long nonblocking = 1; assert(ioctlsocket(connection, FIONBIO, &nonblocking) == 0);
+#ifdef _WIN32
+    u_long nonblocking = 1;
+#else
+    int nonblocking = 1;
+#endif
+    assert(ioctlsocket(connection, FIONBIO, &nonblocking) == 0);
     started=GetTickCount64();deadline = started + 45000;
     io = (OpenIec61850ArenaClientIo){NULL, receive_bytes, transmit_bytes};
     /* Exercise the original explicit 256-byte TPDU offer, including large files. */
@@ -290,8 +298,9 @@ static void rename_refused(void)
     assert(n.invoke_id==id && n.kind==2 && n.category==1 && n.value==1);
     puts("RENAME REFUSED pinned_feature_disabled=1 association_retained=1");
 }
-static void empty_delete_refused(void)
+static void delete_empty(void)
 {
+#ifdef _WIN32
     OpenIec61850ArenaIdentifier name=text("uploaded");
     OpenIec61850ArenaFileQuery q={5,0,0,&name,1,NULL,0}; uint32_t id=next_id++; ++requests;
     assert(openiec61850_arena_client_file_request(arena,sizeof(arena),id,deadline,q)==0);wait_event(2);
@@ -299,6 +308,10 @@ static void empty_delete_refused(void)
     assert(openiec61850_arena_client_take_negative(arena,sizeof(arena),GetTickCount64(),&n)==0);
     assert(n.invoke_id==id && n.kind==1 && n.category==11 && n.value==6);
     puts("EMPTY DELETE REFUSED peer_open_resource=1 no_handle_guessed=1");
+#else
+    (void)direct(5,"uploaded",NULL,0);
+    puts("EMPTY DELETE ACCEPTED");
+#endif
 }
 int main(int argc, char **argv)
 {
@@ -315,7 +328,7 @@ int main(int argc, char **argv)
             directory(false);
             if (size) { download(size,false,NO_CANCEL); download(size,true,NO_CANCEL); }
             rename_refused();
-            if (size) (void)direct(5,"uploaded",NULL,0); else empty_delete_refused();
+            if (size) (void)direct(5,"uploaded",NULL,0); else delete_empty();
         } else if (!strcmp(mode,"stream-cancel")) download(size,true,FIRST_CHUNK);
         else if (!strcmp(mode,"stream-restart")) {
             download(size,true,AFTER_COMMITTED_CHUNK);

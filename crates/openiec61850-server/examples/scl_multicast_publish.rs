@@ -80,7 +80,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         },
         b"openiec61850",
         b"explicit multicast example",
-        b"0.0.1",
+        env!("CARGO_PKG_VERSION").as_bytes(),
         SclBuildLimits::default(),
     )?;
     model.set_utc_time(utc);

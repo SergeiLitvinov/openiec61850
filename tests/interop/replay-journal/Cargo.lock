@@ -99,11 +99,11 @@ checksum = "3eaf3ede3fee6db1a4c2ee091bf8a8b4dccdc6d17f656fb07896ee72867612f2"
 
 [[package]]
 name = "openiec61850-platform"
-version = "0.0.1"
+version = "0.0.2"
 
 [[package]]
 name = "openiec61850-r-session"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "hmac",
  "openiec61850-platform",

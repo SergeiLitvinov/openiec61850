@@ -158,7 +158,13 @@ jobs:
         if: runner.os != 'Windows'
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
-          cmake -P cmake/check-installed-consumers.cmake
+          if ($IsMacOS) {
+            python -m unittest tools.tests.test_macos_sdk
+            python -m tools.macos_sdk
+            'OPENIEC61850_RLIB=target/installed-consumers/library/cargo/release/libopeniec61850_ffi.rlib' >> $env:GITHUB_ENV
+          } else {
+            cmake -P cmake/check-installed-consumers.cmake
+          }
           cargo build --locked -p openiec61850-server --example scl_conclude_server --example scl_conclude_compat_server --target-dir target/conclude-peer
       - name: Verify relocated SDK ABI on Unix
         if: runner.os != 'Windows'
@@ -346,6 +352,30 @@ jobs:
           }
           & $python -I -m unittest discover -s bindings/python/tests -p test_native.py
 
+      - name: Save verified unsigned Apple Silicon candidate
+        id: apple-sdk
+        if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-macos-arm64
+          path: target/installed-consumers/candidate/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Download Apple Silicon candidate by artifact ID
+        if: runner.os == 'macOS'
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.apple-sdk.outputs.artifact-id }}
+          merge-multiple: true
+          path: target/apple-download
+
+      - name: Verify downloaded macOS ARM64 SDK
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          python -m tools.macos_sdk --verify-download target/apple-download
+
   portable-rust:
     name: Rust portable protocol profiles
     runs-on: ubuntu-latest
@@ -417,6 +447,11 @@ jobs:
       - run: cargo clippy --locked -p openiec61850-scl --no-default-features --features nsd --lib --tests -- -D warnings
       - run: cargo test --locked -p openiec61850-scl -p openiec61850-server --no-default-features
       - run: cargo clippy --locked -p openiec61850-scl -p openiec61850-server --no-default-features --all-targets -- -D warnings
+      - name: L2 authentication and replay vectors
+        run: |
+          cargo test --locked -p openiec61850-r-session --features rustcrypto --test l2
+          cargo test --locked -p openiec61850-r-session --features host-l2 --test l2
+          python3 tests/interop/check-l2-mac.py
       - name: Caller-only FFI lifecycle and strict profile
         run: |
           cargo test --locked -p openiec61850-ffi --no-default-features --test sntp_arena
@@ -584,6 +619,9 @@ jobs:
         run: |
           rustc --version --verbose
           bash tools/test-workspace-profiles.sh
+
+      - name: Test L2 recovery on Apple Silicon
+        run: cargo test --locked -p openiec61850-r-session --features host-l2 --test l2
 
       - name: Check documentation
         env:

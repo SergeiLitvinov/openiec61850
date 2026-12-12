@@ -1,6 +1,6 @@
 [package]
 name = "openiec61850-ethernet"
-version = "0.0.1"
+version = "0.0.2"
 description = "Ethernet framing and GOOSE/SV state for open-libiec61850"
 edition.workspace = true
 rust-version.workspace = true
@@ -9,14 +9,14 @@ authors.workspace = true
 repository.workspace = true
 
 [dependencies]
-openiec61850-platform = { path = "../openiec61850-platform", version = "=0.0.1", default-features = false }
-openiec61850-ber = { path = "../openiec61850-ber", version = "=0.0.1", default-features = false }
+openiec61850-platform = { path = "../openiec61850-platform", version = "=0.0.2", default-features = false }
+openiec61850-ber = { path = "../openiec61850-ber", version = "=0.0.2", default-features = false }
 
 [lints]
 workspace = true
 
 [dev-dependencies]
-openiec61850-mms = { path = "../openiec61850-mms", version = "=0.0.1", default-features = false, features = ["alloc"] }
+openiec61850-mms = { path = "../openiec61850-mms", version = "=0.0.2", default-features = false, features = ["alloc"] }
 
 [features]
 default = ["std"]

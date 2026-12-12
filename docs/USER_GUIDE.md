@@ -25,8 +25,8 @@ those results do not establish independent IEC conformance or frozen ABI compati
 
 **Scope:** these are implemented bounded profiles, not full edition conformance or
 upstream API parity. Built-in edition semantic catalogs, remaining automatic caller-owned
-service engineering, additional R-Session algorithms/management and IEC 62351-6 protection
-remain open. Strict no-heap support applies to the documented paths and storage budgets;
+service engineering, additional R-Session algorithms/management and production IEC 62351-6
+qualification remain open. Strict no-heap support applies to the documented paths and storage budgets;
 it does not describe every owned API or language wrapper.
 [Standards and verification](STANDARDS_AND_VERIFICATION.md) separates local checks,
 independent evidence and source/license gates.
@@ -3010,6 +3010,13 @@ SCL type ID and its values in declaration order. Use each entry's `label()`
 and signed `ordinal` when listing choices. Empty and numeric labels are valid
 choices when declared. Other scalar types return `None` from `enum_catalog()`.
 
+For template editors, use `ScalarVal::from_declaration(&types, leaf)` with
+a DA or BDA from the same TypeModel. For an array this converts one element.
+Use `TypeModel::enum_catalog` for indexed lookups alone. The label `high`
+can mean 200 in one declaration and −3 in another. A numeric label such as
+`17` can map to ordinal 5. Only the referenced catalog determines the result.
+Use the instance binding to validate an actual path and array index.
+
 For an application-specific Enum, call
 `leaf.interpret_enum("SwitchState", &[("open", State::Open), ("closed", State::Closed)])`
 on the bound `ScalarVal`. This example requires a two-label catalog named
@@ -4630,6 +4637,20 @@ availability of editing or confirmation are separate service properties.
 Use the declaration's `data_set_presence` and `data_set_presence_args` for a
 derived-statistics object, and its ordinary presence fields for CDC members.
 
+Before creating an IED instance, call `validate_scl_type_tree_presence` with
+the TypeModel and LNodeType ID. Choose `Ordinary` for normal objects or
+`DerivedStatistics` for statistics. In the latter scope, an omitted
+`dsPresCond` makes the object mandatory. Both scopes check the ordinary
+member conditions throughout the CDC tree.
+
+Pass the root LD flag and effective LN and LD namespaces in
+`DerivedStatisticsContext`. For each DO name, return the CDC variant,
+control capabilities and substitution profile. For example, use
+`&mut |_| (None, None, Default::default())` when the CDC is unambiguous
+and no capabilities are known. Supply additional object and member rules
+through `NsdInstanceServicePolicy`. If a required fact is missing, inspect
+the reported condition before accepting the template.
+
 To check a derived-statistics LN and its reachable CDC trees together, call
 `validate_scl_instance_tree_presence` with `NsdObjectPresenceScope::DerivedStatistics`.
 The validator uses `dsPresCond` and its arguments for each LN object, then
@@ -5527,6 +5548,37 @@ field is the physical value/q/t: the caller must assign each role. Conflicting s
 unsupported types and roles from a distinct source owner fail without a partial mapping.
 Identical XML in another owner is still foreign. An absent role remains unavailable; a required
 absent role yields a Missing scalar assessment rather than a fabricated good/zero value.
+
+To inspect an SCL control before configuring the network, call
+`ControlBlockDefinition::multicast_parameters` on a control from the same
+engineering document. GSE returns the declared service type, textual
+`appID` and revision. SV returns the stream ID, multicast flag, rate, mode,
+ASDU count and revision. Missing attributes remain absent. Explicit zero
+and false are preserved. The numeric Ethernet APPID comes from Communication.
+
+Use `project_scl_sv_control` or `project_scl_goose_control` to resolve the
+destination without changing the server. Pass a Communication index or
+`None` for a unique destination. SV applies the publisher limits of 1 to 16
+ASDUs and a 16-bit rate. The modes `SmpPerPeriod`, `SmpPerSec` and
+`SecPerSmp` map to 0, 1 and 2. An omitted mode remains absent. A rate
+of 80 samples per period is 4000 samples per second at 50 Hz. Supply the
+scheduling rate separately when configuring the publisher.
+
+To publish a raw SV sample from MMS values, compile the full DataSet with
+`SampleValueProjection::for_publisher`. This needs no subscriber or ExtRef.
+Give `encode` all columns in schema order and an output slice of exactly
+`byte_len()` bytes. The mapping places fields in wire order. For example,
+mapping a signed value of −128 to field 1 (I16) and an unsigned value of 255
+to field 0 (U8) produces `FF FF 80`. Use `decode` to recover the full columns.
+A publisher-only plan has no selected rows and grants no live admission.
+
+A plan built with `SampleValueProjection::new` also supports encoding and
+checks the selected Enum catalogs. Both constructors enforce complete field
+coverage. Encoding reverses exact integer scaling, preserves floating-point
+bits and UTC octets, and rejects fractional results, overflow and invalid
+Quality padding. A failure leaves the output unchanged. Encoding allocates
+temporary storage and produces only the sample payload. The publisher still
+supplies the ASDU metadata and counters.
 
 For raw SV conversion, ordinary `SampleColumnMapping::Field` over `SampleType::Quality`
 continues to require BitString(32), preserving all 32 bits. A SCL Quality declaration requires
@@ -8587,6 +8639,63 @@ with 64 MiB capture, one-million-record and 1522-byte Ethernet frame bounds. Reg
 timestamps and truncated records fail. PCAPNG is unsupported. Local replay and
 compiled live examples do not verify physical VLAN/offload behavior.
 IEC 62351-6 protection of the L2 profile remains separate from routed-session protection.
+
+## L2 authentication for GOOSE and SV
+
+Enable `rustcrypto` in `openiec61850-r-session` for the experimental
+`l2::Stream` API. It authenticates native Ethernet traffic without adding
+a routed session header. This opt-in Rust API leaves payloads readable.
+Existing raw receivers and language bindings do not enable it automatically.
+
+Pin the inner EtherType, APPID and current key time in the stream. Bind
+`RustCryptoKey` to a trusted key ID with `Encryption::None`. Use a 32-byte
+key for `HmacSha256_128` or `HmacSha256_256`. For `AesGmac128` the tag
+is 16 bytes with either a 16-byte or 32-byte AES key. Supply a unique
+16-byte IV from a cryptographically secure generator for each GMAC operation.
+HMAC takes no IV. Never share keys across protocols or streams. Group MACs
+authenticate key possession. Any group member with the secret can generate a tag.
+
+On transmit, encode the GOOSE APDU or use `encode_timestamped_sv` with
+the UTC send time. Call `protect` and send only the returned prefix starting
+at the inner EtherType. The limit is 1502 bytes including this EtherType.
+On receive, check Ethernet addressing and VLAN separately. After
+`decode_ethernet_frame`, pass `&wire[wire.len() - frame.payload.len() - 2..]`
+from the same unpadded frame without FCS to `verify`. Reject failures
+without retrying the plain decoder. Never use a packet to select a weaker policy.
+
+Decode authenticated bytes with `decode_goose_apdu` or `decode_timestamped_sv`.
+Check source, schema, clock quality and freshness against trusted time before
+updating `GooseReplay` or `SvReplay` in the Ethernet replay module.
+For GOOSE, deliver a new state once and use a later sequence with the same event
+time to refresh supervision. SV requires increasing send time and advancing
+sample counters across all ASDUs. Keep one state per stream across key changes.
+The application must enforce key expiry, restart recovery and initial freshness.
+These in-memory checks do not protect a cold start on their own.
+
+For scheduled operation, create `l2::ManagedStream` with the restored revision,
+a trusted UTC and monotonic clock pair, and a maximum cumulative difference
+in elapsed milliseconds. Install one authenticated `Grant` and optionally its
+successor. Both grants need finite lifetimes. At activation the successor
+replaces the first permanently. Expiry never reactivates the older key.
+
+Pass a fresh `ClockSample` to each `protect` or `verify` operation. Pass
+`None` if clock trust is lost. A missing reading, clock regression or excessive
+divergence blocks further use until reconstruction from trusted state.
+Use `withdraw` to revoke both keys. Persist `revision()` before relying on
+an update across restarts. Keep replay state across rotations. The application
+supplies trusted clocks, key distribution, persistent storage and GMAC IVs.
+
+### Hosted L2 receiver and restart recovery
+
+On Windows and Unix, enable `host-l2` in `openiec61850-r-session`. Use `l2::durable::Binding` for one publisher and data set. Pin a unique scope, APPID, subscriber policy, compressed P-256 authority key and a separate local 32-byte storage secret. Call `provision` once on a new path. Never recreate a missing journal automatically.
+
+Pass `host_clock` a callback that checks synchronization and clock quality on every read. Supply this clock or a trusted UTC and monotonic pair to `Receiver::open` together with the drift limit in milliseconds and independent minimum revision and commit count. Zero floors are appropriate only at commissioning. A failed clock check blocks reception until trusted recovery.
+
+At the authority, sign the `Binding::digest` prehash with ECDSA P-256. Deliver the update confidentially. Pass its revision, grants or withdrawal and raw 64-byte signature to `apply`. The local provisioning format covers the stream, policy, key identifiers, key digests, algorithms and lifetimes. After reopening, supply a strictly newer signed revision. The journal stores no traffic keys.
+
+In `receive`, check source, schema, timestamp quality and freshness in the admission callback without application effects. The receiver verifies the MAC first and commits the last accepted APDU, UTC, revision and commit count to SQLite before returning data. Treat GOOSE retransmissions as supervision updates. Maintain TTL timers separately. Persist `floors()` independently before acting on success. A stale writer or failed commit requires reopening.
+
+Protect the database as plaintext process data. HMAC detects changes but cannot detect restoration of a valid older database without independent floors. A crash after commit can suppress redelivery. Synchronous writes can block and have no real-time guarantee. This laboratory receiver requires deployment-specific trust and storage qualification.
 
 ## Routed GOOSE and SV sessions
 

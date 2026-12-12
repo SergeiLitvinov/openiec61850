@@ -33,8 +33,7 @@ def reproduce(revision, output):
             src = Path(temp) / label
             def run(*args, **kwargs):
                 return subprocess.run(args, cwd=src, env=env, check=True, **kwargs)
-            subprocess.run(["git", "clone", "--quiet", "--shared", "--no-checkout", ROOT, src], check=True)
-            run("git", "-c", "core.autocrlf=false", "checkout", "-q", "--detach", commit)
+            runpy.run_path(str(TOOLS / "release_checkout.py"))["checkout"](ROOT, src, commit)
             raw = Path(temp) / "source.tar"
             run("git", "-c", "core.attributesFile=" + os.devnull, "-c", "core.autocrlf=false",
                 "-c", "tar.umask=0002", "archive", "--format=tar", "--prefix=" + bundle + "/",

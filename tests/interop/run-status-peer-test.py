@@ -27,7 +27,7 @@ def execute(args, env=None):
     return result.stdout
 
 
-def main(argv=None, *, installed=None):
+def main(argv=None, *, installed=None, peer_build=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--installed-sdk", type=Path, help="exercise native Status profiles with this installed SDK")
     parser.add_argument("--scl-role", action="store_true", help="Run the SCL role refresh/revocation peer instead of Status")
@@ -74,6 +74,12 @@ def main(argv=None, *, installed=None):
     if revision != PIN or subprocess.check_output(["git", "-C", str(upstream), "status", "--porcelain"]):
         raise RuntimeError("Expected clean pinned upstream checkout")
     build = ROOT / ("target/upstream-peer-build" if windows else "target/upstream-peer-build-linux")
+    if peer_build is not None:
+        build = peer_build
+        if not build.exists():
+            execute(["cmake", "-S", str(upstream), "-B", str(build), "-G", "Ninja",
+                     "-DCMAKE_C_COMPILER=gcc", "-DCMAKE_CXX_COMPILER=g++",
+                     "-DCMAKE_BUILD_TYPE=Release", "-DBUILD_TESTS=OFF", "-DBUILD_EXAMPLES=OFF"])
     extra = []
     if args.native_tls:
         suffix = "" if windows else "-linux"
@@ -98,7 +104,7 @@ def main(argv=None, *, installed=None):
     target = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target"))
     if not target.is_absolute():
         target = ROOT / target
-    destination = target / "interop"
+    destination = (peer_build or target) / "interop"
     destination.mkdir(parents=True, exist_ok=True)
     suffix = ".exe" if windows else ""
     client_name = "upstream_scl_role_client" if args.scl_role else "upstream_status_client"

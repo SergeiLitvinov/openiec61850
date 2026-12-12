@@ -399,7 +399,87 @@ pub struct SettingGroupContext {
     pub access_point_services: Option<SettingGroupServices>,
 }
 
+/// Explicit multicast declarations, without edition defaults or wire identifier inference.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum MulticastControlParameters<'a> {
+    /// GSEControl, retaining its declared service type.
+    Gse {
+        /// SCL appID text, distinct from the numeric Ethernet APPID.
+        app_id: Option<&'a str>,
+        /// Literal type attribute.
+        service_type: Option<&'a str>,
+        /// Configuration revision.
+        conf_rev: Option<u32>,
+    },
+    /// SampledValueControl.
+    SampledValue {
+        /// Stream identifier.
+        smv_id: Option<&'a str>,
+        /// Explicit multicast flag.
+        multicast: Option<bool>,
+        /// Declared sample rate, without unit conversion.
+        sample_rate: Option<u32>,
+        /// Literal sample mode.
+        sample_mode: Option<&'a str>,
+        /// Number of ASDUs declared per message.
+        asdu_count: Option<u32>,
+        /// Configuration revision.
+        conf_rev: Option<u32>,
+    },
+}
+
 impl ControlBlockDefinition {
+    /// Read original GSE or SV attributes, distinguishing zero and false from omission.
+    /// Numeric fields are checked as XML unsigned integers. Wire and edition limits
+    /// must be applied separately when configuring a publisher or subscriber.
+    /// # Errors
+    /// Wrong block family, inconsistent graph identity, malformed number or Boolean.
+    pub fn multicast_parameters<'a>(
+        &self,
+        document: &'a EngineeringDocument,
+    ) -> Result<MulticastControlParameters<'a>, EngineeringError> {
+        let node = document
+            .nodes
+            .get(self.node)
+            .filter(|node| {
+                !node.opaque
+                    && node.attribute("name") == Some(self.name.as_str())
+                    && node.attribute("datSet").filter(|s| !s.is_empty())
+                        == self.data_set.as_deref()
+                    && document.owner(self.node).as_ref() == Some(&self.owner)
+            })
+            .ok_or_else(|| error(SourceSpan { start: 0, end: 0 }, "SCL_OWNER", &self.name))?;
+        let number = |key| {
+            node.unsigned_attribute(key).map_err(|_| {
+                error(
+                    document
+                        .attribute_value_span(self.node, key)
+                        .unwrap_or(node.opening),
+                    "SCL_ATTRIBUTE",
+                    key,
+                )
+            })
+        };
+        match (self.kind, node.name.as_str()) {
+            (ControlBlockKind::Goose, "GSEControl") => Ok(MulticastControlParameters::Gse {
+                app_id: node.attribute("appID"),
+                service_type: node.attribute("type"),
+                conf_rev: number("confRev")?,
+            }),
+            (ControlBlockKind::SampledValue, "SampledValueControl") => {
+                Ok(MulticastControlParameters::SampledValue {
+                    smv_id: node.attribute("smvID"),
+                    multicast: node.boolean_attribute("multicast")?,
+                    sample_rate: number("smpRate")?,
+                    sample_mode: node.attribute("smpMod"),
+                    asdu_count: number("nofASDU")?,
+                    conf_rev: number("confRev")?,
+                })
+            }
+            _ => Err(error(node.opening, "SCL_OWNER", &self.name)),
+        }
+    }
+
     /// Whether report instances use a numbered suffix. Omission selects indexed naming.
     ///
     /// # Errors

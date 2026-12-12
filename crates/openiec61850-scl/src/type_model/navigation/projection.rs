@@ -291,7 +291,7 @@ mod tests {
             &graph,
             0,
             &path,
-            path.len(), // Incorrectly places the terminal DA in doName.
+            path.len(), // Compact doName is accepted, but MX conflicts with ST.
             &mut [],
             &mut || false,
             Terminal {
@@ -300,8 +300,24 @@ mod tests {
                 maximum_rows: 0,
             },
         );
-        assert_eq!(result.diagnostic, 14);
+        assert_eq!(result.diagnostic, 9);
         assert_eq!(result.failed_component, 63);
+        assert_eq!(rows.len(), 0);
+        let result = crate::type_model::navigation::resolve_fcda_projected(
+            &graph,
+            0,
+            &path,
+            62, // Explicit daName starts with an SDO.
+            &mut [],
+            &mut || false,
+            Terminal {
+                fc: Some("ST"),
+                rows: Some(&mut rows),
+                maximum_rows: 0,
+            },
+        );
+        assert_eq!(result.diagnostic, 14);
+        assert_eq!(result.failed_component, 62);
         assert_eq!(rows.len(), 0);
     }
 

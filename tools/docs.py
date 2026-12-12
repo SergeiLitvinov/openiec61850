@@ -317,14 +317,24 @@ def normalize_rustdoc_roots(api: Path) -> None:
     parent_prefix = re.compile('(?<=["\'])(?:\\.\\.[\\\\/])+')
     for page in api.rglob('*.html'):
         text = page.read_bytes().decode('utf-8')
+        if '\\' not in text:
+            continue
         head, separator, body = text.partition('</head>')
         if not separator or '<meta name="generator" content="rustdoc">' not in head:
             continue
         normalized = parent_prefix.sub(lambda match: match[0].replace('\\', '/'), head)
         normalized += separator + body
-        parser = RustdocLinks(normalized)
-        for start, end, value in reversed(parser.edits):
-            normalized = normalized[:start] + value + normalized[end:]
+        if '\\' in normalized:
+            # Edits follow document order. Copy each span once, even on large
+            # source pages with hundreds of Windows paths.
+            parts = []
+            cursor = 0
+            for start, end, value in RustdocLinks(normalized).edits:
+                parts.extend((normalized[cursor:start], value))
+                cursor = end
+            if parts:
+                parts.append(normalized[cursor:])
+                normalized = ''.join(parts)
         if normalized != text:
             page.write_bytes(normalized.encode('utf-8'))
 

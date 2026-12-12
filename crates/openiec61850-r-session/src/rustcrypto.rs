@@ -17,6 +17,16 @@ pub struct RustCryptoKey<'a> {
     key: &'a [u8],
 }
 impl<'a> RustCryptoKey<'a> {
+    #[cfg(all(feature = "host-l2", any(windows, unix)))]
+    pub(crate) fn key_digest(&self) -> [u8; 32] {
+        use sha2::{Digest, Sha256};
+        Sha256::digest(self.key).into()
+    }
+
+    pub(crate) fn key_octets(&self) -> usize {
+        self.key.len()
+    }
+
     pub(crate) fn gmac_iv16(&self, iv: &[u8; 16], bytes: &[u8]) -> Result<[u8; 16], SessionError> {
         if self.profile.signature != Signature::AesGmac128
             || self.profile.encryption != Encryption::None

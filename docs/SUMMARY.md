@@ -6,6 +6,7 @@
 
 - [Project overview](README.md)
 - [Обзор на русском](README.ru.md)
+- [Version 0.0.2 (candidate)](release-notes/v0.0.2.md)
 - [Version 0.0.1](release-notes/v0.0.1.md)
 - [User guide](docs/USER_GUIDE.md)
 - [Examples by interface](examples/README.md)

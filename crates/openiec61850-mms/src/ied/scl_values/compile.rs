@@ -10,14 +10,15 @@ fn fail(reason: R, message: &'static str) -> D {
 }
 
 pub(super) fn build(
-    inputs: &[PublisherBinding],
+    selections: Option<&[PublisherBinding]>,
     schemas: &[TypeDescription],
     limits: InputProjectionLimits,
 ) -> Result<InputValueProjection, D> {
     limits.validate()?;
-    if inputs.is_empty() || schemas.is_empty() {
+    if selections.is_some_and(<[_]>::is_empty) || schemas.is_empty() {
         return Err(fail(R::InvalidArgument, "input projection limits"));
     }
+    let inputs = selections.unwrap_or_default();
     if inputs.len() > limits.max_inputs || schemas.len() > limits.max_members {
         return Err(fail(R::Quota, "input projection limits"));
     }

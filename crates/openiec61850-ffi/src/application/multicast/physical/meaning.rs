@@ -1,5 +1,9 @@
 //! Explicit physical interpretation of a historical SCL row.
-use super::*;
+use super::{
+    ARG, OpenIec61850SclPhysicalBinding, OpenIec61850SclPhysicalDefinition,
+    OpenIec61850SclPhysicalMapping, boundary, openiec61850_scl_physical_binding_definition,
+    openiec61850_scl_physical_mapping_definition, scalar,
+};
 
 /// Optional operator declarations about the final physical value. Zero means unknown.
 #[repr(C)]
@@ -37,7 +41,7 @@ pub struct OpenIec61850PhysicalEvidence {
 }
 
 fn assess(
-    d: OpenIec61850SclPhysicalDefinition,
+    d: &OpenIec61850SclPhysicalDefinition,
     m: OpenIec61850PhysicalMeaning,
 ) -> Option<OpenIec61850PhysicalEvidence> {
     let quantity = match d.configuration.unit {
@@ -72,7 +76,7 @@ fn assess(
         }
     }
     Some(OpenIec61850PhysicalEvidence {
-        definition: d,
+        definition: *d,
         meaning: m,
         declared,
         confirmed: 0,
@@ -98,7 +102,7 @@ pub unsafe extern "C" fn openiec61850_scl_physical_mapping_evidence(
         if status != 0 {
             return Err(status);
         }
-        let result = assess(d, meaning).ok_or(ARG)?;
+        let result = assess(&d, meaning).ok_or(ARG)?;
         unsafe {
             out.write(result);
         }
@@ -125,7 +129,7 @@ pub unsafe extern "C" fn openiec61850_scl_physical_binding_evidence(
         if status != 0 {
             return Err(status);
         }
-        let result = assess(d, meaning).ok_or(ARG)?;
+        let result = assess(&d, meaning).ok_or(ARG)?;
         unsafe {
             out.write(result);
         }

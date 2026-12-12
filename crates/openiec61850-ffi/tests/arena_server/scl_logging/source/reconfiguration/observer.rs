@@ -28,8 +28,8 @@ pub(super) fn start(profile: Option<bool>, live: bool, model: *mut c_void, ml: u
     let stdout = peer.0.stdout.take().unwrap();
     let (tx, rx) = mpsc::channel();
     std::thread::spawn(move || {
-        for line in BufReader::new(stdout).lines() {
-            tx.send(line.unwrap()).unwrap();
+        for message in BufReader::new(stdout).lines() {
+            tx.send(message.unwrap()).unwrap();
         }
     });
     let start = Instant::now();
@@ -84,8 +84,8 @@ pub(super) fn start(profile: Option<bool>, live: bool, model: *mut c_void, ml: u
         writeln!(peer.0.stdin.as_mut().unwrap(), "{phase}").unwrap();
         loop {
             match rx.try_recv() {
-                Ok(line) => {
-                    assert_eq!(line, format!("OBSERVED {phase}"));
+                Ok(message) => {
+                    assert_eq!(message, format!("OBSERVED {phase}"));
                     break;
                 }
                 Err(mpsc::TryRecvError::Empty) => (),
@@ -241,7 +241,7 @@ impl Active {
         ml: usize,
         now: u64,
     ) {
-        let o = self.owners;
+        let owners = self.owners;
         let policy = OpenIec61850ArenaServerIedPolicy {
             data: OpenIec61850ArenaModelPolicy {
                 association: 17,
@@ -275,14 +275,14 @@ impl Active {
                 l,
                 m,
                 ml,
-                o.controls,
-                o.controls_length,
+                owners.controls,
+                owners.controls_length,
                 w,
                 wl,
                 reports,
                 OpenIec61850ArenaIedSettings {
                     permissions: 127,
-                    ..o.settings
+                    ..owners.settings
                 },
                 policy,
                 now,
@@ -300,15 +300,15 @@ impl Active {
         assert_eq!((info.enabled, info.records), (1, 2));
     }
     fn deliver(&mut self, s: *mut c_void, l: usize, m: *mut c_void, ml: usize, now: u64) {
-        let o = self.owners;
+        let owners = self.owners;
         unsafe {
             match self.queued {
                 0 => {
                     self.pending();
                     assert_eq!(
                         openiec61850_arena_server_control_group_complete(
-                            o.controls,
-                            o.controls_length,
+                            owners.controls,
+                            owners.controls_length,
                             m,
                             ml,
                             0,
@@ -322,8 +322,8 @@ impl Active {
                     let mut i = usize::MAX;
                     assert_eq!(
                         openiec61850_arena_server_control_group_queue_information(
-                            o.controls,
-                            o.controls_length,
+                            owners.controls,
+                            owners.controls_length,
                             s,
                             l,
                             ASSOC,

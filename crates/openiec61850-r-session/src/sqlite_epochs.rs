@@ -398,7 +398,7 @@ impl SqliteNonceEpochs {
         self.observed
     }
 
-    fn create(path: &Path) -> Result<Connection, EpochStoreError> {
+    pub(crate) fn create(path: &Path) -> Result<Connection, EpochStoreError> {
         OpenOptions::new()
             .write(true)
             .create_new(true)
@@ -407,7 +407,7 @@ impl SqliteNonceEpochs {
         Self::connect(path)
     }
 
-    fn connect(path: &Path) -> Result<Connection, EpochStoreError> {
+    pub(crate) fn connect(path: &Path) -> Result<Connection, EpochStoreError> {
         let connection = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_WRITE)?;
         connection.busy_timeout(Duration::ZERO)?;
         connection.pragma_update(None, "foreign_keys", true)?;

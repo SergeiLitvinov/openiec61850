@@ -97,7 +97,7 @@ def reproduce(commit, output, repository, offline, check_consumers=False):
             flags.append(f"-Cdlltool={dlltool}")
             flags.append("-Clink-arg=-Wl,--no-insert-timestamp")
         for number, source in enumerate(roots, 1):
-            subprocess.run(["git", "clone", "--quiet", "--shared", "--no-checkout", str(ROOT), source], check=True)
+            runpy.run_path(str(ROOT / "tools/release_checkout.py"))["checkout"](ROOT, source, revision)
             env = dict(os.environ, CARGO_TARGET_DIR=str(source / "target"), CARGO_INCREMENTAL="0",
                        SOURCE_DATE_EPOCH=str(epoch), CARGO_ENCODED_RUSTFLAGS="\x1f".join(flags),
                        CFLAGS=" ".join(f"-ffile-prefix-map={r}=/source/open-libiec61850" for r in roots))
@@ -107,7 +107,6 @@ def reproduce(commit, output, repository, offline, check_consumers=False):
             def run(*args, **kwargs):
                 return subprocess.run(args, cwd=source, env=env, check=True, **kwargs)
 
-            run("git", "-c", "core.autocrlf=false", "checkout", "--quiet", "--detach", revision)
             run("cargo", "build", "--lib", "--release", "--workspace", "--all-features", "--locked", "--target", triple)
             build = source / "target/install"
             install = source / "staging" / bundle

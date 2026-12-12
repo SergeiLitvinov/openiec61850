@@ -87,6 +87,34 @@ impl SampleValueProjection {
             return Err("sample projection column count");
         }
         let projection = InputValueProjection::new(inputs, schemas, limits)?;
+        Self::with_projection(projection, schemas, mappings, layout, limits)
+    }
+
+    /// Compile a publisher layout without subscriber bindings. All columns are checked
+    /// against their MMS schemas. No ExtRef selections or Enum catalogs are inferred.
+    /// Use encode and decode for complete batches. Project returns no selected rows.
+    /// # Errors
+    /// Empty or invalid schema, incompatible mapping, incomplete coverage or exceeded limits.
+    pub fn for_publisher(
+        schemas: &[T],
+        mappings: &[SampleColumnMapping],
+        layout: &SampleLayout,
+        limits: InputProjectionLimits,
+    ) -> Result<Self, &'static str> {
+        if schemas.len() != mappings.len() {
+            return Err("sample projection column count");
+        }
+        let projection = InputValueProjection::for_publisher(schemas, limits)?;
+        Self::with_projection(projection, schemas, mappings, layout, limits)
+    }
+
+    fn with_projection(
+        projection: InputValueProjection,
+        schemas: &[T],
+        mappings: &[SampleColumnMapping],
+        layout: &SampleLayout,
+        limits: InputProjectionLimits,
+    ) -> Result<Self, &'static str> {
         let mut seen = vec![false; layout.fields().len()];
         let mut nodes = 0usize;
         let mut columns = Vec::with_capacity(schemas.len());
@@ -112,6 +140,25 @@ impl SampleValueProjection {
     /// Full column count, including columns not selected for ExtRef output.
     pub fn members(&self) -> usize {
         self.projection.members()
+    }
+    /// Encode all DataSet columns into a raw SV sample using the compiled field order.
+    /// This allocates temporary field storage. All columns, including unselected ones,
+    /// must pass the same schema checks as on receipt. No frame metadata is generated.
+    /// # Errors
+    /// A schema, scale, width, padding or length error leaves the destination unchanged.
+    pub fn encode(&self, values: &[OwnedData], sample: &mut [u8]) -> Result<(), &'static str> {
+        if sample.len() != self.byte_len() {
+            return Err("sample projection payload length");
+        }
+        self.projection.project_owned(values)?;
+        // Compilation proves each field is assigned exactly once.
+        let mut fields = vec![SampleValue::Unsigned(0); self.layout.fields().len()];
+        for (node, value) in self.columns.iter().zip(values) {
+            encode_node(node, value, &mut fields)?;
+        }
+        self.layout
+            .write_values(sample, &fields)
+            .map_err(|_| "sample projection raw encode")
     }
     /// Decode and validate every DataSet column atomically. Result owns converted values.
     /// # Errors
@@ -390,4 +437,73 @@ fn decode(node: &Node, layout: &SampleLayout, sample: &[u8]) -> Result<OwnedData
             })
         }
     }
+}
+
+fn encode_node(
+    node: &Node,
+    value: &OwnedData,
+    fields: &mut [SampleValue],
+) -> Result<(), &'static str> {
+    use OwnedData as D;
+    use SampleValue as S;
+    const INVALID: &str = "sample projection invalid scalar value";
+    match (node, value) {
+        (Node::Array(nodes), D::Array(values)) | (Node::Structure(nodes), D::Structure(values)) => {
+            if nodes.len() != values.len() {
+                return Err("sample projection shape");
+            }
+            for (child, item) in nodes.iter().zip(values) {
+                encode_node(child, item, fields)?;
+            }
+        }
+        (Node::ScaledInteger(field, scale), D::Integer(v)) => {
+            fields[*field] = scale.unapply(S::Signed(*v))?;
+        }
+        (Node::ScaledInteger(field, scale), D::Unsigned(v)) => {
+            fields[*field] = scale.unapply(S::Unsigned(*v))?;
+        }
+        (Node::Field(field, kind), data) => {
+            fields[*field] = match (kind, data) {
+                (Kind::Boolean, D::Boolean(v)) => S::Unsigned(u64::from(*v)),
+                (Kind::Signed, D::Integer(v)) => S::Signed(*v),
+                (Kind::Unsigned, D::Unsigned(v)) => S::Unsigned(*v),
+                (Kind::Float32, D::FloatingPoint(v)) => S::Float32(u32::from_be_bytes(
+                    v.strip_prefix(&[8])
+                        .ok_or(INVALID)?
+                        .try_into()
+                        .map_err(|_| INVALID)?,
+                )),
+                (Kind::Float64, D::FloatingPoint(v)) => S::Float64(u64::from_be_bytes(
+                    v.strip_prefix(&[11])
+                        .ok_or(INVALID)?
+                        .try_into()
+                        .map_err(|_| INVALID)?,
+                )),
+                (
+                    Kind::Quality32,
+                    D::BitString {
+                        unused_bits: 0,
+                        bytes,
+                    },
+                ) => S::Quality(u32::from_be_bytes(
+                    bytes.as_slice().try_into().map_err(|_| INVALID)?,
+                )),
+                (Kind::Quality13(format), D::BitString { unused_bits, bytes }) => {
+                    let quality = openiec61850_scl::lexical::SclBitString::from_wire(
+                        "Quality",
+                        bytes,
+                        *unused_bits,
+                    )
+                    .ok_or(INVALID)?;
+                    S::Quality(format.encode(quality).ok_or(INVALID)?)
+                }
+                (Kind::UtcTime, D::UtcTime(bytes)) => {
+                    S::UtcTime(bytes.as_slice().try_into().map_err(|_| INVALID)?)
+                }
+                _ => return Err(INVALID),
+            };
+        }
+        _ => return Err("sample projection shape"),
+    }
+    Ok(())
 }

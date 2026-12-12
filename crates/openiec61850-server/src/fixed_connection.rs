@@ -763,7 +763,7 @@ mod tests {
         FixedMmsModel::new_variables(
             b"open-libiec61850",
             b"fixed-live",
-            b"0.0.1",
+            env!("CARGO_PKG_VERSION").as_bytes(),
             vec![FixedVariable {
                 domain: b"LD0".to_vec(),
                 item: b"LLN0$ST$Mod$stVal".to_vec(),

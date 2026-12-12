@@ -9,7 +9,7 @@ use alloc::collections::BTreeMap;
 use openiec61850_scl::{
     instance_model::{InstanceErrorKind, InstanceModel, PathComponent},
     lexical::{bit_string_width, visible_string_max},
-    type_model::CheckedEnum,
+    type_model::{CheckedEnum, DataAttribute, TypeModel},
 };
 
 enum Conversion<'m> {
@@ -18,7 +18,7 @@ enum Conversion<'m> {
     Special(&'m str),
 }
 
-/// Reusable scalar converter for one selected leaf in an immutable instance model.
+/// Reusable scalar converter for one DA or BDA in an immutable SCL model.
 pub struct ScalarVal<'m>(Conversion<'m>);
 
 /// A complete, reversible interpretation of one selected SCL Enum.
@@ -91,6 +91,18 @@ impl<'m> ScalarVal<'m> {
         path: &[PathComponent],
     ) -> Result<Self, InstanceErrorKind> {
         let leaf = model.attribute_at(node, object, path)?;
+        Self::from_declaration(&model.types, leaf)
+    }
+
+    /// Bind the scalar representation of a supplied DA or BDA in a template set.
+    /// Array declarations describe one element. Use bind for instance path and index checks.
+    /// The caller must select the declaration from the intended model.
+    /// # Errors
+    /// Missing or ambiguous Enum catalog, structure or unsupported scalar type.
+    pub fn from_declaration(
+        model: &'m TypeModel,
+        leaf: &'m DataAttribute,
+    ) -> Result<Self, InstanceErrorKind> {
         let kind = leaf.basic_type.as_str();
         let conversion = match kind {
             "Enum" => Conversion::Enum(model.enum_catalog(leaf)?),

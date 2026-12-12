@@ -11,6 +11,7 @@ import subprocess
 import tempfile
 import threading
 
+from upstream_server import build_server
 from file_ack_proxy import LostObtainReplyProxy
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -99,7 +100,7 @@ def run(peer, consumer, owner, mode, size):
             marker = f"NATIVE FILE PASS owner={owner} mode={mode} size={size} requests="
             if marker not in observed:
                 raise RuntimeError("Missing native completion\n" + observed)
-            if mode != "baseline" or not size:
+            if mode != "baseline" or (not size and os.name == "nt"):
                 if (store / "uploaded").read_bytes() != bytes(i % 251 for i in range(size)):
                     raise RuntimeError("Original copied source differs from peer's committed file")
             elif (store / "uploaded").exists() or (store / "renamed").exists():
@@ -158,12 +159,8 @@ def main():
     execute(["cargo", "build", "--locked", "--offline", "-p", "openiec61850-ffi", "--all-features"])
     destination = ROOT / "target/interop"
     destination.mkdir(parents=True, exist_ok=True)
-    peer = destination / "upstream_native_files_server.exe"
+    peer = build_server("upstream_native_files_server", source, build, destination)
     flags = ["gcc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror"]
-    includes = ["hal/inc", "src/common/inc", "src/mms/inc", "src/iec61850/inc", "src/tls", "src/logging"]
-    execute(flags + ["-I" + str(build / "config")] + ["-I" + str(source / p) for p in includes]
-            + [str(ROOT / "tests/interop/upstream_native_files_server.c"), str(build / "src/libiec61850.a"),
-               str(build / "hal/libhal.a"), "-lws2_32", "-lwinmm", "-o", str(peer)])
     library = ROOT / "target/debug/openiec61850_ffi.dll"
     for label, path in (("PEER " + PIN, peer), ("LIBRARY", library)):
         print(f"{label} SHA256 {hashlib.sha256(path.read_bytes()).hexdigest()}", flush=True)

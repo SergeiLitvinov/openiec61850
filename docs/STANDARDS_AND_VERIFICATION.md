@@ -384,6 +384,30 @@ checks for the Rust dependency SBOMs, binary scan and signed attestations.
 
 ### Installed native SDK consumers
 
+For new revisions, the Native SDK workflow tests the first reproduced archive before uploading it on each GNU platform. Run `python tests/interop/run-installed-ied.py --upstream-archive ARCHIVE` with a trusted SDK and a clean libiec61850 checkout at `664aa00` in `.standards/upstream/libiec61850`. The test builds a temporary upstream client and exercises Status, Identify, file access, TLS via an adapter and SCL roles with both linkage modes. The historical preview workflow is exempt.
+
+In the reverse direction, the packaged C file client uses caller-owned or managed memory against the upstream MMS server. Each linkage and memory mode runs 11 cases covering empty and multi-block transfers, stream cancellation and restart, quota, missing files, denied access, lost final replies and cancellation or timeout after source close. After a rejected open of the empty file, the pinned server refuses deletion on Windows and accepts it on Linux. The test checks the resulting directory contents.
+
+The same packaged clients exercise 11 typed LCB cases for each linkage and memory mode. They check enabled and empty states, denied reads and writes, invalidation of the source, deadlines, cancellation before and after transmission and loss of the reply. The operation stays bound to its original association. Journal continuity remains unknown.
+
+The packaged multicast consumers compare GOOSE and SV bindings with two read-only upstream MMS models, one matching and one changed. They repeat single-stream checks with five SCL headers (Edition 1, 2007A, 2007B, 2007B4 and 2007C5), then exercise a mixed group, measurement mapping and nested array paths. Ethernet input is injected. These tests do not establish wire timing or edition conformance.
+
+For new GNU SDK builds, the verify-download job downloads both Actions artifacts from the same run. Each platform job passes a SHA-256 fingerprint of the archive, reproduction report, inventory, CycloneDX SBOM and license notices through a separate job output. Acceptance requires matching source and target, two matching archive digests and an unchanged file set after peer tests and download. Use artifacts only after this job succeeds. The fingerprint is unsigned.
+
+Archive acceptance compares both C headers with the checkout, allowing only line-ending differences. It checks historical prototypes, C++ linkage, constants, record layouts, field offsets and shared and static exports against the GNU x64 ABI baseline. The guide check covers identifiers and four default constructors. Use a full Git checkout for the historical header. On Windows set LIBPCAP_LIBDIR to the absolute directory containing the capture DLL.
+
+Before peer tests and after download, the GNU SDK verifier streams each ZIP or TAR.GZ file and checks its SHA-256 against both installation manifests. It rejects missing or extra files, duplicate or conflicting paths, links and special files. Limits are 4096 paths including directories and 512 MiB of uncompressed file content. Use only trusted build artifacts.
+
+On Apple Silicon, the installed-bindings job builds the default hosted profile twice from clean build directories. It compares the archives, checks ARM64 and the relocatable dylib ID, and tests the extracted installation. On success, candidate-macos-arm64 contains an unsigned archive and comparison report for seven days. This candidate excludes the optional pcap backend and requires separate release qualification.
+
+The Apple candidate targets macOS 15.0. CI checks the Mach-O minimum OS in the dylib and both linked C consumers. The audit compares project licenses with Git and native notices with locked registry archives, and produces a CycloneDX SBOM, Rust attributions and a dependency inventory. GNU peer acceptance rechecks native imports, static object crate names and capture references in the extracted binaries.
+
+After both GNU platform checks, the unsigned-sdk-review artifact records the source commit, both archive fingerprints, binary SBOM and audit hashes, and the versions of the ABI baseline and bilingual documentation used for review. The verifier regenerates the packaged guides from that commit and checks both kits against them, the public headers and the project licenses. Semantic review of editions, exclusions and support claims remains a release decision.
+
+If the preview archive links fail, use `--recover DIR` to restore both SDKs and their checksum list from GHCR. GitHub metadata must match before and after the transfer. The complete verified set appears in a new directory in one rename. Offline consumption cannot detect later withdrawal. Windows requires `libpcap.dll` on PATH and a compatible `wpcap` import library for static linking.
+
+For the unsigned v0.0.1-sdk.2 preview, `python tests/interop/run-published-sdk.py` checks the public tag, release and asset IDs, Actions run 47636893447, archive hashes and the GHCR manifest, source labels and layer contents. The source revision is 6cadfd4 and the workflow revision is 2e5cad3. It runs the installed consumers and network tests below on the downloaded SDK without rebuilding it. Use Python 3.11 or later, curl and GNU Rust 1.100.1 for these CI archives. On Linux, linking the static archive into a Rust 1.97.1 application that uses std failed with a duplicate rust_eh_personality symbol. Match the SDK compiler or use the shared library. Use `--download DIR` to verify both distribution channels once and `--consume DIR` on each host to recheck the pinned archive hash and run its consumers. This verifies byte identity for the preview. Release signatures and protected publication remain separate.
+
 Run `python tests/interop/run-installed-ied.py` with an extracted GNU x64 SDK directory or omit the argument to build and install the all-features release library locally. The test relocates the installation, links two C servers and a TLS adapter through the installed CMake target in shared and static modes, and checks their native imports. Both pinned clients exercise Status, SCL role changes, file access and mutual TLS over loopback. Static linkage applies to OpenIEC61850. System and capture libraries may remain dynamic. This check does not verify release signatures or the identity of published packages.
 
 Independent programs compiled with GCC and rustc exercise the native SDK in
@@ -1083,6 +1107,22 @@ execution result for V2 or either host.
 Management command semantics, independent fleet and device recovery,
 managed platform/package acceptance, full lifecycle/resource matrices and physical/normative acceptance remain
 open. Routed authentication does not implement layer-2 IEC 62351-6 protection.
+
+The experimental L2 profile uses a separate extension after the APDU.
+The base length excludes the extension. The low bits of Reserved1 hold its
+size with simulation and reserved flags clear. The HDLC CRC covers eight
+octets from the inner EtherType and is sent low octet first. Key ID uses
+four octets. SV wraps the send time in A1, A0 and 80 tags. These encoding
+choices require independent peer confirmation. The profile omits private
+fields, encryption, key distribution and automatic clock qualification.
+
+Run `python tests/interop/check-l2-mac.py` and
+`cargo test --locked -p openiec61850-r-session --features rustcrypto --test l2`.
+Python and OpenSSL recompute four project-authored packets independently of
+Rust. This tests algorithm and byte agreement under shared assumptions.
+The packets are not IEC conformance vectors or captures from another vendor.
+
+[IEC 62351-6:2020](https://webstore.iec.ch/en/publication/63742) · [IEC 62351-9:2023](https://webstore.iec.ch/en/publication/66864) · [RFC 8052](https://www.rfc-editor.org/rfc/rfc8052.html) · [IEC TS 62351-100-6:2022](https://webstore.iec.ch/en/publication/63324)
 
 The caller-storage C sender/receiver reuse the original Rust engines and RustCrypto
 provider. Original native tests count allocations across 24 kind/algorithm combinations,

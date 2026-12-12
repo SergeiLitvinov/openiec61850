@@ -32,7 +32,7 @@ static inline void Sleep(unsigned ms)
     struct timespec t={ms/1000,(ms%1000)*1000000L};
     while(nanosleep(&t,&t) && errno==EINTR) {}
 }
-static char command(void)
+static inline char command(void)
 {
     struct pollfd fd={STDIN_FILENO,POLLIN,0};
     int ready=poll(&fd,1,0);

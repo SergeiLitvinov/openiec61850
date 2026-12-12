@@ -860,7 +860,7 @@ mod tests {
                 },
                 b"open-libiec61850",
                 b"scl-scalars",
-                b"0.0.1",
+                env!("CARGO_PKG_VERSION").as_bytes(),
                 FixedModelLimits::default(),
             )
         };
@@ -1038,7 +1038,7 @@ mod tests {
                 },
                 b"open-libiec61850",
                 b"scl-structures",
-                b"0.0.1",
+                env!("CARGO_PKG_VERSION").as_bytes(),
                 FixedModelLimits::default(),
             )
         };
@@ -1148,7 +1148,7 @@ mod tests {
                 },
                 b"open-libiec61850",
                 b"scl-arrays",
-                b"0.0.1",
+                env!("CARGO_PKG_VERSION").as_bytes(),
                 FixedModelLimits::default(),
             )
         };
