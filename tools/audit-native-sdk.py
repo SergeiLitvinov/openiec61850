@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import runpy
@@ -43,8 +44,10 @@ def inspect_native(prefix, target):
     sqlite = any(n.endswith("sqlite3.o") for n in members)
     if sqlite != ("libsqlite3_sys" in objects) or (not apple and not sqlite):
         raise ValueError("Expected bundled SQLite object evidence")
-    undefined = subprocess.check_output(["nm", "-u", prefix / static], encoding="utf-8",
-                                        stderr=subprocess.DEVNULL)
+    # Match rustc's LLVM version when reading archive members on Apple Silicon.
+    nm = os.environ.get("OPENIEC61850_MACHO_NM", "nm") if apple else "nm"
+    undefined = subprocess.check_output([nm, "-u", prefix / static], encoding="utf-8",
+                                        stderr=None if apple else subprocess.DEVNULL)
     capture = sorted(set(re.findall(r"\bU\s+(?:__imp_)?(pcap_[a-zA-Z0-9_]+)", undefined)))
     if apple and re.search(r"\b_pcap_\w+", undefined):
         raise ValueError("Unexpected capture backend in hosted macOS SDK")

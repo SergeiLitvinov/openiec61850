@@ -56,11 +56,13 @@ class AppleCandidate(unittest.TestCase):
             ("sqlite3.o", "", False),
             ("example.hash.rcgu.o", "_pcap_open_live", False),
         ):
-            with patch("subprocess.check_output", side_effect=base + [members, symbols]), \
+            with patch.dict(os.environ, OPENIEC61850_MACHO_NM="/rust/bin/llvm-nm"), \
+                    patch("subprocess.check_output", side_effect=base + [members, symbols]) as commands, \
                     patch.object(Path, "read_text", return_value=""):
                 if valid:
                     self.assertEqual(inspect(Path("."), "aarch64-apple-darwin")[2],
                                      ["/usr/lib/libSystem.B.dylib"])
+                    self.assertEqual(commands.call_args.args[0][:2], ["/rust/bin/llvm-nm", "-u"])
                 else:
                     with self.assertRaises(ValueError):
                         inspect(Path("."), "aarch64-apple-darwin")

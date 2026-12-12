@@ -159,6 +159,10 @@ jobs:
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           if ($IsMacOS) {
+            rustup component add llvm-tools-preview
+            $rustTarget = Split-Path (rustc --print target-libdir)
+            $env:OPENIEC61850_MACHO_NM = (Resolve-Path "$rustTarget/bin/llvm-nm").Path
+            & $env:OPENIEC61850_MACHO_NM --version
             python -m unittest tools.tests.test_macos_sdk
             python -m tools.macos_sdk
             'OPENIEC61850_RLIB=target/installed-consumers/library/cargo/release/libopeniec61850_ffi.rlib' >> $env:GITHUB_ENV
