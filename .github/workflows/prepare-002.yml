@@ -1,0 +1,34 @@
+name: Prepare v0.0.2 evaluation tag
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency: prepare-evaluation-002
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Tag the current main commit and request all tag checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          tag=v0.0.2
+          [[ $(gh api "$repo/git/ref/heads/main" --jq .object.sha) == "$GITHUB_SHA" ]]
+          if ! gh api "$repo/git/ref/tags/$tag" > /dev/null 2>&1; then
+            object=$(gh api --method POST "$repo/git/tags" -f tag="$tag" \
+              -f message="openiec61850 v0.0.2 evaluation release" \
+              -f object="$GITHUB_SHA" -f type=commit --jq .sha)
+            gh api --method POST "$repo/git/refs" -f ref="refs/tags/$tag" -f sha="$object"
+          fi
+          # Never move an existing tag. Retry dispatch only for the same annotated commit.
+          object=$(gh api "$repo/git/ref/tags/$tag" --jq 'select(.object.type=="tag") | .object.sha')
+          [[ "$object" =~ ^[0-9a-f]{40}$ ]]
+          gh api "$repo/git/tags/$object" | jq -e --arg sha "$GITHUB_SHA" \
+            '.tag=="v0.0.2" and .object.type=="commit" and .object.sha==$sha'
+          for workflow in ci.yml docs.yml sdk.yml; do
+            gh workflow run "$workflow" --repo "$GITHUB_REPOSITORY" --ref "$tag"
+          done

@@ -2,6 +2,8 @@
 
 Standard baseline: not applicable (release documentation).
 
+Only the v0.0.2 evaluation release may use an unsigned annotated tag. GitHub must report the signature as absent. Invalid signatures block publication. All other versions require a verified signature. The remaining release checks apply to every version.
+
 Add one reviewed file named after each signed annotated tag, for example `v1.0.0.md`. The release
 workflow refuses publication without the matching file. Include compatibility and standards
 baseline changes, verification and interoperability limits, security changes, known limitations,

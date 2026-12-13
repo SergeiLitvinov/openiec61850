@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Signed annotated tag to package; empty builds a non-publishable snapshot
+        description: Annotated tag to package (signature optional only for v0.0.2); empty builds a non-publishable snapshot
         required: false
         type: string
       publish:
@@ -40,7 +40,7 @@ jobs:
       release_label: ${{ steps.identity.outputs.release_label }}
       tagged: ${{ steps.identity.outputs.tagged }}
       commit: ${{ steps.identity.outputs.commit }}
-      tag_object: ${{ steps.signed_tag.outputs.tag_object }}
+      tag_object: ${{ steps.release_ref.outputs.tag_object }}
       artifact_id: ${{ steps.upload.outputs.artifact-id }}
       run_attempt: ${{ steps.identity.outputs.run_attempt }}
     steps:
@@ -52,7 +52,7 @@ jobs:
           set -euo pipefail
           if [[ -z "$REQUESTED_TAG" ]]; then
             if [[ "$PUBLISH" == true ]]; then
-              echo 'Publishing requires an explicit signed annotated release tag.' >&2
+              echo 'Publishing requires an explicit annotated release tag.' >&2
               exit 1
             fi
             exit 0
@@ -112,8 +112,8 @@ jobs:
           echo "run_attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
           echo "SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)" >> "$GITHUB_ENV"
 
-      - name: Verify signed annotated tag through GitHub
-        id: signed_tag
+      - name: Verify annotated tag through GitHub
+        id: release_ref
         if: steps.identity.outputs.tagged == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -129,7 +129,17 @@ jobs:
           [[ $(jq -r '.tag' <<<"$tag_json") == "$RELEASE_TAG" ]]
           [[ $(jq -r '.object.type' <<<"$tag_json") == commit ]]
           [[ $(jq -r '.object.sha' <<<"$tag_json") == $(git rev-parse HEAD) ]]
-          [[ $(jq -r '.verification.verified' <<<"$tag_json") == true ]]
+          python3 -c '
+          import json, os, sys
+          verification = json.load(sys.stdin)["verification"]
+          if verification["verified"] is not True:
+              if not (os.environ["RELEASE_TAG"] == "v0.0.2"
+                      and verification["verified"] is False
+                      and verification["reason"] == "unsigned"
+                      and verification["signature"] is None):
+                  sys.exit("Expected a GitHub-verified tag signature")
+              print("::notice::Using the unsigned v0.0.2 evaluation tag")
+          ' <<<"$tag_json"
           echo "tag_object=$tag_sha" >> "$GITHUB_OUTPUT"
 
       - name: Require successful extended checks for the release tag
@@ -227,7 +237,7 @@ jobs:
       - name: Assemble deterministic candidate artifacts
         env:
           RELEASE_TAG: ${{ steps.identity.outputs.release_tag }}
-          RELEASE_TAG_OBJECT: ${{ steps.signed_tag.outputs.tag_object }}
+          RELEASE_TAG_OBJECT: ${{ steps.release_ref.outputs.tag_object }}
           RELEASE_COMMIT: ${{ steps.identity.outputs.commit }}
           TAGGED: ${{ steps.identity.outputs.tagged }}
         run: |

@@ -1070,6 +1070,8 @@ Require applicable CI, fuzz/sanitizer/Miri, header drift, release builds, licens
 review and independent interoperability gates. Do not imply certification for a
 profile whose controlled conformance testing is pending.
 
+Only the v0.0.2 evaluation release may use an unsigned annotated tag. GitHub must report the signature as absent. Invalid signatures block publication. All other versions require a verified signature. The remaining release checks apply to every version.
+
 Every release needs immutable signed annotated tag, source archive, libraries/header,
 checksums, Rust/native SBOMs, build provenance, compatibility/security/standards notes,
 support dates, license notices and redistributable-component provenance.
