@@ -302,13 +302,21 @@ jobs:
           subject-checksums: dist/SHA256SUMS
           create-storage-record: false
 
+      - name: Check normalized CycloneDX identity before signing
+        if: vars.ENABLE_GITHUB_ATTESTATIONS == 'true'
+        run: |
+          jq -e '.bomFormat == "CycloneDX" and (.specVersion | type == "string" and length > 0)' \
+            "dist/open-libiec61850-${RELEASE_LABEL}-linux-gnu.cdx.json"
+
       - name: Attest the binary SBOM
         if: vars.ENABLE_GITHUB_ATTESTATIONS == 'true'
         id: sbom_attestation
         uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26 # v4.1.0
         with:
           subject-path: dist/open-libiec61850-${{ env.RELEASE_LABEL }}-linux-gnu.tar.gz
-          sbom-path: dist/open-libiec61850-${{ env.RELEASE_LABEL }}-linux-gnu.cdx.json
+          # Reproducible CycloneDX omits the random serialNumber used by format detection.
+          predicate-type: https://cyclonedx.org/bom
+          predicate-path: dist/open-libiec61850-${{ env.RELEASE_LABEL }}-linux-gnu.cdx.json
           create-storage-record: false
 
       - name: Preserve attestation bundles and refresh checksums
