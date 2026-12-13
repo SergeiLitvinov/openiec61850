@@ -358,7 +358,6 @@ jobs:
         with:
           ref: ${{ github.workflow_sha }}
           path: release-verifier
-          sparse-checkout: tools
           fetch-depth: 0
           persist-credentials: false
 
@@ -717,8 +716,6 @@ jobs:
         with:
           ref: ${{ github.workflow_sha }}
           path: release-verifier
-          sparse-checkout: tools/check-release-assets.py
-          sparse-checkout-cone-mode: false
           persist-credentials: false
 
       - name: Download verified candidate by artifact ID
@@ -884,8 +881,6 @@ jobs:
         with:
           ref: ${{ github.workflow_sha }}
           path: release-verifier
-          sparse-checkout: tools/check-release-assets.py
-          sparse-checkout-cone-mode: false
           persist-credentials: false
 
       - name: Verify files served by GitHub Releases
