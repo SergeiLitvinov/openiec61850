@@ -12,7 +12,7 @@ jobs:
   prepare:
     if: >-
       github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' || github.event.before == 'da007f450a6e77a1886caa637543737d4953faf6')
+      (github.event_name == 'workflow_dispatch' || github.event.before == '7746c8cc5fc471a0c683cdf14fc2a2280d656ce0')
     runs-on: ubuntu-24.04
     steps:
       - name: Pin corrected packaging workflow and submit the existing candidate for approval
@@ -23,18 +23,18 @@ jobs:
           repo="repos/$GITHUB_REPOSITORY"
           gh api "$repo/actions/runs/49060970319" | jq -e \
             '.conclusion=="success" and .head_branch=="v0.0.2" and .head_sha=="5dc89d49cb2f4b544fd5a6a90307283f05887f8e"'
-          tag=v0.0.2-tooling.1
+          tag=v0.0.2-tooling.2
           [[ $(gh api "$repo/git/ref/heads/main" --jq .object.sha) == "$GITHUB_SHA" ]]
           [[ $(gh api "$repo/git/ref/tags/v0.0.2" --jq .object.sha) == b423cd23c22a8ab65c866dfe740c8c87b700c3f4 ]]
           if ! gh api "$repo/git/ref/tags/$tag" > /dev/null 2>&1; then
             object=$(gh api --method POST "$repo/git/tags" -f tag="$tag" \
-              -f message="Packaging workflow for v0.0.2 (Syft installer fix)" \
+              -f message="Packaging workflow for v0.0.2 (packaging revision 2)" \
               -f object="$GITHUB_SHA" -f type=commit --jq .sha)
             gh api --method POST "$repo/git/refs" -f ref="refs/tags/$tag" -f sha="$object"
           fi
           object=$(gh api "$repo/git/ref/tags/$tag" --jq 'select(.object.type=="tag") | .object.sha')
           [[ "$object" =~ ^[0-9a-f]{40}$ ]]
           gh api "$repo/git/tags/$object" | jq -e --arg sha "$GITHUB_SHA" \
-            '.tag=="v0.0.2-tooling.1" and .object.type=="commit" and .object.sha==$sha'
+            '.tag=="v0.0.2-tooling.2" and .object.type=="commit" and .object.sha==$sha'
           gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref "$tag" \
             -f release_tag=v0.0.2 -f publish=true
