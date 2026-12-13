@@ -1,0 +1,69 @@
+name: Verify published v0.0.2
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/verify-002.yml']
+permissions:
+  contents: read
+  attestations: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Verify the original release and supplemental Windows SDK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          tag=b423cd23c22a8ab65c866dfe740c8c87b700c3f4
+          gh api "$repo/git/ref/tags/v0.0.2" | jq -e --arg tag "$tag" '.object.type=="tag" and .object.sha==$tag'
+          gh api "$repo/git/tags/$tag" | jq -e '.object.type=="commit" and .object.sha=="5dc89d49cb2f4b544fd5a6a90307283f05887f8e"'
+          gh api "$repo/releases/tags/v0.0.2" > release.json
+          jq -e '.id==480117363 and .draft==false and .prerelease==false and
+            .name=="open-libiec61850 v0.0.2" and (.assets | length==14)' release.json
+          # Original publication predates repository immutability. Pin all receipts independently.
+          cat > receipts <<'EOF'
+          873188775 1e0783765f255b015f13002282b6d3f14610df4fc160d398d67c9f73f6f2dc9d open-libiec61850-0.0.2-build-environment.txt
+          873188800 4eb2ebae5c5c523bc60a3ba80bb507bcbf73a316d150d8b5585dc0feb0f22a32 open-libiec61850-0.0.2-build-metadata.json
+          873188830 0f843f4372dd5e6b75637ae4ada091e74fe7ddf45df2828e9d797c3611e74133 open-libiec61850-0.0.2-linux-gnu.cdx.json
+          873188857 18b5d689f2d3c963f93c980c8e966a264f1a5631c385938921fd244854d82548 open-libiec61850-0.0.2-linux-gnu.tar.gz
+          873188961 ad20a797497271798dc34f628f136102dd9353ae8adca62145004841024e286e open-libiec61850-0.0.2-native-linkage.txt
+          873188983 910b88652575d9fac820d7703786331acbb87b82e6c0f94945109d445df8a9ff open-libiec61850-0.0.2-rust-licenses.json
+          873189003 ea2d5892340be094f00e51f445754853f41b862dcbffa0aa82b9ee6f580563b9 open-libiec61850-0.0.2-rust-sboms.tar.gz
+          873189030 f7b3a4e8421df140330f04eb814f43ce22c3d86b7907a186144870ba80827fe3 open-libiec61850-0.0.2-source.tar.gz
+          873189095 e5e095eac60f799c940a6d4770cdbe2b5a021854071d71908d9c9b16b4153a7a provenance.sigstore.json
+          873188720 3f24db9cbcafa0c362dbaa7834213d1cf81e43fb69092b670ac71b1ad9df4f76 RELEASE_NOTES.md
+          873189112 37e560719a02b8310ec5d64cf0ce9c7d0114e0eacf9eb086b246c3e84151bdaa sbom.sigstore.json
+          873188747 3783c6b672b19b1204dcce379208fff304f835c98862d8d9ff6ea599ca199f69 SHA256SUMS
+          873201813 fed2ea7e10c8659613b4804212b36e66d2ea9583e8f0873f00cfb7f468b976d6 open-libiec61850-0.0.2-windows-gnu.zip
+          873202041 911cc7c9b7c5a0c2baf9e408de703fcab41996fbe991dfd20c7ca5da252ce2d4 Windows-SHA256SUMS
+          EOF
+          gh release download v0.0.2 --repo "$GITHUB_REPOSITORY" -D files
+          while read -r id hash name; do
+            jq -e --argjson id "$id" --arg name "$name" --arg digest "sha256:$hash" \
+              'any(.assets[]; .id==$id and .name==$name and .digest==$digest and .state=="uploaded")' release.json
+            echo "$hash  files/$name" | sha256sum -c -
+          done < receipts
+          jq -e --rawfile notes files/RELEASE_NOTES.md \
+            'def norm: gsub("\\r\\n"; "\n") | sub("\\n+$"; ""); (.body | norm)==($notes | norm)' release.json
+          cd files
+          sha256sum --strict -c SHA256SUMS
+          sha256sum --strict -c Windows-SHA256SUMS
+          unzip -tq open-libiec61850-0.0.2-windows-gnu.zip
+          policy=(--repo "$GITHUB_REPOSITORY"
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml"
+            --signer-digest bd9edd4af59bdeb95125436cc1959610cfcfd55f --deny-self-hosted-runners)
+          while IFS= read -r line; do
+            subject=${line:66}
+            case "$subject" in
+              provenance.sigstore.json|sbom.sigstore.json) continue ;;
+            esac
+            gh attestation verify "./$subject" "${policy[@]}" --bundle provenance.sigstore.json
+          done < SHA256SUMS
+          binary=open-libiec61850-0.0.2-linux-gnu
+          gh attestation verify "$binary.tar.gz" "${policy[@]}" --bundle sbom.sigstore.json \
+            --predicate-type https://cyclonedx.org/bom --format json |
+            jq -e --slurpfile sbom "$binary.cdx.json" 'any(.[]; .verificationResult.statement.predicate == $sbom[0])'
+          echo 'Verified 14 pinned downloads including the unsigned Windows SDK. This checks current integrity only.' >> "$GITHUB_STEP_SUMMARY"
