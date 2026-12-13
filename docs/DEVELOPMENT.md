@@ -1128,7 +1128,7 @@ remain in the [roadmap](../ROADMAP.md).
 
 Version tags trigger coverage, AddressSanitizer, fuzz smoke, five Miri suites and reproducible GNU SDK builds. Protected publication requires successful CI, documentation and Native SDK runs for the same repository, tag and commit. Both packaged peer tests, the comparison of downloaded kits and the upload of the unsigned SDK review must succeed.
 
-For evaluation release v0.0.2, the repository owner can approve their own run. Select v0.0.2 as both the workflow ref and the release tag. The release environment accepts only tags matching v*. Review the candidate checks before selecting Approve and deploy. Restore independent approval before the next release.
+For evaluation release v0.0.2, the repository owner can approve their own run. Use v0.0.2-tooling.3 as the workflow ref and v0.0.2 as the release tag. The tooling revision fixes packaging and verification without moving the source tag. The release environment accepts only tags matching v*. Review the candidate checks before selecting Approve and deploy. Restore independent approval before the next release.
 
 Before enabling `RELEASE_ENVIRONMENT_CONFIGURED=true`, configure the `release`
 environment for version tags, independent review, prevention of self-review/admin
