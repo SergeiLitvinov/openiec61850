@@ -17,13 +17,16 @@
 
 </div>
 
-## Скачать SDK · [v0.0.1-sdk.2](https://github.com/SergeiLitvinov/openiec61850/releases/tag/v0.0.1-sdk.2)
+## Скачать SDK · [v0.0.2](https://github.com/SergeiLitvinov/openiec61850/releases/tag/v0.0.2)
 
-**Сборки GitHub Actions** · [Windows GNU x64 · ZIP](https://github.com/SergeiLitvinov/openiec61850/releases/download/v0.0.1-sdk.2/ci-open-libiec61850-6cadfd454751-windows-gnu.zip) · [Linux GNU x64 · tar.gz](https://github.com/SergeiLitvinov/openiec61850/releases/download/v0.0.1-sdk.2/ci-open-libiec61850-6cadfd454751-linux-gnu.tar.gz) · [SHA-256](https://github.com/SergeiLitvinov/openiec61850/releases/download/v0.0.1-sdk.2/CI-SHA256SUMS) · [GitHub Packages](https://github.com/users/SergeiLitvinov/packages/container/package/openiec61850-sdk)
+| Платформа | SDK | SHA-256 |
+|---|---|---|
+| Windows GNU x64 | [ZIP](https://github.com/SergeiLitvinov/openiec61850/releases/download/v0.0.2/open-libiec61850-0.0.2-windows-gnu.zip) | [Windows-SHA256SUMS](https://github.com/SergeiLitvinov/openiec61850/releases/download/v0.0.2/Windows-SHA256SUMS) |
+| Linux GNU x64 | [tar.gz](https://github.com/SergeiLitvinov/openiec61850/releases/download/v0.0.2/open-libiec61850-0.0.2-linux-gnu.tar.gz) | [SHA256SUMS](https://github.com/SergeiLitvinov/openiec61850/releases/download/v0.0.2/SHA256SUMS) |
 
-**Локальные сборки** · [Windows x64 · ZIP](https://github.com/SergeiLitvinov/openiec61850/releases/download/v0.0.1-sdk.2/openiec61850-windows-gnu-x64.zip) · [Linux x64 · tar.gz](https://github.com/SergeiLitvinov/openiec61850/releases/download/v0.0.1-sdk.2/openiec61850-linux-gnu-x64.tar.gz) · [Контрольные суммы](https://github.com/SergeiLitvinov/openiec61850/releases/download/v0.0.1-sdk.2/SHA256SUMS)
+[Исходный код](https://github.com/SergeiLitvinov/openiec61850/releases/download/v0.0.2/open-libiec61850-0.0.2-source.tar.gz) · [Проверки Windows и Linux](https://github.com/SergeiLitvinov/openiec61850/actions/runs/49060974254)
 
-Предварительная сборка GNU x64 без подписи. Включает динамическую и статическую библиотеки C, заголовки и цели CMake. Исходники Rust и требования указаны на странице выпуска.
+Ознакомительная версия для лабораторных испытаний. Архив Windows не подписан. Для него опубликована отдельная контрольная сумма.
 
 ## Возможности
 
@@ -34,10 +37,10 @@
 | Обмен по Ethernet | Публикация и приём GOOSE и SV, повторная передача GOOSE, контроль времени жизни, настраиваемое число ASDU, VLAN и захват кадров |
 | Встраиваемые системы | Память выделяет приложение. Обмен обслуживается опросом с явными лимитами ресурсов. См. [пример STM32F746](examples/stm32f746-multicast/README.md). |
 
-## Предварительный выпуск 0.0.1
+## Ознакомительный выпуск 0.0.2
 
-[Скачать исходники и SDK](https://github.com/SergeiLitvinov/openiec61850/releases/tag/v0.0.1).
-Бинарный SDK предназначен для Linux GNU x64. Приложения на Rust собираются из исходников.
+[Скачать исходники и SDK](https://github.com/SergeiLitvinov/openiec61850/releases/tag/v0.0.2).
+Готовые сборки SDK доступны для Linux и Windows GNU x64. Приложения на Rust собираются из исходников.
 Для C доступны динамическая и статическая библиотеки FFI и статический драйвер.
 Windows GNU x64 и macOS ARM64 входят в матрицу CI.
 
@@ -48,7 +51,7 @@ Windows GNU x64 и macOS ARM64 входят в матрицу CI.
 **Открытые вопросы** — полный паритет с upstream, испытания на промышленных IED,
 нормативная сверка IEC, точность часов и гарантии доставки в реальном времени.
 Сертификации и обязательств по промышленной поддержке нет.
-Тег не подписан. См. [проверку происхождения файлов](release-notes/v0.0.1.md)
+Тег не подписан. См. [проверку происхождения файлов](release-notes/v0.0.2.md)
 и [матрицу покрытия](docs/STANDARDS_AND_VERIFICATION.md#functional-coverage).
 
 ## Первый обмен

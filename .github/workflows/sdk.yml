@@ -5,15 +5,10 @@ on:
     tags: ['v*']
     paths: ['crates/**', 'drivers/**', 'cmake/**', 'CMakeLists.txt', 'Cargo.*', 'tools/**', 'tests/interop/**', '.github/workflows/sdk.yml']
   workflow_dispatch:
-    inputs:
-      preview:
-        description: Build 6cadfd4 and add new preview assets and a registry package
-        type: boolean
-        default: false
 permissions:
   contents: read
 env:
-  SOURCE: ${{ inputs.preview && '6cadfd454751aac0f327b79abcbb4943bca3d3e7' || github.sha }}
+  SOURCE: ${{ github.sha }}
 jobs:
   linux:
     outputs:
@@ -32,7 +27,6 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y libpcap-dev ninja-build
       - run: python3 tools/reproduce-release-sdk.py "$SOURCE" target/sdk-reproduction --repository "$GITHUB_REPOSITORY" --check-consumers
       - uses: actions/checkout@v6
-        if: ${{ !inputs.preview }}
         with:
           repository: mz-automation/libiec61850
           ref: 664aa00b447292afdf86330745df1b25328aa98f
@@ -40,7 +34,6 @@ jobs:
           persist-credentials: false
       - name: Test packaged IED clients and server against pinned upstream
         id: peer
-        if: ${{ !inputs.preview }}
         shell: bash
         run: |
           set -euo pipefail
@@ -110,7 +103,6 @@ jobs:
           export LIBRARY_PATH="$(cygpath -m "$LIBPCAP_LIBDIR")"
           "$(cygpath -u "$SDK_PYTHON")" tools/reproduce-release-sdk.py "$SOURCE" target/sdk-reproduction --repository "$GITHUB_REPOSITORY" --check-consumers
       - uses: actions/checkout@v6
-        if: ${{ !inputs.preview }}
         with:
           repository: mz-automation/libiec61850
           ref: 664aa00b447292afdf86330745df1b25328aa98f
@@ -118,7 +110,6 @@ jobs:
           persist-credentials: false
       - name: Test packaged IED clients and server against pinned upstream
         id: peer
-        if: ${{ !inputs.preview }}
         shell: msys2 {0}
         env:
           SDK_PYTHON: ${{ steps.sdk-python.outputs.python-path }}
@@ -136,7 +127,6 @@ jobs:
             target/sdk-reproduction/comparison.json
             target/sdk-reproduction/audit/
   verify-download:
-    if: ${{ !inputs.preview }}
     needs: [linux, windows]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -162,46 +152,3 @@ jobs:
           name: unsigned-sdk-review
           path: target/candidate-review.json
           if-no-files-found: error
-  publish:
-    if: inputs.preview && github.repository == 'SergeiLitvinov/openiec61850' && github.ref == 'refs/heads/main'
-    needs: [linux, windows]
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-      packages: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: sdk-*
-          path: inputs
-      - name: Verify archive identity and stage separate CI assets
-        shell: python
-        run: |
-          import hashlib, json, os, pathlib, shutil
-          out = pathlib.Path("assets")
-          out.mkdir()
-          for platform, ext, triple in [("Linux", ".tar.gz", "x86_64-unknown-linux-gnu"),
-                                        ("Windows", ".zip", "x86_64-pc-windows-gnu")]:
-              root = pathlib.Path("inputs") / ("sdk-" + platform)
-              report = json.loads((root / "comparison.json").read_text())
-              archive, = root.glob("1-*" + ext)
-              digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-              if (report["commit"] != os.environ["SOURCE"] or report["target"] != triple
-                      or report["archive_sha256"] != [digest, digest]):
-                  raise ValueError(platform)
-              shutil.copyfile(archive, out / ("ci-" + archive.name[2:]))
-      - name: Publish SDK archive container and append release assets without replacement
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          tag=v0.0.1-sdk.2
-          test "$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq .object.sha)" = "$SOURCE"
-          (cd assets && sha256sum ci-* > CI-SHA256SUMS)
-          image="ghcr.io/${GITHUB_REPOSITORY,,}-sdk:6cadfd4-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          printf 'FROM scratch\nCOPY . /sdk/\n' | docker build -f - -t "$image" --label "org.opencontainers.image.source=https://github.com/$GH_REPO" --label "org.opencontainers.image.revision=$SOURCE" assets
-          docker push "$image"
-          echo "$image" >> "$GITHUB_STEP_SUMMARY"
-          gh release upload "$tag" assets/*
