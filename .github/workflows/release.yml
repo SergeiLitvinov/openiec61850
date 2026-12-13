@@ -230,7 +230,7 @@ jobs:
           file: sbom-input/libopeniec61850_ffi.so
           format: cyclonedx-json
           output-file: dist/open-libiec61850-${{ env.RELEASE_LABEL }}-linux-gnu.cdx.json
-          syft-version: 1.50.0
+          syft-version: v1.50.0
           upload-artifact: false
           upload-release-assets: false
 
@@ -517,7 +517,7 @@ jobs:
           file: sbom-input/libopeniec61850_ffi.so
           format: cyclonedx-json
           output-file: rebuilt-linux-gnu.cdx.json
-          syft-version: 1.50.0
+          syft-version: v1.50.0
           upload-artifact: false
           upload-release-assets: false
 
