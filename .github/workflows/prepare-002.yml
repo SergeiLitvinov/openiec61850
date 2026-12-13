@@ -1,9 +1,9 @@
 name: Prepare v0.0.2 evaluation tag
 on:
   workflow_dispatch:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
+  push:
+    branches: [main]
+    paths: ['.github/workflows/prepare-002.yml']
 permissions:
   contents: write
   actions: write
@@ -12,10 +12,7 @@ jobs:
   prepare:
     if: >-
       github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' ||
-       (format('{0}', github.event.workflow_run.id) == '49060970319' &&
-        github.event.workflow_run.head_sha == '5dc89d49cb2f4b544fd5a6a90307283f05887f8e' &&
-        github.event.workflow_run.conclusion == 'success'))
+      (github.event_name == 'workflow_dispatch' || github.event.before == 'da007f450a6e77a1886caa637543737d4953faf6')
     runs-on: ubuntu-24.04
     steps:
       - name: Pin corrected packaging workflow and submit the existing candidate for approval
@@ -24,6 +21,8 @@ jobs:
         run: |
           set -euo pipefail
           repo="repos/$GITHUB_REPOSITORY"
+          gh api "$repo/actions/runs/49060970319" | jq -e \
+            '.conclusion=="success" and .head_branch=="v0.0.2" and .head_sha=="5dc89d49cb2f4b544fd5a6a90307283f05887f8e"'
           tag=v0.0.2-tooling.1
           [[ $(gh api "$repo/git/ref/heads/main" --jq .object.sha) == "$GITHUB_SHA" ]]
           [[ $(gh api "$repo/git/ref/tags/v0.0.2" --jq .object.sha) == b423cd23c22a8ab65c866dfe740c8c87b700c3f4 ]]
