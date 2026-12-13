@@ -1072,7 +1072,7 @@ profile whose controlled conformance testing is pending.
 
 Only the v0.0.2 evaluation release may use an unsigned annotated tag. GitHub must report the signature as absent. Invalid signatures block publication. All other versions require a verified signature. The remaining release checks apply to every version.
 
-Every release needs immutable signed annotated tag, source archive, libraries/header,
+Every release needs an immutable annotated tag, source archive, libraries/header,
 checksums, Rust/native SBOMs, build provenance, compatibility/security/standards notes,
 support dates, license notices and redistributable-component provenance.
 Generate candidates in recorded CI and publish retained artifacts without rebuilding.
@@ -1128,6 +1128,8 @@ remain in the [roadmap](../ROADMAP.md).
 
 Version tags trigger coverage, AddressSanitizer, fuzz smoke, five Miri suites and reproducible GNU SDK builds. Protected publication requires successful CI, documentation and Native SDK runs for the same repository, tag and commit. Both packaged peer tests, the comparison of downloaded kits and the upload of the unsigned SDK review must succeed.
 
+For evaluation release v0.0.2, the repository owner can approve their own run. Select v0.0.2 as both the workflow ref and the release tag. The release environment accepts only tags matching v*. Review the candidate checks before selecting Approve and deploy. Restore independent approval before the next release.
+
 Before enabling `RELEASE_ENVIRONMENT_CONFIGURED=true`, configure the `release`
 environment for version tags, independent review, prevention of self-review/admin
 bypass where supported, and restricted workflow access. Without independently
@@ -1136,8 +1138,8 @@ only when supported and configured; publishing requires both gates.
 Enable private vulnerability reporting before public release and protect version tags.
 
 Select and record the maintainer signing fingerprint, custody, rotation and revocation.
-The workflow requires GitHub-verified annotated tags. Never move/reuse a published tag.
-The signed tag object ID is recorded in candidate metadata and checked again after
+Except for v0.0.2, GitHub must verify the tag signature. Never move/reuse a published tag.
+The tag object ID is recorded in candidate metadata and checked again after
 approval. Keep version-tag protection enabled across verification and publication.
 Commit `release-notes/vX.Y.Z.md` before tagging, with support dates and limitations.
 
@@ -1230,11 +1232,11 @@ Commit `release-notes/vX.Y.Z.md` before tagging, with support dates and limitati
    It also builds the C and C++ SDK consumers from that source archive against
    the downloaded binary SDK. The SNTP C consumer and Python suite run before
    and after moving the installed SDK to a new path.
-3. Freeze the reviewed commit, create/push its signed annotated version tag and verify it.
+3. Freeze the reviewed commit, create and push its annotated version tag and verify it.
 4. Run for that tag with `publish=false` and review the retained candidate.
 5. Run with `publish=true` in the protected environment. The job uploads a draft,
    checks its title, notes, tag, asset sizes and SHA-256 digests against the verified
-   candidate, then rechecks the signed tag object before publishing that release ID.
+   candidate, then rechecks the tag object before publishing that release ID.
    A tag with a SemVer prerelease suffix is published as a prerelease. If verification
    fails, review the unpublished draft and preserve its evidence before retrying.
    The workflow retains release identity and available GitHub API responses for 30 days
