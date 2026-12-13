@@ -1,13 +1,21 @@
 name: Prepare v0.0.2 evaluation tag
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
 permissions:
   contents: write
   actions: write
 concurrency: prepare-evaluation-002
 jobs:
   prepare:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.id == 49060970319 &&
+        github.event.workflow_run.head_sha == '5dc89d49cb2f4b544fd5a6a90307283f05887f8e' &&
+        github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-24.04
     steps:
       - name: Pin corrected packaging workflow and submit the existing candidate for approval
