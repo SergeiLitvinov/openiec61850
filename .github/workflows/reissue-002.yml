@@ -1,148 +1,31 @@
-name: Reissue v0.0.2 with immutable assets
+name: Retire obsolete v0.0.2 build records
 on:
   push:
     branches: [main]
     paths: ['.github/workflows/reissue-002.yml']
-  workflow_dispatch:
-permissions: {}
-concurrency: reissue-002
+permissions:
+  contents: write
+  actions: write
 jobs:
-  submit:
-    if: github.event_name == 'push' && github.event.before == '8e5b660ce1abb1d1b117b51526b6890a091070d4'
-    permissions:
-      contents: write
-      actions: write
+  tidy:
+    if: github.event.before == 'b08a3426e6c8f0931afc6eb859436e53e31e7964'
     runs-on: ubuntu-24.04
     steps:
-      - name: Pin the reissue workflow for the protected release environment
+      - name: Confirm immutable release and remove only superseded records
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           repo="repos/$GITHUB_REPOSITORY"
-          tag=v0.0.2-tooling.4
-          [[ $(gh api "$repo/git/ref/heads/main" --jq .object.sha) == "$GITHUB_SHA" ]]
-          gh api --method POST "$repo/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA"
-          gh workflow run reissue-002.yml --repo "$GITHUB_REPOSITORY" --ref "$tag"
-  reissue:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/tags/v0.0.2-tooling.4'
-    environment: release
-    permissions:
-      contents: write
-      attestations: read
-    runs-on: ubuntu-24.04
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-    steps:
-      - name: Verify the original release and supplemental Windows SDK
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          repo="repos/$GITHUB_REPOSITORY"
-          tag=b423cd23c22a8ab65c866dfe740c8c87b700c3f4
-          gh api "$repo/git/ref/tags/v0.0.2" | jq -e --arg tag "$tag" '.object.type=="tag" and .object.sha==$tag'
-          gh api "$repo/git/tags/$tag" | jq -e '.object.type=="commit" and .object.sha=="5dc89d49cb2f4b544fd5a6a90307283f05887f8e"'
-          gh api "$repo/releases/tags/v0.0.2" > release.json
-          jq -e '.id==480117363 and .draft==false and .prerelease==false and
-            .name=="open-libiec61850 v0.0.2" and (.assets | length==14)' release.json
-          # Original publication predates repository immutability. Pin all receipts independently.
-          cat > receipts <<'EOF'
-          873188775 1e0783765f255b015f13002282b6d3f14610df4fc160d398d67c9f73f6f2dc9d open-libiec61850-0.0.2-build-environment.txt
-          873188800 4eb2ebae5c5c523bc60a3ba80bb507bcbf73a316d150d8b5585dc0feb0f22a32 open-libiec61850-0.0.2-build-metadata.json
-          873188830 0f843f4372dd5e6b75637ae4ada091e74fe7ddf45df2828e9d797c3611e74133 open-libiec61850-0.0.2-linux-gnu.cdx.json
-          873188857 18b5d689f2d3c963f93c980c8e966a264f1a5631c385938921fd244854d82548 open-libiec61850-0.0.2-linux-gnu.tar.gz
-          873188961 ad20a797497271798dc34f628f136102dd9353ae8adca62145004841024e286e open-libiec61850-0.0.2-native-linkage.txt
-          873188983 910b88652575d9fac820d7703786331acbb87b82e6c0f94945109d445df8a9ff open-libiec61850-0.0.2-rust-licenses.json
-          873189003 ea2d5892340be094f00e51f445754853f41b862dcbffa0aa82b9ee6f580563b9 open-libiec61850-0.0.2-rust-sboms.tar.gz
-          873189030 f7b3a4e8421df140330f04eb814f43ce22c3d86b7907a186144870ba80827fe3 open-libiec61850-0.0.2-source.tar.gz
-          873189095 e5e095eac60f799c940a6d4770cdbe2b5a021854071d71908d9c9b16b4153a7a provenance.sigstore.json
-          873188720 3f24db9cbcafa0c362dbaa7834213d1cf81e43fb69092b670ac71b1ad9df4f76 RELEASE_NOTES.md
-          873189112 37e560719a02b8310ec5d64cf0ce9c7d0114e0eacf9eb086b246c3e84151bdaa sbom.sigstore.json
-          873188747 3783c6b672b19b1204dcce379208fff304f835c98862d8d9ff6ea599ca199f69 SHA256SUMS
-          873201813 fed2ea7e10c8659613b4804212b36e66d2ea9583e8f0873f00cfb7f468b976d6 open-libiec61850-0.0.2-windows-gnu.zip
-          873202041 911cc7c9b7c5a0c2baf9e408de703fcab41996fbe991dfd20c7ca5da252ce2d4 Windows-SHA256SUMS
-          EOF
-          gh release download v0.0.2 --repo "$GITHUB_REPOSITORY" -D files
-          while read -r id hash name; do
-            jq -e --argjson id "$id" --arg name "$name" --arg digest "sha256:$hash" \
-              'any(.assets[]; .id==$id and .name==$name and .digest==$digest and .state=="uploaded")' release.json
-            echo "$hash  files/$name" | sha256sum -c -
-          done < receipts
-          jq -e --rawfile notes files/RELEASE_NOTES.md \
-            'def norm: gsub("\\r\\n"; "\n") | sub("\\n+$"; ""); (.body | norm)==($notes | norm)' release.json
-          cd files
-          sha256sum --strict -c SHA256SUMS
-          sha256sum --strict -c Windows-SHA256SUMS
-          unzip -tq open-libiec61850-0.0.2-windows-gnu.zip
-          policy=(--repo "$GITHUB_REPOSITORY"
-            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml"
-            --signer-digest bd9edd4af59bdeb95125436cc1959610cfcfd55f --deny-self-hosted-runners)
-          while IFS= read -r line; do
-            subject=${line:66}
-            case "$subject" in
-              provenance.sigstore.json|sbom.sigstore.json) continue ;;
-            esac
-            gh attestation verify "./$subject" "${policy[@]}" --bundle provenance.sigstore.json
-          done < SHA256SUMS
-          binary=open-libiec61850-0.0.2-linux-gnu
-          gh attestation verify "$binary.tar.gz" "${policy[@]}" --bundle sbom.sigstore.json \
-            --predicate-type https://cyclonedx.org/bom --format json |
-            jq -e --slurpfile sbom "$binary.cdx.json" 'any(.[]; .verificationResult.statement.predicate == $sbom[0])'
-      - name: Retain the verified release before replacing its record
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: original-v0.0.2
-          path: |
-            files/
-            release.json
-            receipts
-          if-no-files-found: error
-          retention-days: 30
-      - name: Replace only release 480117363 and verify the draft before locking
-        run: |
-          set -euo pipefail
-          repo="repos/$GITHUB_REPOSITORY"
-          check_tag() {
-            [[ $(gh api "$repo/git/ref/tags/v0.0.2" --jq .object.sha) == b423cd23c22a8ab65c866dfe740c8c87b700c3f4 ]]
-          }
-          check_tag
-          gh api "$repo/releases/tags/v0.0.2" > current.json
-          jq -e --slurpfile old release.json '
-            .id==480117363 and .immutable==false and .updated_at==$old[0].updated_at and
-            (.assets|map(.id)|sort)==($old[0].assets|map(.id)|sort)' current.json
-          gh api --method DELETE "$repo/releases/480117363"
-          check_tag
-          gh api --method POST "$repo/releases" -f tag_name=v0.0.2 -f 'name=open-libiec61850 v0.0.2' \
-            -F body=@files/RELEASE_NOTES.md -F draft=true -F prerelease=false > draft.json
-          id=$(jq -er 'select(.draft==true and .tag_name=="v0.0.2")|.id' draft.json)
-          [[ "$id" =~ ^[0-9]+$ ]]
-          endpoint="$repo/releases/$id"
-          while read -r previous hash name; do
-            printf 'Authorization: Bearer %s\n' "$GH_TOKEN" |
-              curl --disable --fail --silent --show-error --proto '=https' \
-                --header @- --header 'Accept: application/vnd.github+json' \
-                --header 'Content-Type: application/octet-stream' \
-                --data-binary "@files/$name" --url "https://uploads.github.com/$endpoint/assets?name=$name" > upload.json
-            jq -e --arg digest "sha256:$hash" --arg name "$name" \
-              '.name==$name and .state=="uploaded" and .digest==$digest' upload.json
-          done < receipts
-          gh api "$endpoint" > ready.json
-          jq -e --slurpfile old release.json '
-            def inventory: .assets | map([.name,.size,.digest,.state]) | sort;
-            .draft==true and .tag_name=="v0.0.2" and .body==$old[0].body and
-            inventory==($old[0]|inventory)' ready.json
-          check_tag
-          gh api --method PATCH "$endpoint" -F draft=false -f make_latest=true > response.json
-          gh api "$repo/releases/tags/v0.0.2" > final.json
-          jq -e --argjson id "$id" --slurpfile ready ready.json '
-            def inventory: .assets | map([.id,.name,.size,.digest,.state]) | sort;
-            .id==$id and .immutable==true and .draft==false and .prerelease==false and
-            .body==$ready[0].body and inventory==($ready[0]|inventory)' final.json
-          check_tag
-          gh release download v0.0.2 -D served
-          while read -r previous hash name; do
-            echo "$hash  served/$name" | sha256sum -c -
-          done < receipts
-          echo "Immutable release $id verified with all 14 original files." >> "$GITHUB_STEP_SUMMARY"
+          gh api "$repo/releases/tags/v0.0.2" | jq -e '.id==480130444 and .immutable==true and (.assets | length==14)'
+          for pair in v0.0.2-tooling.3:701391729fb56e532ef9d6c950e7ab290a51c028 v0.0.2-tooling.4:b08a3426e6c8f0931afc6eb859436e53e31e7964; do
+            ref=tags/${pair%:*}
+            [[ $(gh api "$repo/git/ref/$ref" --jq .object.sha) == "${pair#*:}" ]]
+            gh api -X DELETE "$repo/git/refs/$ref"
+          done
+          for id in 49069104477 49070428677 49070428722 49071816912 49071816913 49071816944 49072002067 49072002089 49072002158 49072726970 49072727001 49072727037 49073322837 49073322843 49073322867; do
+            status=$(gh api "$repo/actions/runs/$id" --jq .status)
+            if [[ "$status" == completed ]]; then
+              gh api -X DELETE "$repo/actions/runs/$id"
+            fi
+          done
