@@ -13,7 +13,7 @@ jobs:
     if: >-
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' ||
-       (github.event.workflow_run.id == 49060970319 &&
+       (format('{0}', github.event.workflow_run.id) == '49060970319' &&
         github.event.workflow_run.head_sha == '5dc89d49cb2f4b544fd5a6a90307283f05887f8e' &&
         github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-24.04
